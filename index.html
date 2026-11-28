@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Giá & Hướng Dẫn Gửi Voucher / Giftcard Microsoft Rewards</title>
+  <meta name="description" content="Trang báo giá thu Voucher Jollibee, GrabMart, Giftcard Overwatch Coins, Roblox từ Microsoft Rewards và hướng dẫn cách gửi chuẩn 1 lần nhận tiền nhanh." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.cdnfonts.com/css/gg-sans-2" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Thanh thông báo trạng thái hoạt động trên cùng -->
+  <div id="top-status-bar" class="top-status-bar">
+    <div class="container top-status-inner">
+      <div class="status-indicator">
+        <span id="global-status-dot" class="pulse-dot"></span>
+        <span id="global-status-text">ĐANG THU BÌNH THƯỜNG — GỬI ĐỦ THÔNG TIN LÀ CHUYỂN KHOẢN NGAY</span>
+      </div>
+      <div class="top-quick-rule">
+        ⚡ Không cần hỏi "Còn thu không?" • Không cần đợi shop online trả lời trước!
+      </div>
+    </div>
+  </div>
+
+  <!-- Header chính -->
+  <header class="hero-header">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-text">
+          <div class="hero-eyebrow">🎯 BẢNG GIÁ THU TRỰC TIẾP & HƯỚNG DẪN TỰ ĐỘNG</div>
+          <h1 id="shop-title">THU VOUCHER & GIFTCARD MICROSOFT REWARDS</h1>
+          <p class="hero-subtitle">
+            Để tránh mất thời gian chờ đợi của cả 2 bên: hãy xem trạng thái <strong>ĐANG THU</strong> bên dưới, xem <strong>Mô phỏng thao tác gửi đúng chuẩn</strong> và gửi luôn <strong>1 lần duy nhất</strong> (Link/Mã + Bằng chứng + <strong>QR Ngân hàng</strong> + <strong>SĐT</strong>) qua Zalo hoặc Facebook.
+          </p>
+        </div>
+        <div class="hero-contact-box">
+          <div class="contact-box-title">📬 KÊNH NHẬN VOUCHER / GIFTCARD CHÍNH THỨC</div>
+          <div class="contact-buttons">
+            <a id="header-zalo-btn" href="https://zalo.me/0985194873" target="_blank" rel="noopener noreferrer" class="btn btn-zalo">
+              <span class="btn-icon">💬</span>
+              <span class="btn-text">
+                <strong>Nhắn Zalo Gửi Ngay</strong>
+                <small id="header-zalo-phone">0985.194.873</small>
+              </span>
+            </a>
+            <a id="header-fb-btn" href="https://www.facebook.com/trnblng" target="_blank" rel="noopener noreferrer" class="btn btn-fb">
+              <span class="btn-icon">📘</span>
+              <span class="btn-text">
+                <strong>Nhắn Facebook Gửi Ngay</strong>
+                <small id="header-fb-name">fb.com/trnblng</small>
+              </span>
+            </a>
+          </div>
+          <div class="contact-helper">
+            <span>Số Zalo: <strong id="copy-phone-label">0985194873</strong></span>
+            <button id="copy-zalo-btn" type="button" class="mini-copy-btn">📋 Copy SĐT Zalo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- BƯỚC 1: BẢNG GIÁ & CHỌN LOẠI THẺ -->
+    <section class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="step-pill">BƯỚC 1</span>
+          <h2>BẢNG GIÁ THU HÔM NAY (Bấm chọn thẻ để xem mô phỏng cách gửi)</h2>
+        </div>
+        <p class="section-hint">👆 Bấm vào bất kỳ thẻ nào bên dưới để màn hình mô phỏng bên dưới chuyển sang hướng dẫn của thẻ đó</p>
+      </div>
+
+      <div id="pricing-cards-grid" class="pricing-grid" role="tablist" aria-label="Danh sách loại voucher và giftcard">
+        <!-- Render động từ config.js -->
+      </div>
+    </section>
+
+    <!-- BƯỚC 2: TRÌNH PHÁT VIDEO MÔ PHỎNG BẰNG CODE (INTERACTIVE ANIMATED PLAYER) -->
+    <section id="player-section" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="step-pill step-pill-red">BƯỚC 2 • VIDEO CODE MÔ PHỎNG</span>
+          <h2 id="player-section-title">MÔ PHỎNG CÁCH LẤY & GỬI ĐÚNG CHUẨN</h2>
+        </div>
+        <div class="player-card-switcher" id="player-quick-tabs">
+          <!-- Nút chuyển nhanh 4 loại thẻ -->
+        </div>
+      </div>
+
+      <div class="code-player-wrapper">
+        <!-- Thanh Topbar của Trình phát -->
+        <div class="player-topbar">
+          <div class="player-topbar-left">
+            <span class="live-demo-badge">▶ AUTO-DEMO</span>
+            <strong id="player-current-card-title">Đang mô phỏng: Voucher Jollibee</strong>
+          </div>
+
+          <!-- Nút chuyển Cảnh 1 - Cảnh 2 - Cảnh 3 -->
+          <div class="scene-tabs" id="scene-tabs">
+            <button type="button" class="scene-tab active" data-scene="0">
+              <span class="scene-num">Cảnh 1</span>
+              <span class="scene-name">Lấy đúng Link / Mã</span>
+            </button>
+            <button type="button" class="scene-tab" data-scene="1">
+              <span class="scene-num">Cảnh 2</span>
+              <span class="scene-name">Tránh Link / Cách gửi SAI</span>
+            </button>
+            <button type="button" class="scene-tab" data-scene="2">
+              <span class="scene-num">Cảnh 3</span>
+              <span class="scene-name">Gửi kèm QR Bank + SĐT</span>
+            </button>
+          </div>
+
+          <div class="player-controls">
+            <button type="button" id="toggle-play-btn" class="control-btn" title="Tạm dừng hoặc Tiếp tục chạy tự động">
+              ⏸ Tạm dừng
+            </button>
+            <button type="button" id="next-scene-btn" class="control-btn" title="Chuyển sang cảnh tiếp theo">
+              Cảnh tiếp ⏭
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh tiến trình thời gian chạy tự động -->
+        <div class="player-progress-track">
+          <div id="player-progress-bar" class="player-progress-bar"></div>
+        </div>
+
+        <!-- Sân khấu chính: Cột trái là Màn hình hoạt họa Code, Cột phải là Checklist & Mẫu tin nhắn -->
+        <div class="player-body-grid">
+          <!-- Sân khấu hoạt họa bằng code -->
+          <div class="stage-container">
+            <div class="stage-window-bar">
+              <div class="window-dots">
+                <span class="dot-red"></span>
+                <span class="dot-yellow"></span>
+                <span class="dot-green"></span>
+              </div>
+              <div id="stage-window-title" class="window-title">Mô phỏng thao tác chuẩn trên máy khách</div>
+              <div id="stage-scene-indicator" class="scene-indicator-pill">Cảnh 1 / 3</div>
+            </div>
+
+            <!-- Nội dung cảnh động render bởi app.js -->
+            <div id="animated-stage-content" class="animated-stage-content">
+              <!-- Sân khấu động -->
+            </div>
+          </div>
+
+          <!-- Cột phải: Tóm tắt Đúng / Sai + Copy mẫu tin nhắn 1 chạm -->
+          <div class="guide-sidebar">
+            <!-- Hộp Bắt buộc phải gửi -->
+            <div class="rule-card rule-card-do">
+              <div class="rule-card-header">
+                <span>✅ THỨ BẠN CẦN GỬI TRONG 1 LẦN NHẮN</span>
+              </div>
+              <ul id="must-send-list" class="rule-list">
+                <!-- Render từ config -->
+              </ul>
+            </div>
+
+            <!-- Hộp Tuyệt đối không gửi -->
+            <div class="rule-card rule-card-dont">
+              <div class="rule-card-header">
+                <span>🚫 TUYỆT ĐỐI TRÁNH (LÀM MẤT THỜI GIAN 2 BÊN)</span>
+              </div>
+              <ul id="dont-send-list" class="rule-list">
+                <!-- Render từ config -->
+              </ul>
+            </div>
+
+            <!-- Hộp Copy nhanh mẫu tin nhắn -->
+            <div class="template-box">
+              <div class="template-box-header">
+                <span>📋 MẪU TIN NHẮN GỬI NHANH (Copy dán vào Zalo/FB)</span>
+                <button type="button" id="copy-template-btn" class="copy-template-btn">Copy mẫu này</button>
+              </div>
+              <pre id="chat-template-preview" class="chat-template-preview"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BƯỚC 3: QUY TRÌNH 3 BƯỚC CHUẨN & XÁC MINH DANH TÍNH -->
+    <section class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="step-pill step-pill-green">BƯỚC 3 • QUY TẮC VÀNG KHI GIAO DỊCH</span>
+          <h2>VÌ SAO BẠN CẦN GỬI KÈM QR BANK & SỐ ĐIỆN THOẠI NGAY TỪ ĐẦU?</h2>
+        </div>
+      </div>
+
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon">⚡</div>
+          <h3>1. Không cần chờ đợi nhau Online</h3>
+          <p>Bạn không cần nhắn <em>"Shop ơi còn thu không?"</em> rồi ngồi đợi shop trả lời. Chỉ cần nhìn trên web thấy trạng thái <strong>ĐANG THU</strong> là bạn gửi thẳng theo hướng dẫn. Ngay khi mở máy, shop kiểm tra và chuyển khoản luôn cho bạn!</p>
+        </div>
+
+        <div class="why-card">
+          <div class="why-icon">🔗</div>
+          <h3>2. Gửi đúng Link / Đủ bằng chứng</h3>
+          <p>
+            • <strong>Jollibee:</strong> Gửi đúng <strong>Link Urbox</strong>.<br>
+            • <strong>GrabMart:</strong> Gửi đúng <strong>Link Active</strong>.<br>
+            • <strong>Overwatch:</strong> Chỉ cần gửi <strong>Mã Code</strong>.<br>
+            • <strong>Roblox:</strong> Gửi đủ <strong>Mã Code + Ảnh lịch sử đổi trên web MS Rewards + Ảnh Mail từ Microsoft gửi về</strong>.
+          </p>
+        </div>
+
+        <div class="why-card">
+          <div class="why-icon">🛡️</div>
+          <h3>3. Gửi luôn QR Ngân Hàng + SĐT xác minh</h3>
+          <p>Sau khi gửi Link/Code theo hướng dẫn, bạn <strong>bắt buộc gửi kèm luôn Ảnh QR Ngân hàng + Số điện thoại của bạn</strong> để shop kiểm tra nguồn gốc voucher/giftcard, xác minh danh tính chính chủ và quét QR thanh toán ngay không phải hỏi lại.</p>
+        </div>
+      </div>
+
+      <!-- Banner chốt liên hệ cuối trang -->
+      <div class="bottom-cta-banner">
+        <div class="bottom-cta-text">
+          <h3>Đã chuẩn bị đủ Link/Mã + QR Ngân hàng + Số điện thoại?</h3>
+          <p>Bấm vào 1 trong 2 nút bên dưới để mở khung chat và gửi thẳng trong 1 lần nhắn!</p>
+        </div>
+        <div class="bottom-cta-actions">
+          <a id="footer-zalo-btn" href="https://zalo.me/0985194873" target="_blank" rel="noopener noreferrer" class="btn btn-zalo btn-lg">
+            💬 Gửi qua Zalo (0985.194.873)
+          </a>
+          <a id="footer-fb-btn" href="https://www.facebook.com/trnblng" target="_blank" rel="noopener noreferrer" class="btn btn-fb btn-lg">
+            📘 Gửi qua Facebook (trnblng)
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© <span id="footer-shop-name">THU VOUCHER & GIFTCARD MS REWARDS</span> — Trang báo giá & hướng dẫn gửi tự động.</div>
+      <div>Liên hệ chính thức: Zalo <strong>0985.194.873</strong> • Facebook <strong>fb.com/trnblng</strong></div>
+    </div>
+  </footer>
+
+  <!-- Toast thông báo copy thành công -->
+  <div id="toast-notification" class="toast" aria-live="polite">Đã sao chép vào bộ nhớ tạm!</div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
