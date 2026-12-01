@@ -1,4 +1,45 @@
+@font-face {
+  font-family: "gg sans";
+  src: url("assets/fonts/gg-sans-regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "gg sans";
+  src: url("assets/fonts/gg-sans-medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "gg sans";
+  src: url("assets/fonts/gg-sans-semibold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "gg sans";
+  src: url("assets/fonts/gg-sans-bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "gg sans";
+  src: url("assets/fonts/gg-sans-bold.woff") format("woff");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
+  --font-main: "gg sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --bg-dark: #070b14;
   --bg-surface: #0f172a;
   --bg-card: #162033;
@@ -26,8 +67,16 @@
   padding: 0;
 }
 
+body,
+button,
+input,
+textarea,
+pre,
+code {
+  font-family: var(--font-main);
+}
+
 body {
-  font-family: "gg sans", "Google Sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg-dark);
   background-image: 
     radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.08), transparent 35%),
@@ -762,7 +811,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-main);
   font-size: 11.2px;
   color: #e2e8f0;
   overflow: hidden;
@@ -841,7 +890,7 @@ body {
   bottom: 0;
   background: #20242e;
   color: #e2e8f0;
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-main);
   font-size: 10px;
   padding: 3px 9px;
   border-top-right-radius: 5px;
@@ -866,9 +915,9 @@ body {
 /* Floating Copy Success Toast inside Browser */
 .sim-copy-banner {
   position: absolute;
-  top: 44px;
+  bottom: 14px;
   left: 50%;
-  transform: translateX(-50%) translateY(-8px);
+  transform: translateX(-50%) translateY(8px);
   background: #059669;
   color: #ffffff;
   border: 1.5px solid #6ee7b7;
@@ -1281,9 +1330,29 @@ body {
   min-width: 0;
 }
 
+.ms-thumb-img {
+  width: 78px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+  border: 1px solid #e5e7eb;
+  display: block;
+}
+
+.ms-thumb-img-lg {
+  width: 98px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 7px;
+  flex-shrink: 0;
+  border: 1px solid #e5e7eb;
+  display: block;
+}
+
 .ms-thumb {
-  width: 66px;
-  height: 42px;
+  width: 78px;
+  height: 46px;
   border-radius: 6px;
   display: flex;
   flex-direction: column;
@@ -1309,10 +1378,16 @@ body {
   background: linear-gradient(135deg, #047857, #064e3b);
 }
 
-.ms-order-info strong {
+.ms-order-info > strong {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #111827;
+}
+
+.ms-order-meta strong {
+  display: inline;
+  color: #111827;
+  font-weight: 700;
 }
 
 .ms-order-meta {
@@ -1323,7 +1398,7 @@ body {
 .ms-order-no {
   font-size: 9.5px;
   color: #9ca3af;
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-main);
 }
 
 .ms-order-right {
@@ -1375,11 +1450,86 @@ body {
 .ms-modal-card {
   background: #ffffff;
   width: 100%;
-  max-width: 350px;
+  max-width: 395px;
   border-radius: 12px;
   padding: 15px 16px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.32);
   animation: fadeInSlide 0.25s ease;
+}
+
+.ms-detail-kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: #ffffff;
+  font-size: 11px;
+  color: #4b5563;
+  border-top: 1px solid #eef2f6;
+}
+
+.ms-detail-kv-row:first-child {
+  border-top: none;
+}
+
+.ms-detail-code-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #111827;
+  font-weight: 600;
+  font-size: 11.2px;
+}
+
+.ms-copy-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  color: #374151;
+  transition: all 0.15s ease;
+}
+
+.ms-copy-icon-btn.is-hovered {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+}
+
+.ms-copy-icon-btn.is-copied {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.merit-jb-img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  display: block;
+}
+
+.merit-jb-img-sm {
+  width: 215px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-bottom: 7px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  display: block;
+}
+
+.urbox-jb-img {
+  width: 100%;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 7px;
+  margin-bottom: 5px;
+  display: block;
 }
 
 .ms-modal-head {
@@ -1648,7 +1798,7 @@ body {
 }
 
 .merit-dots {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-main);
   font-size: 11px;
   color: #374151;
   letter-spacing: 0.08em;
@@ -1713,7 +1863,7 @@ body {
 }
 
 .merit-cardnum-box strong {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-main);
   font-size: 11.5px;
   color: #0f172a;
 }
@@ -2110,7 +2260,7 @@ body {
 }
 
 .chat-template-preview {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-main);
   font-size: 11.5px;
   color: #cbd5e1;
   background: #111a2e;

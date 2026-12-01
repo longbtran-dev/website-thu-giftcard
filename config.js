@@ -31,21 +31,21 @@ window.SITE_CONFIG = {
       accentColor: "#ef4444",
       badgeText: "Microsoft Rewards",
       status: "buying", // "buying" = Đang thu | "paused" = Tạm ngưng
-      requirementSummary: "Gửi Link Urbox + QR Bank + SĐT",
+      requirementSummary: "Gửi Link UrBox (hoặc mã UB100...) + QR + SĐT",
       tiers: [
         { label: "Voucher 100.000đ", buyPrice: "72.000đ", note: "Thu nhanh" }
       ],
       mustSend: [
-        "Đường link UrBox cuối cùng (https://urbox.vn/nhan-qua/....html)",
+        "Link UrBox (https://urbox.vn/nhan-qua/....html) HOẶC copy mã UB100xxxxx gửi trực tiếp đều được",
         "Ảnh mã QR Ngân hàng nhận tiền của bạn",
         "Số điện thoại chính chủ để kiểm tra nguồn gốc & xác minh danh tính"
       ],
       doNotSend: [
-        "KHÔNG gửi link trung gian MERIT (gift.shopmygiftcards.com/...)",
+        "KHÔNG gửi link trung gian MERIT chưa mở khóa (gift.shopmygiftcards.com/...)",
         "KHÔNG gửi link trang lịch sử Microsoft Rewards (rewards.bing.com/redeem/orderhistory)",
-        "KHÔNG gửi mỗi mã chữ UB100K... hoặc ảnh chụp màn hình cắt cụt không có link urbox.vn/nhan-qua/..."
+        "KHÔNG nhắn 'Shop ơi còn thu không?' rồi chờ shop rep mới gửi"
       ],
-      chatTemplate: "Mình bán Voucher Jollibee 100k (Giá thu 72k):\n- Link UrBox: [Dán link https://urbox.vn/nhan-qua/... vào đây]\n- SĐT xác minh: [Điền SĐT của bạn]\n(Kèm ảnh QR Ngân hàng bên dưới)"
+      chatTemplate: "Mình bán Voucher Jollibee 100k (Giá thu 72k):\n- Link UrBox / Mã UB100...: [Dán link urbox.vn hoặc mã UB100xxxxx vào đây]\n- SĐT xác minh: [Điền SĐT của bạn]\n(Kèm ảnh QR Ngân hàng bên dưới)"
     },
     {
       id: "grabmart",
