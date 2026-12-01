@@ -1003,7 +1003,7 @@
               <div class="urbox-page">
                 <div class="urbox-topbar">
                   <span></span>
-                  <span style="font-size:11px; font-weight:800; color:#dc2626;">Jollibee • UrBox</span>
+                  <span style="font-size:11px; font-weight:700; color:#dc2626;">Jollibee • UrBox</span>
                   <span class="urbox-lang-pill">VN | EN</span>
                 </div>
                 <div class="urbox-grid">
@@ -1013,12 +1013,12 @@
                       <div style="font-size:9.5px; color:#374151; font-weight:600;">
                         [UrBox Voucher] JOLLIBEE chỉ sử dụng tại cửa hàng
                       </div>
-                      <div style="font-size:13px; font-weight:800; color:#991b1b; margin:3px 0;">100.000 đ</div>
+                      <div style="font-size:13px; font-weight:700; color:#991b1b; margin:3px 0;">100.000 đ</div>
                     </div>
                     <div style="border-top:1px dashed #e5e7eb; padding-top:6px;">
-                      <div style="font-size:10px; font-weight:800; color:#6b21a8;">URBOX</div>
+                      <div style="font-size:10px; font-weight:700; color:#6b21a8;">URBOX</div>
                       <div class="urbox-barcode"></div>
-                      <div style="font-size:11px; font-weight:800; color:#111827;">
+                      <div style="font-size:11px; font-weight:700; color:#111827;">
                         UB100KCC98997
                       </div>
                       <div style="font-size:8.5px; color:#dc2626; margin-top:2px;">

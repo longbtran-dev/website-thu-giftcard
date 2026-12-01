@@ -48,7 +48,7 @@ Chủ shop yêu cầu hướng dẫn khách gửi cực kỳ ngắn gọn, đi t
 ## 5. Phong cách Giao diện & Ngôn ngữ Truyền đạt (UI / Copywriting Preferences)
 - **Giọng văn chuyên nghiệp, lịch sự, dứt khoát:** Mọi thông báo (từ Pop-up đầu trang, thanh trạng thái, bảng giá cho đến chú thích từng bước mô phỏng) đều dùng ngôn ngữ rõ ràng, tự nhiên và tôn trọng người bán (*"Hệ thống đang mở thu"*, *"Đường dẫn chuẩn cần sao chép"*, *"Ảnh xác thực nguồn gốc"*, *"Cam kết minh bạch tỷ giá"*), tránh câu chữ cộc lốc hoặc khẩu ngữ lủng củng.
 - **Hiệu năng Pop-up mượt tuyệt đối (Zero-lag Modal):** Pop-up đầu trang dùng lớp nền đặc độ tương phản cao (không dùng `backdrop-filter: blur` toàn màn hình gây tụt FPS) và khóa toàn bộ hiệu ứng động phía sau cho tới khi khách bấm xác nhận.
-- **Font chữ:** **`Quicksand`** trên toàn bộ giao diện (thân thiện, hiện đại, bo tròn dễ đọc trên cả PC và điện thoại, hỗ trợ trọn vẹn dấu tiếng Việt).
+- **Font chữ:** **`Quicksand`** tự host trực tiếp trong `assets/fonts/*.woff2` (Variable Font `300–700`, đầy đủ tiếng Việt & Latin) kết hợp `font-synthesis: none`, đảm bảo 100% chữ trên toàn trang (kể cả nhãn cảnh báo trên thanh địa chỉ trình duyệt giả lập và môi trường trình duyệt nội bộ chặn mạng ngoài) luôn hiển thị chuẩn nét tròn đặc trưng của Quicksand.
 - **Icons & Hình ảnh:**
   - Dùng **SVG UI Icon Components** chuyên nghiệp thay cho emoji văn bản rời rạc trên các nút bấm, thẻ bảng giá, cảnh báo và hướng dẫn.
   - Giữ nguyên giao diện mặc định chân thực của **Microsoft Rewards / MERIT / UrBox / wogi.gifts / Gmail** bên trong khung trình duyệt giả lập để khách đối chiếu giống 100% thực tế.

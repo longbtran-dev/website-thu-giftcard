@@ -1,5 +1,9 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Tự Host Bộ Font `Quicksand` (`.woff2`) & Đồng Bộ 100% Font Trên Thanh Địa Chỉ Giả Lập
+- Sửa `.sim-url-tag` trong `styles.css` (trước đây còn sót khai báo `gg sans` rơi về font hệ thống) sang `var(--font-main)` và áp dụng `*, *::before, *::after { font-family: var(--font-main); }` kèm `font-synthesis: none` (chuẩn hóa toàn bộ `font-weight` về ngưỡng gốc `300–700` của Quicksand, không bị in đậm giả làm méo nét chữ).
+- Tải và nhúng trực tiếp 3 gói Variable Font chính thức `assets/fonts/quicksand-vietnamese.woff2`, `quicksand-latin-ext.woff2`, `quicksand-latin.woff2` vào `styles.css`, `index.html` và `admin.html` để trang web luôn hiển thị chuẩn font `Quicksand` tức thì ngay cả trong môi trường trình duyệt chặn CDN ngoài.
+
 ## [2026-12-01] — Tối ưu Hiệu năng Pop-up (Zero-lag) & Chuẩn hóa Ngôn ngữ Chuyên nghiệp Toàn Trang
 - **Xử lý triệt để hiện tượng lag Pop-up đầu trang (`styles.css`, `app.js`):**
   - Gỡ bỏ `backdrop-filter: blur(10px)` toàn màn hình trên `.entry-modal-overlay` và `.top-status-bar` (nguyên nhân chính gây quá tải GPU khi phủ lên các phần tử đang chuyển động phía dưới), chuyển sang lớp phủ tối sắc nét kèm `contain: layout style paint` và animation GPU 160ms.
