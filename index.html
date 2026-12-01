@@ -95,33 +95,31 @@
         <!-- Thanh Topbar của Trình phát -->
         <div class="player-topbar">
           <div class="player-topbar-left">
-            <span class="live-demo-badge">▶ AUTO-DEMO</span>
+            <span class="live-demo-badge">▶ VIDEO CODE MÔ PHỎNG</span>
             <strong id="player-current-card-title">Đang mô phỏng: Voucher Jollibee</strong>
-          </div>
-
-          <!-- Nút chuyển Cảnh 1 - Cảnh 2 - Cảnh 3 -->
-          <div class="scene-tabs" id="scene-tabs">
-            <button type="button" class="scene-tab active" data-scene="0">
-              <span class="scene-num">Cảnh 1</span>
-              <span class="scene-name">Lấy đúng Link / Mã</span>
-            </button>
-            <button type="button" class="scene-tab" data-scene="1">
-              <span class="scene-num">Cảnh 2</span>
-              <span class="scene-name">Tránh Link / Cách gửi SAI</span>
-            </button>
-            <button type="button" class="scene-tab" data-scene="2">
-              <span class="scene-num">Cảnh 3</span>
-              <span class="scene-name">Gửi kèm QR Bank + SĐT</span>
-            </button>
+            <span id="stage-scene-indicator" class="scene-indicator-pill">Bước 1 / 8</span>
           </div>
 
           <div class="player-controls">
-            <button type="button" id="toggle-play-btn" class="control-btn" title="Tạm dừng hoặc Tiếp tục chạy tự động">
+            <button type="button" id="prev-scene-btn" class="control-btn" title="Quay lại bước trước">
+              ⏮ Bước trước
+            </button>
+            <button type="button" id="toggle-play-btn" class="control-btn control-btn-primary" title="Tạm dừng hoặc Tiếp tục chạy tự động">
               ⏸ Tạm dừng
             </button>
-            <button type="button" id="next-scene-btn" class="control-btn" title="Chuyển sang cảnh tiếp theo">
-              Cảnh tiếp ⏭
+            <button type="button" id="next-scene-btn" class="control-btn" title="Chuyển sang bước tiếp theo">
+              Bước tiếp ⏭
             </button>
+            <button type="button" id="restart-scene-btn" class="control-btn" title="Xem lại từ Bước 1">
+              ↺ Xem lại
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh chọn từng bước (Render động 8 bước cho Jollibee / 4 bước cho thẻ khác) -->
+        <div class="scene-timeline-bar">
+          <div class="scene-tabs" id="scene-tabs">
+            <!-- Render động bởi app.js -->
           </div>
         </div>
 
@@ -130,21 +128,17 @@
           <div id="player-progress-bar" class="player-progress-bar"></div>
         </div>
 
-        <!-- Sân khấu chính: Cột trái là Màn hình hoạt họa Code, Cột phải là Checklist & Mẫu tin nhắn -->
+        <!-- Sân khấu chính: Cột trái là Màn hình Trình duyệt Giả lập bằng Code, Cột phải là Checklist & Mẫu tin nhắn -->
         <div class="player-body-grid">
           <!-- Sân khấu hoạt họa bằng code -->
           <div class="stage-container">
-            <div class="stage-window-bar">
-              <div class="window-dots">
-                <span class="dot-red"></span>
-                <span class="dot-yellow"></span>
-                <span class="dot-green"></span>
-              </div>
-              <div id="stage-window-title" class="window-title">Mô phỏng thao tác chuẩn trên máy khách</div>
-              <div id="stage-scene-indicator" class="scene-indicator-pill">Cảnh 1 / 3</div>
+            <!-- Thanh phụ đề hướng dẫn từng bước -->
+            <div class="stage-step-banner">
+              <span id="stage-step-badge" class="stage-step-badge">BƯỚC 1/8</span>
+              <p id="stage-window-title" class="stage-step-caption">Đang tải mô phỏng...</p>
             </div>
 
-            <!-- Nội dung cảnh động render bởi app.js -->
+            <!-- Khung trình duyệt giả lập động render bởi app.js -->
             <div id="animated-stage-content" class="animated-stage-content">
               <!-- Sân khấu động -->
             </div>

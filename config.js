@@ -36,16 +36,16 @@ window.SITE_CONFIG = {
         { label: "Voucher 100.000đ", buyPrice: "72.000đ", note: "Thu nhanh" }
       ],
       mustSend: [
-        "Link Urbox chính thức (https://urbox.vn/...)",
+        "Đường link UrBox cuối cùng (https://urbox.vn/nhan-qua/....html)",
         "Ảnh mã QR Ngân hàng nhận tiền của bạn",
         "Số điện thoại chính chủ để kiểm tra nguồn gốc & xác minh danh tính"
       ],
       doNotSend: [
-        "KHÔNG gửi link trang lịch sử Microsoft Rewards (rewards.bing.com/...)",
-        "KHÔNG gửi ảnh chụp màn hình cắt cụt không có link Urbox",
-        "KHÔNG nhắn 'Shop ơi còn thu không?' rồi chờ shop rep mới gửi"
+        "KHÔNG gửi link trung gian MERIT (gift.shopmygiftcards.com/...)",
+        "KHÔNG gửi link trang lịch sử Microsoft Rewards (rewards.bing.com/redeem/orderhistory)",
+        "KHÔNG gửi mỗi mã chữ UB100K... hoặc ảnh chụp màn hình cắt cụt không có link urbox.vn/nhan-qua/..."
       ],
-      chatTemplate: "Mình bán Voucher Jollibee 100k (Giá thu 72k):\n- Link Urbox: [Dán link urbox.vn vào đây]\n- SĐT xác minh: [Điền SĐT của bạn]\n(Kèm ảnh QR Ngân hàng bên dưới)"
+      chatTemplate: "Mình bán Voucher Jollibee 100k (Giá thu 72k):\n- Link UrBox: [Dán link https://urbox.vn/nhan-qua/... vào đây]\n- SĐT xác minh: [Điền SĐT của bạn]\n(Kèm ảnh QR Ngân hàng bên dưới)"
     },
     {
       id: "grabmart",
