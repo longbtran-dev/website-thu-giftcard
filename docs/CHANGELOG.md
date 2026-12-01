@@ -1,0 +1,28 @@
+# Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
+
+## [2026-12-01] — Chuẩn hóa Tin nhắn Gửi thẳng, UI SVG Icons, Font Quicksand & Tài liệu Repo
+- **Quy chuẩn khung chat gửi tin nhắn cho Shop:**
+  - Bỏ hoàn toàn câu chữ rườm rà kiểu *"Mình bán voucher..."* và bỏ phần mô phỏng tin nhắn Shop reply lại.
+  - Chuẩn hóa thành 3 bước gửi thẳng liên tiếp:
+    1. Gửi thẳng **Link** hoặc **Mã Code/PIN** (với Roblox đính kèm 2 ảnh bằng chứng Web MS + Gmail).
+    2. Gửi số điện thoại mẫu **`09xxxxxxxx`**.
+    3. Gửi ảnh **QR Bank mẫu** (component SVG hiển thị rõ dòng chữ **`QR BANK CỦA BẠN`** ngay trên ảnh).
+- **Nâng cấp Giao diện & Typography:**
+  - Chuyển toàn bộ font chữ của website sang **`Quicksand`** (Google Fonts).
+  - Thay thế các emoji văn bản rời rạc trên website bằng hệ thống **SVG UI Icon Components** sắc nét và ảnh thẻ thật (`assets/`), giữ nguyên giao diện mặc định tự nhiên bên trong trang Microsoft Rewards mô phỏng.
+- **Tài liệu hóa cho AI Đa Nền Tảng:**
+  - Khởi tạo `AGENTS.md`, `README.md`, `docs/PROJECT_CONTEXT.md`, `docs/ARCHITECTURE.md` và `docs/CHANGELOG.md` để duy trì đầy đủ ngữ cảnh cho mọi AI làm việc tiếp theo.
+
+## [2026-12-01] — Bổ sung Ảnh thật 4 Thẻ, Luồng GrabMart & Giao diện Gmail Microsoft Rewards
+- Thêm ảnh thẻ thật vào `assets/`: `jollibee.png`, `overwatch.png`, `roblox.png`, `grabmart.jpg`.
+- Cập nhật danh sách `Order history` theo thứ tự: Jollibee (`5,460 pts`) → Overwatch (`9,800 pts`) → `Roblox Digital Card` (`13,400 pts`, bỏ chữ `400 Robux`) → GrabMart (`5,850 pts`).
+- Cho phép khách bán Jollibee có thể copy mã `UB100xxxxx` gửi luôn hoặc lấy link `urbox.vn/nhan-qua/...` đều được.
+- Mô phỏng chi tiết bảng `Order detail` nút Copy mã cho Overwatch/Roblox, nút `URL quy đổi` cho Jollibee/GrabMart, và giao diện Gmail chụp màn hình thư từ Microsoft gửi về cho Roblox.
+
+## [2026-12-01] — Xây dựng Trình phát Mô phỏng 8 Bước từ Microsoft Rewards sang UrBox
+- Xây dựng engine trình duyệt giả lập + con trỏ chuột SVG tự động cuộn trang từ `rewards.bing.com/dashboard` xuống Footer → `Order history` → `Order detail` (`URL quy đổi`) → trang `MERIT` (xác minh bảo mật + 2 lần ấn `Reveal Gift Card Code`) → trang `urbox.vn/nhan-qua/...html` → bôi xanh thanh địa chỉ copy link.
+
+## [2026-11-28] — Khởi tạo Dự án & Đẩy lên GitHub
+- Thiết kế giao diện Kiểu C (Bảng giá 4 thẻ + Interactive Animated Player bằng code).
+- Thiết lập bảng giá ban đầu trong `config.js`: Jollibee 100k (`72k`), GrabMart 100k (`70k`), Overwatch 1000 Coins (`140k`), Roblox 840 (`185k`) & 1050 (`230k`).
+- Gắn liên hệ Zalo `0985194873` và Facebook `https://www.facebook.com/trnblng`, tạo repo GitHub `longbtran-dev/website-thu-giftcard`.

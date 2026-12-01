@@ -5,6 +5,7 @@
 // 1. Đổi trạng thái toàn shop: sửa shopStatus.isBuying thành true (Đang thu) hoặc false (Tạm ngưng)
 // 2. Đổi trạng thái từng loại thẻ: sửa status thành "buying" (Đang thu) hoặc "paused" (Tạm ngưng)
 // 3. Đổi giá thu: sửa trực tiếp giá trong mảng tiers của từng thẻ bên dưới.
+// Lưu ý: Sau khi thay đổi nghiệp vụ/giá mới, nhớ cập nhật docs/PROJECT_CONTEXT.md & docs/CHANGELOG.md.
 // ============================================================================
 
 window.SITE_CONFIG = {
@@ -27,99 +28,98 @@ window.SITE_CONFIG = {
       id: "jollibee",
       name: "Voucher Jollibee",
       shortName: "Jollibee",
-      icon: "🍗",
+      image: "assets/jollibee.png",
       accentColor: "#ef4444",
-      badgeText: "Microsoft Rewards",
+      badgeText: "Microsoft Rewards • 5,460 pts",
       status: "buying", // "buying" = Đang thu | "paused" = Tạm ngưng
-      requirementSummary: "Gửi Link UrBox (hoặc mã UB100...) + QR + SĐT",
+      requirementSummary: "Gửi thẳng Link UrBox (hoặc mã UB100...) → SĐT → QR Bank",
       tiers: [
         { label: "Voucher 100.000đ", buyPrice: "72.000đ", note: "Thu nhanh" }
       ],
       mustSend: [
-        "Link UrBox (https://urbox.vn/nhan-qua/....html) HOẶC copy mã UB100xxxxx gửi trực tiếp đều được",
-        "Ảnh mã QR Ngân hàng nhận tiền của bạn",
-        "Số điện thoại chính chủ để kiểm tra nguồn gốc & xác minh danh tính"
+        "Gửi thẳng Link UrBox (https://urbox.vn/nhan-qua/....html) HOẶC mã UB100xxxxx",
+        "Gửi Số điện thoại chính chủ (09xxxxxxxx)",
+        "Gửi Ảnh mã QR Bank của bạn để nhận tiền"
       ],
       doNotSend: [
         "KHÔNG gửi link trung gian MERIT chưa mở khóa (gift.shopmygiftcards.com/...)",
         "KHÔNG gửi link trang lịch sử Microsoft Rewards (rewards.bing.com/redeem/orderhistory)",
-        "KHÔNG nhắn 'Shop ơi còn thu không?' rồi chờ shop rep mới gửi"
+        "KHÔNG cần nhắn 'Còn thu không?' hay 'Mình bán voucher...' rồi chờ rep"
       ],
-      chatTemplate: "Mình bán Voucher Jollibee 100k (Giá thu 72k):\n- Link UrBox / Mã UB100...: [Dán link urbox.vn hoặc mã UB100xxxxx vào đây]\n- SĐT xác minh: [Điền SĐT của bạn]\n(Kèm ảnh QR Ngân hàng bên dưới)"
+      sendOrderPreview: "1. https://urbox.vn/nhan-qua/....html (hoặc mã UB100xxxxx)\n2. 09xxxxxxxx\n3. [Ảnh QR Bank của bạn]"
     },
     {
       id: "grabmart",
       name: "Voucher GrabMart",
       shortName: "GrabMart",
-      icon: "🛒",
+      image: "assets/grabmart.jpg",
       accentColor: "#22c55e",
-      badgeText: "Microsoft Rewards",
+      badgeText: "Microsoft Rewards • 5,850 pts",
       status: "buying",
-      requirementSummary: "Gửi Link Active + QR Bank + SĐT",
+      requirementSummary: "Gửi thẳng Link Active → SĐT → QR Bank",
       tiers: [
         { label: "Voucher 100.000đ", buyPrice: "70.000đ", note: "Thu nhanh" }
       ],
       mustSend: [
-        "Link Active voucher GrabMart chuẩn",
-        "Ảnh mã QR Ngân hàng nhận tiền của bạn",
-        "Số điện thoại chính chủ để kiểm tra nguồn gốc & xác minh danh tính"
+        "Gửi thẳng đường Link Active voucher GrabMart",
+        "Gửi Số điện thoại chính chủ (09xxxxxxxx)",
+        "Gửi Ảnh mã QR Bank của bạn để nhận tiền"
       ],
       doNotSend: [
-        "KHÔNG gửi link trang Microsoft Rewards hoặc link lỗi chưa phải link Active",
-        "KHÔNG gửi mỗi ảnh chụp mà không gửi đường link Active",
-        "KHÔNG nhắn hỏi chờ shop online mới gửi link"
+        "KHÔNG gửi link trang Microsoft Rewards hoặc link lỗi chưa phải Link Active",
+        "KHÔNG gửi mỗi ảnh chụp mà không gửi đường Link Active",
+        "KHÔNG cần nhắn hỏi chờ shop online mới gửi link"
       ],
-      chatTemplate: "Mình bán Voucher GrabMart 100k (Giá thu 70k):\n- Link Active: [Dán link active vào đây]\n- SĐT xác minh: [Điền SĐT của bạn]\n(Kèm ảnh QR Ngân hàng bên dưới)"
+      sendOrderPreview: "1. https://gift.grab.com/active-voucher/...\n2. 09xxxxxxxx\n3. [Ảnh QR Bank của bạn]"
     },
     {
       id: "overwatch",
       name: "Overwatch Coins",
       shortName: "Overwatch",
-      icon: "🎮",
+      image: "assets/overwatch.png",
       accentColor: "#f97316",
-      badgeText: "Microsoft Rewards",
+      badgeText: "Microsoft Rewards • 9,800 pts",
       status: "buying",
-      requirementSummary: "Chỉ cần gửi Mã Code + QR Bank + SĐT",
+      requirementSummary: "Gửi thẳng Mã Code → SĐT → QR Bank",
       tiers: [
         { label: "1000 Overwatch Coins", buyPrice: "140.000đ", note: "Thu nhanh" }
       ],
       mustSend: [
-        "Mã Code 1000 Overwatch Coins (Copy dạng chữ/số rõ ràng)",
-        "Ảnh mã QR Ngân hàng nhận tiền của bạn",
-        "Số điện thoại chính chủ để kiểm tra nguồn gốc & xác minh danh tính"
+        "Gửi thẳng Mã Code 1000 Overwatch Coins (Copy dạng chữ rõ ràng)",
+        "Gửi Số điện thoại chính chủ (09xxxxxxxx)",
+        "Gửi Ảnh mã QR Bank của bạn để nhận tiền"
       ],
       doNotSend: [
         "KHÔNG gửi ảnh chụp mờ mất chữ mà không copy mã code ra tin nhắn",
         "KHÔNG gửi đường link web Microsoft Rewards thay cho mã code",
-        "KHÔNG quên gửi kèm QR Bank và SĐT"
+        "KHÔNG quên gửi kèm SĐT và ảnh QR Bank"
       ],
-      chatTemplate: "Mình bán Giftcard Overwatch 1000 Coins (Giá thu 140k):\n- Mã Code: [Dán mã code vào đây]\n- SĐT xác minh: [Điền SĐT của bạn]\n(Kèm ảnh QR Ngân hàng bên dưới)"
+      sendOrderPreview: "1. NDWW-8LLF-P8P9G-L8QW-85XR\n2. 09xxxxxxxx\n3. [Ảnh QR Bank của bạn]"
     },
     {
       id: "roblox",
       name: "Giftcard Roblox",
       shortName: "Roblox",
-      icon: "🧱",
+      image: "assets/roblox.png",
       accentColor: "#3b82f6",
-      badgeText: "Microsoft Rewards",
+      badgeText: "Microsoft Rewards • 13,400 pts",
       status: "buying",
-      requirementSummary: "Mã Code + Ảnh lịch sử Web + Ảnh Mail MS + QR + SĐT",
+      requirementSummary: "Mã PIN + Ảnh Web MS + Ảnh Mail MS → SĐT → QR Bank",
       tiers: [
         { label: "840 Robux", buyPrice: "185.000đ", note: "Đang thu mạnh" },
         { label: "1050 Robux", buyPrice: "230.000đ", note: "Đang thu mạnh" }
       ],
       mustSend: [
-        "Mã Code Giftcard Roblox (840 hoặc 1050 Robux)",
-        "Ảnh chụp bằng chứng đã đổi thưởng trong website Microsoft Rewards (Order History)",
-        "Ảnh chụp Email từ Microsoft gửi mã code về hộp thư",
-        "Ảnh mã QR Ngân hàng nhận tiền + Số điện thoại chính chủ để xác minh"
+        "Gửi thẳng Mã PIN Giftcard Roblox (840 hoặc 1050 Robux)",
+        "Đính kèm 2 ảnh bằng chứng: Ảnh Order detail trên web MS Rewards + Ảnh Mail từ Microsoft gửi về",
+        "Gửi Số điện thoại (09xxxxxxxx) + Ảnh mã QR Bank của bạn"
       ],
       doNotSend: [
-        "KHÔNG gửi mỗi mã code không có 2 ảnh bằng chứng (Web MS Rewards + Email MS)",
+        "KHÔNG gửi mỗi mã PIN thiếu 2 ảnh bằng chứng (Web MS Rewards + Email MS)",
         "KHÔNG gửi ảnh bị che/cắt mất thông tin đơn đổi thưởng",
-        "KHÔNG gửi thiếu QR Ngân hàng và SĐT xác minh"
+        "KHÔNG gửi thiếu SĐT xác minh và ảnh QR Bank"
       ],
-      chatTemplate: "Mình bán Giftcard Roblox (840R$ = 185k / 1050R$ = 230k):\n- Mã Code: [Dán mã code Roblox vào đây]\n- SĐT xác minh: [Điền SĐT của bạn]\n(Đính kèm 3 ảnh: 1. Ảnh lịch sử đổi trên Web MS + 2. Ảnh Mail từ Microsoft gửi về + 3. Ảnh QR Ngân hàng)"
+      sendOrderPreview: "1. NKLH2-BPRER-88W8N (+ Ảnh Order detail Web MS + Ảnh Mail MS)\n2. 09xxxxxxxx\n3. [Ảnh QR Bank của bạn]"
     }
   ]
 };

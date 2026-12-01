@@ -1,0 +1,59 @@
+# Kiến Trúc Kỹ Thuật & Hướng Dẫn Mở Rộng (`ARCHITECTURE.md`)
+
+## 1. Cấu trúc Thư mục
+```text
+e:\Website thu Giftcard\
+├── index.html              # Khung giao diện chính (Top status, Hero, Bảng giá, Khung Player, Quy tắc vàng, Footer)
+├── styles.css              # Toàn bộ CSS: biến màu Dark Mode, font Quicksand, SVG icon wrappers, và giao diện giả lập MS Rewards / MERIT / UrBox / Gmail / Chat
+├── config.js               # File dữ liệu cấu hình tách riêng: giá thu, trạng thái thu, checklist Đúng/Sai, thứ tự tin nhắn gửi mẫu
+├── app.js                  # Engine điều khiển Trình phát mô phỏng bằng code + Bộ UI SVG Icon Components + Kịch bản từng bước cho 4 thẻ
+├── assets/
+│   ├── jollibee.png        # Ảnh thẻ Jollibee eGIFT chính thức
+│   ├── grabmart.jpg        # Ảnh thẻ GrabMart eGift chính thức
+│   ├── overwatch.png       # Ảnh thẻ Overwatch 2 Coins chính thức
+│   ├── roblox.png          # Ảnh thẻ Roblox Digital Card chính thức
+│   └── fonts/              # Lưu trữ dự phòng các file font tĩnh
+├── AGENTS.md               # Hướng dẫn bắt buộc cho mọi AI Agent làm việc trên repo
+├── README.md               # Tổng quan dự án & lệnh chạy nhanh
+└── docs/
+    ├── PROJECT_CONTEXT.md  # Ngữ cảnh nghiệp vụ & yêu cầu của chủ shop
+    ├── ARCHITECTURE.md     # Tài liệu kiến trúc kỹ thuật này
+    └── CHANGELOG.md        # Lịch sử cập nhật qua từng phiên
+```
+
+---
+
+## 2. Cơ chế Hoạt động của Trình Phát Mô Phỏng Bằng Code (`app.js`)
+
+Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi quà thay đổi, dự án dựng một **Simulated Browser & Cursor Choreography Engine** bằng HTML/CSS/JS thuần:
+
+1. **Khung trình duyệt giả lập (`renderBrowserShell`)**:
+   - Tạo thanh Tabs trình duyệt, thanh công cụ Back/Forward/Reload, thanh địa chỉ URL (`#sim-address-bar` hoặc `#sim-target-el` khi bước đó cần click vào thanh URL), vùng hiển thị trang web (`#sim-viewport`), thanh preview URL góc dưới bên trái (`#sim-url-preview` giống Edge/Chrome thật), khung ngắm & đèn flash chụp màn hình (`#sim-screenshot-frame`, `#sim-shutter-flash`), và lớp con trỏ chuột SVG (`#sim-cursor-layer`).
+2. **Định vị con trỏ chuột tự động co giãn theo màn hình (`moveCursorToTarget`)**:
+   - Mỗi cảnh (scene) đánh dấu phần tử cần tương tác bằng `id="sim-target-el"`.
+   - Khi cảnh chạy, JS đo trực tiếp `getBoundingClientRect()` của `#sim-target-el` so với `#sim-browser-shell` để di chuyển con trỏ chuột SVG đến đúng tâm phần tử bất kể màn hình Desktop hay Mobile.
+   - Nếu vị trí click nằm gần mép phải (`> 56%` chiều ngang) hoặc gần mép dưới (`> 78%` chiều dọc), class `.tag-left` và `.tag-up` tự động lật nhãn chú thích của con trỏ sang trái / lên trên để không bao giờ bị tràn khung.
+3. **Quản lý vòng đời bất đồng bộ an toàn (`sceneRunId` & `scheduleStepAction`)**:
+   - Mỗi lần chuyển thẻ hoặc chuyển bước, `sceneRunId` tăng lên 1 và toàn bộ `setTimeout` của cảnh cũ bị hủy sạch qua `clearSceneTimeouts()`, đảm bảo không bao giờ xảy ra xung đột hiệu ứng khi người dùng bấm chuyển tab liên tục.
+4. **Danh sách `Order history` dùng chung (`renderOrderHistoryList`)**:
+   - Hiển thị thống nhất thứ tự 4 đơn đổi thưởng có ảnh thật:
+     1. `Jollibee Vietnam 100,000₫ eGift` (`5,460 pts`)
+     2. `Overwatch Digital Code—1000 Coins` (`9,800 pts`)
+     3. `Roblox Digital Card` (`13,400 pts` — đã lược bỏ hậu tố `400 Robux`)
+     4. `₫100000 Grabmart eGift Card` (`5,850 pts`)
+5. **Component QR Bank Mẫu (`renderSampleQrCard`)**:
+   - Vẽ trực tiếp bằng SVG sắc nét một thẻ ảnh QR ngân hàng mẫu kèm nhãn nổi bật **`QR BANK CỦA BẠN`** ngay trên ảnh để minh họa tin nhắn thứ 3 trong khung chat gửi cho shop.
+
+---
+
+## 3. Hệ thống UI Icon Components (`UI_ICONS`)
+- Được định nghĩa tập trung dưới dạng hàm/map SVG sạch sẽ (Lucide-style stroke icons + Zalo/Facebook vector icons) và dùng xuyên suốt trong `index.html` lẫn `app.js`.
+- Khi thêm nút bấm, danh mục thẻ mới hoặc bước mới, luôn ưu tiên dùng SVG icon trong `UI_ICONS` hoặc ảnh thẻ trong `assets/` thay vì chèn ký tự emoji thô.
+
+---
+
+## 4. Hướng dẫn Thêm một Loại Voucher / Giftcard Mới (Dành cho AI hoặc Dev)
+1. Thêm ảnh thẻ vào `assets/<ten-the>.png`.
+2. Mở `config.js`, thêm 1 object mới vào mảng `window.SITE_CONFIG.cards` (gồm `id`, `name`, `shortName`, `image`, `accentColor`, `badgeText`, `status`, `tiers`, `mustSend`, `doNotSend`, `sendOrderPreview`).
+3. Mở `app.js`, bổ sung nhánh `if (card.id === "<ten-the>")` trong `getScenesForCard(card)` trả về mảng các bước `{ shortLabel, duration, caption, render, play }`. Bước cuối luôn dùng hàm `buildDirectChatSendScene(...)` để mô phỏng khung chat 3 tin nhắn chuẩn (`Link/Mã` → `09xxxxxxxx` → `QR BANK CỦA BẠN`, không có tin nhắn shop reply).
+4. Cập nhật ngay `docs/PROJECT_CONTEXT.md` và `docs/CHANGELOG.md`.

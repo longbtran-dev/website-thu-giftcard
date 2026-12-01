@@ -1,0 +1,47 @@
+# Ngữ Cảnh Dự Án & Quy Tắc Nghiệp Vụ (`PROJECT_CONTEXT.md`)
+
+## 1. Bài toán thực tế cần giải quyết
+Chủ shop thu mua các loại Voucher & Giftcard đổi từ **Microsoft Rewards**. Trước khi có website này, quá trình giao dịch qua tin nhắn gặp 3 vấn đề gây mất rất nhiều thời gian cho cả 2 bên:
+1. Khách nhắn *"Bạn còn thu voucher XXX không?"* rồi thoát ra, đợi chủ shop online trả lời, sau đó chủ shop lại phải đợi khách online lại mới gửi mã.
+2. Khách thường xuyên hỏi giá lẻ tẻ.
+3. Khách gửi **sai định dạng link** (ví dụ gửi link lịch sử `rewards.bing.com/redeem/orderhistory` hoặc link trung gian `gift.shopmygiftcards.com/...` chưa giải Captcha/chưa mở khóa), gửi thiếu ảnh bằng chứng nguồn gốc (đối với Roblox), hoặc quên gửi kèm QR Ngân hàng + SĐT xác minh ngay từ đầu.
+
+**Giải pháp của Website:**
+- Không nhận/xử lý giao dịch trên web (để đơn giản, an toàn 100%, tĩnh hoàn toàn trên Vercel).
+- Hiển thị rõ **Trạng thái Đang Thu** + **Bảng Giá Thu** ngay đầu trang.
+- Sử dụng **Trình Phát Video Bằng Code (Interactive Animated Browser Player)** mô phỏng trực tiếp giao diện Microsoft Rewards → Order history → cách lấy đúng Link/Mã → cách gửi tin nhắn qua Zalo/Facebook để khách nhìn chuyển động là làm đúng ngay từ lần nhắn đầu tiên.
+
+---
+
+## 2. Thông tin Liên hệ Chính thức của Shop
+- **Zalo:** `0985194873` (`https://zalo.me/0985194873`)
+- **Facebook:** `https://www.facebook.com/trnblng` (`fb.com/trnblng`)
+
+---
+
+## 3. Danh mục 4 Sản phẩm, Bảng Giá & Yêu cầu Gửi riêng biệt
+
+| Sản phẩm | Mệnh giá & Điểm đổi MS Rewards | Giá thu hiện tại | Thứ khách cần gửi từ Microsoft Rewards | Lỗi sai cần cảnh báo tránh |
+|---|---|---|---|---|
+| **Voucher Jollibee** (`jollibee`) | Voucher `100.000đ` (`5,460 pts`) | **`72.000đ`** | Đường link UrBox cuối cùng (`https://urbox.vn/nhan-qua/....html`) **HOẶC** copy mã `UB100xxxxx` gửi trực tiếp đều được | Không gửi link `rewards.bing.com/...` hoặc link trung gian `gift.shopmygiftcards.com/...` chưa mở khóa |
+| **Voucher GrabMart** (`grabmart`) | Voucher `100.000đ` (`5,850 pts`) | **`70.000đ`** | Đường **Link Active** kích hoạt voucher GrabMart | Không gửi link lịch sử Microsoft Rewards hoặc ảnh chụp cắt cụt không có Link Active |
+| **Overwatch Coins** (`overwatch`) | `1000 Coins` (`9,800 pts`) | **`140.000đ`** | Ấn nút Copy lấy trực tiếp **Mã Code** (ví dụ `NDWW-8LLF-P8P9G-L8QW-85XR`) trong bảng `Order detail` | Không gửi link web thay cho mã code, không gửi ảnh mờ không copy mã chữ |
+| **Giftcard Roblox** (`roblox`) | `840 Robux` / `1050 Robux` (Hiển thị trên MS Rewards: `Roblox Digital Card` — `13,400 pts`, **không** để chữ `400 Robux`) | `840 R$` → **`185.000đ`**<br>`1050 R$` → **`230.000đ`** | Bộ 3: **Mã PIN** (`NKLH2-BPRER-88W8N`) + **Ảnh chụp màn hình bảng `Order detail` trên web MS Rewards** + **Ảnh chụp màn hình Email từ Microsoft gửi về trên Gmail** | Không gửi mỗi mã PIN thiếu 2 ảnh bằng chứng (Web MS + Mail Microsoft) |
+
+---
+
+## 4. Quy chuẩn Khung Chat Gửi Tin Nhắn cho Shop (Áp dụng cho mọi loại thẻ)
+Chủ shop yêu cầu hướng dẫn khách gửi cực kỳ ngắn gọn, đi thẳng vào dữ liệu cần check:
+1. **Tin nhắn 1:** Gửi **thẳng Link hoặc Mã** (không cần viết câu mở đầu như *"Mình bán voucher..."*). Với Roblox thì gửi kèm luôn 2 ảnh bằng chứng (Ảnh `Order detail` Web MS + Ảnh Gmail thư Microsoft).
+2. **Tin nhắn 2:** Gửi số điện thoại xác minh chính chủ theo mẫu **`09xxxxxxxx`**.
+3. **Tin nhắn 3:** Gửi **Ảnh mã QR Ngân hàng** nhận tiền (trên giao diện mô phỏng hiển thị một thẻ hình QR mẫu bằng SVG có ghi rõ chữ **`QR BANK CỦA BẠN`** ngay trên ảnh).
+4. **Lưu ý giao diện mô phỏng Chat:** **Không** hiển thị bong bóng tin nhắn Shop reply lại ở dưới cùng.
+
+---
+
+## 5. Phong cách Giao diện (UI / Branding Preferences)
+- **Font chữ:** **`Quicksand`** trên toàn bộ giao diện (thân thiện, hiện đại, bo tròn dễ đọc trên cả PC và điện thoại, hỗ trợ trọn vẹn dấu tiếng Việt).
+- **Icons & Hình ảnh:**
+  - Dùng **SVG UI Icon Components** chuyên nghiệp thay cho emoji văn bản rời rạc trên các nút bấm, thẻ bảng giá, cảnh báo và hướng dẫn.
+  - Giữ nguyên giao diện mặc định chân thực của **Microsoft Rewards / MERIT / UrBox / Gmail** bên trong khung trình duyệt giả lập để khách đối chiếu giống 100% thực tế.
+  - Sử dụng 4 ảnh thẻ chính thức trong `assets/`: `jollibee.png`, `grabmart.jpg`, `overwatch.png`, `roblox.png`.

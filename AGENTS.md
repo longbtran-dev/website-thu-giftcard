@@ -1,0 +1,21 @@
+# AI Agent Instructions (`AGENTS.md`)
+
+Tài liệu này dành cho mọi AI Coding Agent (Antigravity, Claude Code, Cursor, Codex, Windsurf, Copilot...) khi tiếp nhận và làm việc tiếp trên repository này.
+
+## Quy tắc bắt buộc ("Vừa làm vừa sửa Docs")
+1. **Đọc tài liệu trước khi sửa code:** Trước khi thực hiện bất kỳ thay đổi nào, hãy đọc lần lượt:
+   - [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) — Mục tiêu kinh doanh, bảng giá, quy tắc thu từng loại thẻ và các yêu cầu UX cụ thể của chủ shop.
+   - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Kiến trúc file, cơ chế hoạt động của trình phát mô phỏng bằng code (`app.js`), hệ thống SVG Icon Components và cách thêm/sửa thẻ.
+   - [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — Lịch sử các quyết định thiết kế và thay đổi qua từng phiên làm việc.
+2. **Luôn cập nhật Docs song song với Code:** Bất kỳ khi nào bạn thay đổi giá, thêm/bớt loại voucher, đổi font, đổi giao diện hay sửa các bước mô phỏng trong code, bạn **BẮT BUỘC** phải cập nhật lại `docs/PROJECT_CONTEXT.md`, `docs/ARCHITECTURE.md` và ghi thêm mục mới vào `docs/CHANGELOG.md` ngay trong cùng lần làm việc để AI tiếp theo không bao giờ bị mất ngữ cảnh.
+
+## Ràng buộc thiết kế & nghiệp vụ quan trọng
+- **Không có tính năng gửi/nhận mã trực tiếp trên web:** Website chỉ là trang **hiển thị bảng giá, trạng thái thu và trình phát mô phỏng hướng dẫn bằng code** (Static Frontend triển khai trên Vercel). Khách xem xong sẽ tự nhắn qua Zalo (`0985194873`) hoặc Facebook (`https://www.facebook.com/trnblng`).
+- **Font chữ chủ đạo:** Sử dụng font **`Quicksand`** (Google Fonts, hỗ trợ đầy đủ tiếng Việt) đồng bộ trên toàn trang.
+- **Hệ thống Icon:** Sử dụng **SVG UI Icon Components** sắc nét (Lucide-style SVGs + Zalo/Facebook brand SVGs + ảnh thẻ thật trong `assets/`), tránh dùng emoji thô trên giao diện chính. Trình duyệt giả lập Microsoft Rewards giữ nguyên giao diện mặc định quen thuộc của Microsoft Rewards để khách dễ nhận diện.
+- **Quy chuẩn hướng dẫn gửi tin nhắn cho Shop (Cực kỳ quan trọng):**
+  - Khách **không cần** gõ câu chào hay *"Mình bán voucher..."*, và **không hiển thị tin nhắn Shop reply lại** trong khung mô phỏng.
+  - Thứ tự gửi thẳng trong 1 lần nhắn:
+    1. **Gửi thẳng Link hoặc Mã** (riêng Roblox gửi kèm thêm 2 ảnh bằng chứng: Ảnh bảng `Order detail` trên web MS Rewards + Ảnh màn hình Gmail thư từ Microsoft gửi về).
+    2. **Gửi số điện thoại:** hiển thị mẫu `09xxxxxxxx`.
+    3. **Gửi ảnh mã QR ngân hàng:** hiển thị **hình mẫu QR Bank** có ghi rõ chữ **`QR BANK CỦA BẠN`** ngay trên ảnh.
