@@ -1,11 +1,12 @@
 (function () {
-  const config = window.SITE_CONFIG;
+  // Trạng thái trình phát mô phỏng & Pop-up bắt buộc đầu trang
+  let config = window.SITE_CONFIG;
   if (!config) return;
 
-  // Trạng thái trình phát mô phỏng
   let activeCardIndex = 0;
   let activeSceneIndex = 0;
   let isPlaying = true;
+  let isModalBlocking = false;
   let progressPercent = 0;
   const TICK_MS = 60;
   let timerId = null;
@@ -1592,7 +1593,7 @@
   // ============================================================================
   // KHỞI TẠO THÔNG TIN CHUNG & BẢNG GIÁ (VỚI CARD ARTWORK & UI SVG ICONS)
   // ============================================================================
-  function initGlobalInfo() {
+  function initGlobalInfo(skipListeners) {
     shopTitleEl.textContent = config.shopName;
     footerShopName.textContent = config.shopName;
 
@@ -1616,9 +1617,11 @@
     }
     footerFbBtn.href = config.contact.facebookUrl;
 
-    copyZaloBtn.addEventListener("click", () => {
-      copyText(config.contact.zaloPhone, `Đã copy số Zalo: ${config.contact.zaloPhone}`);
-    });
+    if (!skipListeners) {
+      copyZaloBtn.addEventListener("click", () => {
+        copyText(config.contact.zaloPhone, `Đã copy số Zalo: ${config.contact.zaloPhone}`);
+      });
+    }
   }
 
   function renderPricingCards() {
@@ -1775,7 +1778,7 @@
   function startAutoLoop() {
     if (timerId) clearInterval(timerId);
     timerId = setInterval(() => {
-      if (!isPlaying) return;
+      if (!isPlaying || isModalBlocking) return;
       const duration = getCurrentSceneDuration();
       progressPercent += (TICK_MS / duration) * 100;
       if (progressPercent >= 100) {
@@ -1809,10 +1812,147 @@
     });
   }
 
+  // ============================================================================
+  // POP-UP THÔNG BÁO BẮT BUỘC ĐỌC & TÍCH XÁC NHẬN MỖI LẦN MỞ LẠI WEB
+  // ============================================================================
+  const entryModal = document.getElementById("entry-notice-modal");
+  const popupBadgeEl = document.getElementById("popup-notice-badge");
+  const popupTitleEl = document.getElementById("popup-notice-title");
+  const popupForbiddenWrap = document.getElementById("popup-forbidden-wrap");
+  const popupForbiddenChips = document.getElementById("popup-forbidden-chips");
+  const popupItemsEl = document.getElementById("popup-notice-items");
+  const popupScrollArea = document.getElementById("popup-scroll-area");
+  const popupScrollHint = document.getElementById("popup-scroll-hint");
+  const popupCheckboxWrap = document.getElementById("popup-checkbox-label-wrap");
+  const popupAgreeInput = document.getElementById("popup-agree-input");
+  const popupCheckboxText = document.getElementById("popup-checkbox-text");
+  const popupConfirmBtn = document.getElementById("popup-confirm-btn");
+  const popupConfirmText = document.getElementById("popup-confirm-text");
+  let hasDismissedPopupThisLoad = false;
+
+  function renderPopupNoticeContent() {
+    if (!entryModal) return;
+    const notice = config.popupNotice;
+    if (!notice || notice.enabled === false) {
+      entryModal.classList.remove("active");
+      document.body.classList.remove("modal-locked");
+      isModalBlocking = false;
+      return;
+    }
+
+    if (popupBadgeEl && notice.badge) popupBadgeEl.textContent = notice.badge;
+    if (popupTitleEl && notice.title) popupTitleEl.textContent = notice.title;
+
+    if (popupForbiddenWrap && popupForbiddenChips) {
+      const fq = Array.isArray(notice.forbiddenQuestions) ? notice.forbiddenQuestions.filter(Boolean) : [];
+      if (fq.length > 0) {
+        popupForbiddenWrap.style.display = "block";
+        popupForbiddenChips.innerHTML = fq
+          .map((q) => `<span class="popup-forbidden-chip">${UI_ICONS.ban}<span>"${q}"</span></span>`)
+          .join("");
+      } else {
+        popupForbiddenWrap.style.display = "none";
+      }
+    }
+
+    if (popupItemsEl && Array.isArray(notice.items)) {
+      popupItemsEl.innerHTML = notice.items
+        .filter(Boolean)
+        .map(
+          (item, i) => `
+          <li>
+            <span class="popup-item-num">${i + 1}</span>
+            <span>${item}</span>
+          </li>
+        `
+        )
+        .join("");
+    }
+
+    if (popupCheckboxText && notice.checkboxLabel) {
+      popupCheckboxText.textContent = notice.checkboxLabel;
+    }
+    if (popupConfirmText && notice.confirmButtonText) {
+      popupConfirmText.textContent = notice.confirmButtonText;
+    }
+
+    if (!hasDismissedPopupThisLoad) {
+      entryModal.classList.add("active");
+      document.body.classList.add("modal-locked");
+      isModalBlocking = true;
+      requestAnimationFrame(checkPopupScrollRequirement);
+    }
+  }
+
+  function checkPopupScrollRequirement() {
+    if (!popupScrollArea || !popupAgreeInput || !popupCheckboxWrap) return;
+    const needsScroll = popupScrollArea.scrollHeight - popupScrollArea.clientHeight > 16;
+    const reachedBottom =
+      popupScrollArea.scrollTop + popupScrollArea.clientHeight >= popupScrollArea.scrollHeight - 16;
+
+    if (needsScroll && !reachedBottom) {
+      popupAgreeInput.disabled = true;
+      popupCheckboxWrap.classList.add("is-locked");
+      if (popupScrollHint) popupScrollHint.style.display = "block";
+    } else {
+      popupAgreeInput.disabled = false;
+      popupCheckboxWrap.classList.remove("is-locked");
+      if (popupScrollHint) popupScrollHint.style.display = "none";
+    }
+  }
+
+  function initEntryPopupEvents() {
+    if (!entryModal || !popupAgreeInput || !popupConfirmBtn) return;
+
+    // Reset mỗi lần tải lại web để khách luôn phải tích lại cho nhớ
+    popupAgreeInput.checked = false;
+    popupConfirmBtn.disabled = true;
+
+    if (popupScrollArea) {
+      popupScrollArea.addEventListener("scroll", checkPopupScrollRequirement);
+    }
+    window.addEventListener("resize", checkPopupScrollRequirement);
+
+    popupAgreeInput.addEventListener("change", () => {
+      popupConfirmBtn.disabled = !popupAgreeInput.checked;
+    });
+
+    popupConfirmBtn.addEventListener("click", () => {
+      if (!popupAgreeInput.checked) return;
+      hasDismissedPopupThisLoad = true;
+      entryModal.classList.remove("active");
+      document.body.classList.remove("modal-locked");
+      isModalBlocking = false;
+      setScene(0);
+    });
+  }
+
+  // Đồng bộ cấu hình mới nhất từ /api/config (cập nhật tức thì khi chủ shop chỉnh ở /admin)
+  async function syncLiveConfig() {
+    try {
+      const resp = await fetch("/api/config", { cache: "no-store" });
+      if (!resp.ok) return;
+      const payload = await resp.json();
+      if (payload && payload.ok && payload.data) {
+        config = payload.data;
+        window.SITE_CONFIG = config;
+        initGlobalInfo(true);
+        renderPricingCards();
+        renderPlayerState();
+        renderPopupNoticeContent();
+      }
+    } catch (_) {
+      // Nếu chạy file tĩnh trực tiếp không qua server thì giữ nguyên window.SITE_CONFIG
+    }
+  }
+
   // Khởi chạy
-  initGlobalInfo();
+  initGlobalInfo(false);
   renderPricingCards();
   renderPlayerState();
   initPlayerControls();
+  initEntryPopupEvents();
+  renderPopupNoticeContent();
   startAutoLoop();
+  syncLiveConfig();
 })();

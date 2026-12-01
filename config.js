@@ -16,6 +16,23 @@ window.SITE_CONFIG = {
     onlineText: "ĐANG THU BÌNH THƯỜNG — GỬI ĐỦ THÔNG TIN LÀ CHUYỂN KHOẢN NGAY",
     pausedText: "TẠM NGƯNG THU — VUI LÒNG QUAY LẠI SAU"
   },
+  popupNotice: {
+    enabled: true,
+    badge: "THÔNG BÁO QUAN TRỌNG TRƯỚC KHI GIAO DỊCH",
+    title: "Vui lòng đọc kỹ để tránh làm mất thời gian của cả 2 bên!",
+    forbiddenQuestions: [
+      "Có / còn online hay không?",
+      "Còn thu hay không?",
+      "Giá bao nhiêu?"
+    ],
+    items: [
+      "Vui lòng ĐỪNG nhắn hỏi các câu trên rồi chờ đợi! Tất cả trạng thái thu, bảng giá và mô phỏng cách lấy Link/Mã tôi đều đã để PUBLIC (công khai) rõ ràng ngay trên website này.",
+      "Nếu có bất kỳ thay đổi nào về giá tại thời điểm bạn gửi, tôi sẽ CHỦ ĐỘNG THÔNG BÁO TRƯỚC KHI THANH TOÁN cho người bán — nên bạn cứ yên tâm gửi thẳng không cần hỏi trước.",
+      "Khi thấy trạng thái ĐANG THU trên web, hãy làm đúng theo hướng dẫn mô phỏng và gửi thẳng: Link/Mã → SĐT 09xxxxxxxx (chỉ cần gửi ở lần đầu) → Ảnh QR Bank của bạn."
+    ],
+    checkboxLabel: "Tôi đã đọc hết và hiểu rõ toàn bộ nội dung trên (Không nhắn hỏi lại những thông tin đã công khai trên web để tránh mất thời gian)",
+    confirmButtonText: "Đã đọc & Hiểu rõ — Vào xem Bảng giá"
+  },
   contact: {
     zaloPhone: "0985194873",
     zaloDisplay: "0985.194.873",

@@ -3,18 +3,20 @@
 ## 1. Cấu trúc Thư mục
 ```text
 e:\Website thu Giftcard\
-├── index.html              # Khung giao diện chính (Top status, Hero, Bảng giá, Khung Player, Quy tắc vàng, Footer)
-├── styles.css              # Toàn bộ CSS: biến màu Dark Mode, font Quicksand, SVG icon wrappers, và giao diện giả lập MS Rewards / MERIT / UrBox / Gmail / Chat
-├── config.js               # File dữ liệu cấu hình tách riêng: giá thu, trạng thái thu, checklist Đúng/Sai, thứ tự tin nhắn gửi mẫu
-├── app.js                  # Engine điều khiển Trình phát mô phỏng bằng code + Bộ UI SVG Icon Components + Kịch bản từng bước cho 4 thẻ
-├── assets/
-│   ├── jollibee.png        # Ảnh thẻ Jollibee eGIFT chính thức
-│   ├── grabmart.jpg        # Ảnh thẻ GrabMart eGift chính thức
-│   ├── overwatch.png       # Ảnh thẻ Overwatch 2 Coins chính thức
-│   ├── roblox.png          # Ảnh thẻ Roblox Digital Card chính thức
-│   └── fonts/              # Lưu trữ dự phòng các file font tĩnh
+├── index.html              # Giao diện trang chủ + Pop-up thông báo bắt buộc đọc & tích xác nhận
+├── admin.html              # Giao diện trang Quản trị (/admin) chỉnh giá, trạng thái thu & nội dung Pop-up
+├── admin.js                # Logic đăng nhập & chỉnh sửa dữ liệu của trang Quản trị (/admin)
+├── styles.css              # Toàn bộ CSS: Dark Mode, font Quicksand, Pop-up bắt buộc, SVG icons, và trình duyệt giả lập
+├── data.json               # Nguồn dữ liệu JSON động chính thức (được đọc/ghi bởi /api/config)
+├── config.js               # Bản fallback đồng bộ tức thì cho trình duyệt khi mới tải trang
+├── app.js                  # Engine trình phát mô phỏng bằng code + Pop-up đầu trang + đồng bộ live /api/config
+├── api/
+│   └── config.js           # Vercel Serverless Function: GET dữ liệu mới nhất & POST xác thực ADMIN_PASSWORD lưu vào GitHub
+├── vercel.json             # Cấu hình rewrite đường dẫn sạch /admin -> /admin.html trên Vercel
+├── server.js               # Server Node.js chạy thử local (hỗ trợ đầy đủ /api/config và /admin tại localhost:3000)
+├── assets/                 # Ảnh thẻ chính thức (jollibee.png, grabmart.jpg, overwatch.png, roblox.png)
 ├── AGENTS.md               # Hướng dẫn bắt buộc cho mọi AI Agent làm việc trên repo
-├── README.md               # Tổng quan dự án & lệnh chạy nhanh
+├── README.md               # Tổng quan dự án & hướng dẫn cài biến môi trường Vercel
 └── docs/
     ├── PROJECT_CONTEXT.md  # Ngữ cảnh nghiệp vụ & yêu cầu của chủ shop
     ├── ARCHITECTURE.md     # Tài liệu kiến trúc kỹ thuật này

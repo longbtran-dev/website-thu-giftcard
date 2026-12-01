@@ -1,5 +1,14 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-01] — Bổ sung Pop-up Thông Báo Bắt Buộc Đầu Trang & Trang Quản Trị Chỉnh Giá (`/admin`)
+- **Pop-up Thông báo Bắt buộc (`index.html`, `styles.css`, `app.js`):**
+  - Hiển thị ngay mỗi lần khách mở/tải lại trang web (không lưu trạng thái bỏ qua để khách luôn đọc và nhớ).
+  - Nêu rõ 3 câu không hỏi (*"Có/còn online hay không?"*, *"Còn thu hay không?"*, *"Giá bao nhiêu?"*), khẳng định mọi thông tin đều để công khai và cam kết chủ động báo trước khi thanh toán nếu có thay đổi giá.
+  - Khách bắt buộc đánh dấu tích đã đọc & hiểu rõ thì nút xác nhận vào trang chủ mới mở khóa.
+- **Trang Quản trị `/admin` & Vercel Serverless API (`admin.html`, `admin.js`, `api/config.js`, `data.json`, `vercel.json`, `server.js`):**
+  - Cho phép chủ shop đăng nhập bằng mật khẩu (`ADMIN_PASSWORD`) để sửa giá thu, thêm/xóa mệnh giá, bật/tắt trạng thái thu và chỉnh nội dung Pop-up ngay trên web.
+  - Lưu trực tiếp lên `data.json` trên GitHub repo qua `GITHUB_TOKEN` (hoặc lưu thẳng ra đĩa khi chạy `node server.js` ở local), hiển thị tức thì không bị cache.
+
 ## [2026-12-01] — Hiển thị 2 Ảnh Chụp Màn Hình Demo Trực Tiếp Trong Khung Chat Roblox
 - Bổ sung `renderRobloxDemoProofImages()` trong `app.js` và `.chat-demo-photos-bubble` trong `styles.css`: ở bước cuối của tab **Roblox**, khung chat hiển thị trực tiếp **2 thẻ ảnh demo thu nhỏ cạnh nhau** (`Ảnh 1: Order detail Web MS` và `Ảnh 2: Mail Microsoft`) ngay dưới mã PIN và phía trên SĐT + ảnh `QR BANK CỦA BẠN`, giúp người xem nhìn vào hiểu ngay cần gửi ảnh gì.
 

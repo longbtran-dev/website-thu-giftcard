@@ -7,9 +7,10 @@ Chủ shop thu mua các loại Voucher & Giftcard đổi từ **Microsoft Reward
 3. Khách gửi **sai định dạng link** (ví dụ gửi link lịch sử `rewards.bing.com/redeem/orderhistory` hoặc link trung gian `gift.shopmygiftcards.com/...` chưa giải Captcha/chưa mở khóa), gửi thiếu ảnh bằng chứng nguồn gốc (đối với Roblox), hoặc quên gửi kèm QR Ngân hàng + SĐT xác minh ngay từ đầu.
 
 **Giải pháp của Website:**
-- Không nhận/xử lý giao dịch trên web (để đơn giản, an toàn 100%, tĩnh hoàn toàn trên Vercel).
-- Hiển thị rõ **Trạng thái Đang Thu** + **Bảng Giá Thu** ngay đầu trang.
-- Sử dụng **Trình Phát Video Bằng Code (Interactive Animated Browser Player)** mô phỏng trực tiếp giao diện Microsoft Rewards → Order history → cách lấy đúng Link/Mã → cách gửi tin nhắn qua Zalo/Facebook để khách nhìn chuyển động là làm đúng ngay từ lần nhắn đầu tiên.
+- Không nhận/xử lý giao dịch gửi thẻ trên web (khách xem xong gửi qua Zalo/Facebook).
+- **Pop-up Thông báo Bắt buộc mỗi lần vào web:** Hiện ngay khi mở trang, không cho tắt ngang; khách phải đọc hết nội dung (không hỏi *"Có/còn online không?"*, *"Còn thu hay không?"*, *"Giá bao nhiêu?"*, vì mọi thứ đều công khai và nếu có đổi giá shop sẽ chủ động báo trước khi thanh toán) rồi **tích xác nhận đã đọc & hiểu rõ** mới vào được web. Mỗi lần mở/tải lại trang đều yêu cầu tích lại để khách ghi nhớ.
+- **Trang Quản trị `/admin` dành riêng cho chủ shop:** Đăng nhập bằng mật khẩu (`ADMIN_PASSWORD` trên Vercel) để chỉnh giá thu, bật/tắt trạng thái thu và sửa nội dung Pop-up trực tiếp trên web.
+- Sử dụng **Trình Phát Video Bằng Code (Interactive Animated Browser Player)** mô phỏng trực tiếp giao diện Microsoft Rewards → Order history → cách lấy đúng Link/Mã → cách gửi tin nhắn qua Zalo/Facebook.
 
 ---
 

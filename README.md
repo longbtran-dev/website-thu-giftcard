@@ -1,27 +1,46 @@
 # Website Báo Giá & Mô Phỏng Hướng Dẫn Thu Giftcard / Voucher Microsoft Rewards
 
-Website tĩnh (Static Web App) chuyên hiển thị **Bảng Giá Thu**, **Trạng Thái Đang Thu / Tạm Ngưng**, và **Trình Phát Mô Phỏng Thao Tác Bằng Code (Interactive Code Animation Player)** hướng dẫn khách cách lấy đúng Link/Mã từ Microsoft Rewards và gửi cho shop nhanh gọn trong 1 lần nhắn.
+Website hiển thị **Bảng Giá Thu**, **Pop-up Thông Báo Bắt Buộc Đọc Đầu Trang**, **Trạng Thái Đang Thu / Tạm Ngưng**, **Trình Phát Mô Phỏng Thao Tác Bằng Code**, kèm **Trang Quản Trị `/admin`** chỉnh giá trực tiếp trên Vercel.
 
 - **GitHub Repository:** `https://github.com/longbtran-dev/website-thu-giftcard`
-- **Triển khai (Hosting):** Vercel (Static Deployment từ nhánh `main`).
+- **Triển khai (Hosting):** Vercel (`main` branch).
 
-## Cách sửa nhanh Bảng Giá & Trạng Thái Thu
-Mở file [`config.js`](config.js) và chỉnh trực tiếp các trường được chú thích tiếng Việt rõ ràng:
-- `shopStatus.isBuying`: `true` (Đang thu bình thường) hoặc `false` (Tạm ngưng thu).
-- `cards[i].status`: `"buying"` hoặc `"paused"`.
-- `cards[i].tiers`: chỉnh mệnh giá (`label`) và giá thu (`buyPrice`).
+---
 
-Sau khi lưu `config.js`, chỉ cần commit & push lên nhánh `main` (hoặc sửa trực tiếp file `config.js` trên giao diện web GitHub), Vercel sẽ tự động cập nhật trong vài giây.
+## 1. Cách Chỉnh Giá & Thông Báo Ngay Trên Web (`/admin`)
 
-## Chạy thử trên máy cá nhân (Local Preview)
-Dự án thuần HTML/CSS/JS không cần bước build phức tạp. Để chạy server tĩnh tại `http://localhost:3000`:
+Khi deploy lên Vercel, để đăng nhập vào `https://<ten-mien-cua-ban>.vercel.app/admin` và bấm **Lưu** cập nhật giá ngay lập tức mà không cần sửa code tay:
+
+1. **Tạo GitHub Token miễn phí (1 phút):**
+   - Vào GitHub → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+   - Đặt tên bất kỳ, mục **Repository access** chọn **Only select repositories** → chọn `website-thu-giftcard`.
+   - Mục **Repository permissions** → tìm dòng **Contents** → chọn **Read and write** → bấm **Generate token** và copy mã token đó.
+2. **Cài 2 biến môi trường trên Vercel:**
+   - Vào dự án trên Vercel → **Settings** → **Environment Variables** → thêm 2 biến:
+     - `ADMIN_PASSWORD` = *(Mật khẩu đăng nhập Admin do bạn tự đặt)*
+     - `GITHUB_TOKEN` = *(Dán mã GitHub Token vừa copy ở bước 1)*
+   - Bấm **Redeploy** 1 lần để Vercel nhận biến môi trường.
+3. Từ đó về sau, mở `/admin` trên điện thoại hoặc máy tính → nhập mật khẩu → sửa giá / trạng thái thu / nội dung Pop-up → bấm **Lưu** là toàn bộ khách vào web thấy giá mới ngay lập tức!
+
+*(Ngoài ra bạn vẫn có thể sửa trực tiếp file [`data.json`](data.json) / [`config.js`](config.js) trong code nếu muốn).*
+
+---
+
+## 2. Chạy Thử Trên Máy Cá Nhân (Localhost)
+
+Chạy lệnh sau tại thư mục dự án:
 
 ```powershell
-node -e "const http=require('http'),fs=require('fs'),path=require('path');const mime={'.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8','.js':'application/javascript;charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2'};http.createServer((req,res)=>{let p=decodeURIComponent(req.url==='/'?'/index.html':req.url.split('?')[0]);let fp=path.join(process.cwd(),p);fs.readFile(fp,(err,data)=>{if(err){res.writeHead(404);return res.end('Not found');}res.writeHead(200,{'Content-Type':mime[path.extname(fp).toLowerCase()]||'application/octet-stream'});res.end(data);});}).listen(3000,'127.0.0.1',()=>console.log('http://localhost:3000'));"
+node server.js
 ```
 
-## Tài liệu dự án (Dành cho Developer & AI Agents)
+- Trang chủ khách xem: `http://localhost:3000`
+- Trang quản trị chỉnh giá: `http://localhost:3000/admin` *(mật khẩu mặc định khi chạy local: `admin123`)*
+
+---
+
+## 3. Tài Liệu Dự Án (Dành cho Developer & AI Agents)
 - [`AGENTS.md`](AGENTS.md) — Quy tắc bắt buộc cho AI Agent khi làm việc tiếp trên dự án ("vừa làm vừa sửa docs").
-- [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) — Ngữ cảnh nghiệp vụ, chi tiết 4 loại thẻ, lỗi khách hay mắc và quy chuẩn gửi tin nhắn.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Cấu trúc mã nguồn, cơ chế hoạt họa con trỏ chuột & trình duyệt giả lập, bộ UI Icon Components.
+- [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) — Ngữ cảnh nghiệp vụ, nội dung Pop-up đầu trang, chi tiết 4 loại thẻ và quy chuẩn gửi tin nhắn.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Cấu trúc mã nguồn, Serverless API `api/config.js`, trang `/admin`, và cơ chế trình phát mô phỏng.
 - [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — Nhật ký thay đổi chi tiết của dự án.

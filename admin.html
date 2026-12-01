@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị Bảng Giá & Thông Báo — Admin</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: "Quicksand", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #070b14;
+      --surface: #0f172a;
+      --card: #162033;
+      --border: #26354d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #facc15;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 90px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
+    .ui-icon { width: 18px; height: 18px; vertical-align: middle; flex-shrink: 0; }
+
+    /* LOGIN SCREEN */
+    .login-wrap {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 26px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(56,189,248,0.14);
+      border: 1px solid rgba(56,189,248,0.35);
+      color: var(--blue);
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .login-card h1 { font-size: 21px; margin-bottom: 6px; }
+    .login-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .text-input, .textarea-input, .select-input {
+      width: 100%;
+      background: #090f1d;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .text-input:focus, .textarea-input:focus, .select-input:focus {
+      border-color: var(--blue);
+    }
+    .textarea-input { resize: vertical; min-height: 86px; line-height: 1.5; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .btn-save {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #032210;
+      box-shadow: 0 6px 20px rgba(34,197,94,0.35);
+    }
+    .btn-outline {
+      background: var(--card);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .error-msg {
+      margin-top: 10px;
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+    .local-hint {
+      margin-top: 14px;
+      background: rgba(250,204,21,0.1);
+      border: 1px dashed rgba(250,204,21,0.35);
+      color: #fef08a;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: none;
+    }
+
+    /* ADMIN HEADER & CARDS */
+    .admin-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      margin-bottom: 22px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .admin-topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .admin-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .admin-section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card-editor-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card-editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 10px;
+    }
+    .card-editor-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15.5px;
+    }
+    .card-editor-brand img {
+      width: 48px;
+      height: 30px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .tier-edit-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .icon-del-btn {
+      background: rgba(239,68,68,0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 7px;
+      width: 34px;
+      height: 38px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .add-tier-btn {
+      background: rgba(56,189,248,0.12);
+      color: var(--blue);
+      border: 1px dashed rgba(56,189,248,0.4);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .toggle-row input { width: 18px; height: 18px; accent-color: var(--green); }
+    .setup-warning {
+      background: rgba(245,158,11,0.14);
+      border: 1px solid rgba(245,158,11,0.45);
+      color: #fde68a;
+      padding: 12px 15px;
+      border-radius: 11px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      display: none;
+    }
+    .sticky-save-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 18, 34, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+      z-index: 40;
+    }
+    .sticky-save-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      right: 20px;
+      background: #059669;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+    }
+    .toast.error { background: #dc2626; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 800px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .sticky-save-inner { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div id="login-screen" class="login-wrap">
+    <form id="login-form" class="login-card">
+      <div class="login-badge">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>KHU VỰC QUẢN TRỊ RIÊNG</span>
+      </div>
+      <h1>Đăng nhập Chỉnh Giá & Pop-up</h1>
+      <p>Chỉ chủ shop có mật khẩu mới đăng nhập và cập nhật bảng giá được.</p>
+
+      <label class="field-label" for="admin-password-input">Mật khẩu Admin</label>
+      <input type="password" id="admin-password-input" class="text-input" placeholder="Nhập mật khẩu quản trị..." required autocomplete="current-password" />
+
+      <div id="login-error" class="error-msg"></div>
+
+      <button type="submit" id="login-submit-btn" class="btn btn-primary">
+        <span>Đăng nhập Quản trị</span>
+      </button>
+
+      <div id="localhost-hint" class="local-hint">
+        Đang chạy thử trên máy cá nhân (localhost): Mật khẩu mặc định là <strong>admin123</strong>. Khi lên Vercel bạn tự đặt mật khẩu riêng trong biến <code>ADMIN_PASSWORD</code>.
+      </div>
+    </form>
+  </div>
+
+  <!-- MÀN HÌNH QUẢN TRỊ CHÍNH -->
+  <div id="admin-dashboard" style="display:none;">
+    <header class="admin-topbar">
+      <div class="container admin-topbar-inner">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <strong style="font-size:17px; color:#38bdf8;">QUẢN TRỊ BẢNG GIÁ & THÔNG BÁO</strong>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <a href="/" target="_blank" class="btn btn-outline">Xem Trang Chủ ↗</a>
+          <button type="button" id="logout-btn" class="btn btn-outline">Đăng xuất</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="missing-token-warning" class="setup-warning">
+        <strong>Lưu ý cấu hình Vercel:</strong> Bạn đã đặt <code>ADMIN_PASSWORD</code> nhưng chưa thêm <code>GITHUB_TOKEN</code> trong Vercel → Settings → Environment Variables. Hãy tạo 1 GitHub Token (quyền Contents: Read & Write cho repo <code>website-thu-giftcard</code>) và dán vào biến <code>GITHUB_TOKEN</code> trên Vercel để nút Lưu ghi thẳng lên web nhé!
+      </div>
+
+      <!-- 1. TRẠNG THÁI TOÀN SHOP -->
+      <section class="admin-section">
+        <div class="admin-section-title">1. Trạng Thái Thu Chung Toàn Shop</div>
+        <label class="toggle-row">
+          <input type="checkbox" id="shop-buying-toggle" />
+          <span>Shop đang mở thu bình thường (Bỏ tích nếu muốn báo Tạm ngưng toàn shop)</span>
+        </label>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Dòng chữ khi ĐANG THU (Thanh xanh đầu trang)</label>
+            <input type="text" id="shop-online-text" class="text-input" />
+          </div>
+          <div>
+            <label class="field-label">Dòng chữ khi TẠM NGƯNG (Thanh đỏ đầu trang)</label>
+            <input type="text" id="shop-paused-text" class="text-input" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BẢNG GIÁ 4 LOẠI THẺ -->
+      <section class="admin-section">
+        <div class="admin-section-title">2. Chỉnh Giá Thu & Trạng Thái Từng Loại Thẻ</div>
+        <div id="cards-editor-grid" class="grid-2">
+          <!-- Render động từ data.json -->
+        </div>
+      </section>
+
+      <!-- 3. POP-UP THÔNG BÁO BẮT BUỘC KHI VÀO WEB -->
+      <section class="admin-section">
+        <div class="admin-section-title">3. Cấu Hình Pop-up Thông Báo Khi Khách Mới Mở Web</div>
+        <label class="toggle-row">
+          <input type="checkbox" id="popup-enabled-toggle" />
+          <span>Bật Pop-up bắt buộc khách đọc hết & đánh tích mỗi lần mở web</span>
+        </label>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label">Nhãn nhỏ phía trên Pop-up</label>
+            <input type="text" id="popup-badge-input" class="text-input" />
+          </div>
+          <div>
+            <label class="field-label">Tiêu đề chính của Pop-up</label>
+            <input type="text" id="popup-title-input" class="text-input" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-label">Các câu cấm hỏi hiển thị trong khung đỏ (Mỗi dòng 1 câu)</label>
+          <textarea id="popup-forbidden-textarea" class="textarea-input" rows="3"></textarea>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-label">Các đoạn nội dung bắt buộc đọc (Mỗi dòng là 1 mục đánh số 1, 2, 3...)</label>
+          <textarea id="popup-items-textarea" class="textarea-input" rows="5"></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Nội dung dòng chữ cạnh ô Tick xác nhận</label>
+            <input type="text" id="popup-checkbox-input" class="text-input" />
+          </div>
+          <div>
+            <label class="field-label">Chữ trên nút bấm vào trang web</label>
+            <input type="text" id="popup-btn-input" class="text-input" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- THANH LƯU CỐ ĐỊNH DƯỚI CÙNG -->
+    <div class="sticky-save-bar">
+      <div class="container sticky-save-inner">
+        <span style="font-size:13px; color:#cbd5e1;">Sau khi chỉnh sửa xong, bấm nút bên phải để áp dụng ngay lên trang chủ:</span>
+        <button type="button" id="save-all-btn" class="btn btn-save">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Lưu & Cập Nhật Lên Website Ngay</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-toast" class="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

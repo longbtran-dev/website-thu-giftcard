@@ -10,7 +10,11 @@ Tài liệu này dành cho mọi AI Coding Agent (Antigravity, Claude Code, Curs
 2. **Luôn cập nhật Docs song song với Code:** Bất kỳ khi nào bạn thay đổi giá, thêm/bớt loại voucher, đổi font, đổi giao diện hay sửa các bước mô phỏng trong code, bạn **BẮT BUỘC** phải cập nhật lại `docs/PROJECT_CONTEXT.md`, `docs/ARCHITECTURE.md` và ghi thêm mục mới vào `docs/CHANGELOG.md` ngay trong cùng lần làm việc để AI tiếp theo không bao giờ bị mất ngữ cảnh.
 
 ## Ràng buộc thiết kế & nghiệp vụ quan trọng
-- **Không có tính năng gửi/nhận mã trực tiếp trên web:** Website chỉ là trang **hiển thị bảng giá, trạng thái thu và trình phát mô phỏng hướng dẫn bằng code** (Static Frontend triển khai trên Vercel). Khách xem xong sẽ tự nhắn qua Zalo (`0985194873`) hoặc Facebook (`https://www.facebook.com/trnblng`).
+- **Không có tính năng gửi/nhận mã trực tiếp trên web:** Website chỉ là trang **hiển thị bảng giá, trạng thái thu, Pop-up nội quy bắt buộc đầu trang và trình phát mô phỏng hướng dẫn bằng code** (triển khai trên Vercel kèm trang quản trị `/admin` riêng cho chủ shop). Khách xem xong sẽ tự nhắn qua Zalo (`0985194873`) hoặc Facebook (`https://www.facebook.com/trnblng`).
+- **Pop-up thông báo bắt buộc mỗi lần mở web:**
+  - Hiện ngay khi khách vào trang, **mỗi lần mở/tải lại web đều bắt buộc đọc hết và tích xác nhận lại** (không lưu localStorage bỏ qua).
+  - Nhấn mạnh không hỏi *"Có/còn online hay không?"*, *"Còn thu hay không?"*, *"Giá bao nhiêu?"*, và cam kết nếu có thay đổi giá thì chủ shop sẽ chủ động thông báo trước khi thanh toán.
+- **Cơ chế chỉnh giá qua `/admin`:** Dữ liệu động nằm ở `data.json` (đồng bộ fallback trong `config.js`), được đọc/ghi qua Serverless API `api/config.js` (trên Vercel xác thực bằng `ADMIN_PASSWORD` và lưu thẳng vào GitHub qua `GITHUB_TOKEN`; trên localhost chạy qua `node server.js`).
 - **Font chữ chủ đạo:** Sử dụng font **`Quicksand`** (Google Fonts, hỗ trợ đầy đủ tiếng Việt) đồng bộ trên toàn trang.
 - **Hệ thống Icon:** Sử dụng **SVG UI Icon Components** sắc nét (Lucide-style SVGs + Zalo/Facebook brand SVGs + ảnh thẻ thật trong `assets/`), tránh dùng emoji thô trên giao diện chính. Trình duyệt giả lập Microsoft Rewards giữ nguyên giao diện mặc định quen thuộc của Microsoft Rewards để khách dễ nhận diện.
 - **Quy chuẩn hướng dẫn gửi tin nhắn cho Shop (Cực kỳ quan trọng):**
