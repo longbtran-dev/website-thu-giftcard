@@ -1089,7 +1089,7 @@
       ];
     }
 
-    // 2. GRABMART: 5 BƯỚC
+    // 2. GRABMART: 7 BƯỚC (ORDER HISTORY -> ORDER DETAIL URL QUY ĐỔI -> MERIT CAPTCHA -> MERIT REVEAL -> WOGI.GIFTS LINK ACTIVE -> GỬI SHOP)
     if (card.id === "grabmart") {
       return [
         {
@@ -1184,7 +1184,7 @@
             scheduleStepAction(runId, 550, () => {
               info = moveCursorToTarget(
                 "Ấn chữ URL quy đổi",
-                "https://gift.grab.com/active-voucher/grabmart-100k-xxxxxxxx"
+                "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_7c8125e9-grabmart"
               );
             });
             scheduleStepAction(runId, 1550, () => triggerTargetHover(info));
@@ -1192,22 +1192,26 @@
           }
         },
         {
-          shortLabel: "Copy Link Active",
-          duration: 6000,
-          caption: "Mở qua bước xác minh tới trang <strong>Link Active GrabMart</strong> cuối cùng → <strong>Copy đường Link Active trên thanh địa chỉ!</strong>",
+          shortLabel: "Xác minh MERIT",
+          duration: 5500,
+          caption: "Chuyển sang trang <strong>MERIT</strong> → Tích vào ô xác minh bảo mật (Giải Captcha) giống như Jollibee",
           render: () => {
             const bodyHtml = `
-              <div class="merit-page" style="background:#f0fdf4;">
-                <div class="urbox-topbar" style="width:100%;">
-                  <span style="font-weight:700; color:#15803d; font-size:12px;">GrabMart eGift Voucher</span>
-                  <span class="status-badge buying">Link Active Chuẩn</span>
-                </div>
+              <div class="merit-page">
+                <div class="merit-header">M E R I T</div>
                 <div class="merit-center">
-                  <div class="merit-card-box" style="border:1px solid #86efac;">
-                    <img src="assets/grabmart.jpg" alt="GrabMart 100k" class="merit-jb-img" />
-                    <div class="merit-card-meta">
-                      <strong style="color:#15803d; font-size:13px;">₫100.000 GrabMart — Sẵn sàng kích hoạt</strong>
-                      <div style="font-size:10px; color:#6b7280; margin-top:3px;">Copy đường dẫn Link Active trên thanh địa chỉ trình duyệt để gửi cho Shop!</div>
+                  <div class="merit-shield-icon">${UI_ICONS.shield}</div>
+                  <div class="merit-title">Security Verification</div>
+                  <p class="merit-sub">
+                    To protect your reward, please complete this quick security check before revealing your gift card code.
+                  </p>
+                  <div class="merit-verify-widget">
+                    <div class="merit-verify-left">
+                      <span class="merit-checkbox" id="sim-target-el"></span>
+                      <span>Xác minh không phải người máy</span>
+                    </div>
+                    <div style="font-size:9px; color:#9ca3af; text-align:center;">
+                      Security
                     </div>
                   </div>
                 </div>
@@ -1215,28 +1219,168 @@
             `;
             return renderBrowserShell({
               tabs: [
-                { svgIcon: UI_ICONS.msSquaresMini, title: "Order history...", active: false },
-                { svgIcon: UI_ICONS.gift, title: "GrabMart Active Voucher", active: true }
+                { svgIcon: UI_ICONS.msSquaresMini, title: "Order history – Microsoft...", active: false },
+                { svgIcon: UI_ICONS.gift, title: "Gift Card", active: true }
               ],
-              url: "https://gift.grab.com/active-voucher/grabmart-100k-xxxxxxxx",
-              urlTag: { type: "good", text: "COPY LINK ACTIVE NÀY" },
+              url: "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_7c8125e9-grabmart...",
+              urlTag: { type: "warn", text: "Link trung gian MERIT (Đừng copy!)" },
+              bodyHtml,
+              startCursorX: "30%",
+              startCursorY: "42%"
+            });
+          },
+          play: (runId) => {
+            let info = null;
+            scheduleStepAction(runId, 550, () => {
+              info = moveCursorToTarget("Tích ô xác minh", "");
+            });
+            scheduleStepAction(runId, 1450, () => triggerTargetHover(info));
+            scheduleStepAction(runId, 2150, () => {
+              triggerTargetClick(info);
+              const cb = document.getElementById("sim-target-el");
+              if (cb) {
+                cb.classList.remove("is-hovered");
+                cb.classList.add("is-spinning");
+              }
+            });
+            scheduleStepAction(runId, 3050, () => {
+              const cb = document.getElementById("sim-target-el");
+              const tag = document.getElementById("sim-cursor-tag");
+              if (cb) {
+                cb.classList.remove("is-spinning");
+                cb.classList.add("is-checked");
+                cb.textContent = "✓";
+              }
+              if (tag) tag.textContent = "Đã mở khóa thành công!";
+            });
+          }
+        },
+        {
+          shortLabel: "Ấn Reveal Gift Card",
+          duration: 5400,
+          caption: "Hiện thẻ <strong>₫100000 Grabmart eGift Card</strong> trên MERIT → Ấn vào nút <strong>Reveal Gift Card Code →</strong> để mở ra trang Link Active!",
+          render: () => {
+            const bodyHtml = `
+              <div class="merit-page">
+                <div class="merit-header">M E R I T</div>
+                <div class="merit-center">
+                  <div class="merit-title">₫100000 Grabmart eGift Card</div>
+                  <p class="merit-sub" style="margin-bottom:8px;">
+                    Your card is ready to use immediately at participating retailers.
+                  </p>
+                  <div class="merit-card-box">
+                    <img src="assets/grabmart.jpg" alt="GrabMart eGift" class="merit-jb-img" />
+                    <div class="merit-card-meta">
+                      <div class="merit-price-row">
+                        <strong>₫100000<span style="font-size:10px; font-weight:400;">.00</span></strong>
+                        <span class="merit-pill">GIFT CARD</span>
+                      </div>
+                      <div class="merit-dots">•••• &nbsp;•••• &nbsp;•••• &nbsp;•••• &nbsp;&nbsp;&nbsp;&nbsp;••••</div>
+                    </div>
+                  </div>
+
+                  <div class="merit-primary-btn" id="sim-target-el">
+                    Reveal Gift Card Code &nbsp;→
+                  </div>
+                </div>
+              </div>
+            `;
+            return renderBrowserShell({
+              tabs: [
+                { svgIcon: UI_ICONS.msSquaresMini, title: "Order history – Microsoft...", active: false },
+                { svgIcon: UI_ICONS.gift, title: "Gift Card", active: true }
+              ],
+              url: "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_7c8125e9-grabmart...",
+              urlTag: { type: "warn", text: "Ấn Reveal để qua Link Active" },
+              bodyHtml,
+              startCursorX: "72%",
+              startCursorY: "48%"
+            });
+          },
+          play: (runId) => {
+            let info = null;
+            scheduleStepAction(runId, 550, () => {
+              info = moveCursorToTarget(
+                "Ấn Reveal Gift Card Code →",
+                "https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4LHLRHWuJATfcQe6Tzsj_4ufKMKzSBmXzZDn9FykoM/activate"
+              );
+            });
+            scheduleStepAction(runId, 1550, () => triggerTargetHover(info));
+            scheduleStepAction(runId, 2450, () => triggerTargetClick(info));
+          }
+        },
+        {
+          shortLabel: "Copy Link Active",
+          duration: 6400,
+          caption: "Hiện ra giao diện <strong>GrabMart (wogi.gifts/.../activate)</strong> → Bấm lên <strong>thanh địa chỉ trình duyệt</strong> và <strong>Copy đường Link Active này!</strong>",
+          render: () => {
+            const bodyHtml = `
+              <div class="wogi-page">
+                <div class="wogi-card">
+                  <img src="assets/grabmart-logo.png" alt="GrabMart" class="wogi-logo" />
+                  <div style="font-size:10.5px; font-weight:700; color:#111827;">Số tiền</div>
+                  <div style="font-size:14px; font-weight:700; color:#111827; margin-bottom:1px;">
+                    100.000 <span style="text-decoration:underline;">đ</span>
+                  </div>
+                  <div style="font-size:8.8px; color:#6b7280; margin-bottom:7px;">GrabGifts (Mart) Cash Voucher</div>
+
+                  <div class="wogi-split-strip">
+                    <div>
+                      <small>Cách đổi quà</small>
+                      <strong>Trực tuyến</strong>
+                    </div>
+                    <div>
+                      <small>Loại</small>
+                      <strong>Tiền mặt</strong>
+                    </div>
+                  </div>
+
+                  <div class="wogi-meta-rows">
+                    <div class="wogi-meta-row"><span>Ngày hết hạn</span><strong>30/05/2027</strong></div>
+                    <div class="wogi-meta-row"><span>Ngày phát hành</span><strong>01/12/2026</strong></div>
+                    <div class="wogi-meta-row"><span>Số thẻ</span><strong>0055333738</strong></div>
+                  </div>
+
+                  <div class="wogi-dark-btn">Đổi quà</div>
+                  <div class="wogi-outline-btn">Sao chép đường dẫn voucher</div>
+                  <div class="wogi-outline-btn" style="color:#9ca3af;">Đánh dấu đã sử dụng (Không bấm!)</div>
+
+                  <div class="wogi-acc-row">
+                    <span>CÁCH ĐỔI QUÀ</span>
+                    <span>⌄</span>
+                  </div>
+                </div>
+              </div>
+            `;
+            return renderBrowserShell({
+              tabs: [
+                { svgIcon: UI_ICONS.msSquaresMini, title: "Order history...", active: false },
+                { svgIcon: UI_ICONS.gift, title: "Gift Card", active: false },
+                { svgIcon: UI_ICONS.globe, title: "wogi.gifts – GrabMart Voucher", active: true }
+              ],
+              url: "https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4LHLRHWuJATfcQe6Tzsj_4ufKMKzSBmXzZDn9FykoM/activate",
+              urlTag: { type: "good", text: "LINK ACTIVE CHUẨN" },
               urlIsTarget: true,
-              bodyHtml
+              bodyHtml,
+              startCursorX: "52%",
+              startCursorY: "62%"
             });
           },
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 600, () => {
-              info = moveCursorToTarget("Copy Link Active này!", "");
+              info = moveCursorToTarget("Bấm chọn & Copy Link Active này!", "");
             });
             scheduleStepAction(runId, 1650, () => {
               triggerTargetClick(info);
               if (info && info.target) info.target.classList.add("is-url-selected");
+              const tag = document.getElementById("sim-cursor-tag");
+              if (tag) tag.textContent = "Ctrl + C (Đã Copy Link Active!)";
             });
-            scheduleStepAction(runId, 2350, () => {
+            scheduleStepAction(runId, 2400, () => {
               const banner = document.getElementById("sim-copy-banner");
               if (banner) {
-                banner.textContent = "Đã Copy Link Active GrabMart! Gửi thẳng Link + SĐT + QR Bank cho Shop";
+                banner.textContent = "Đã Copy Link Active (wogi.gifts/.../activate)! Gửi thẳng cho Shop";
                 banner.classList.add("visible");
               }
             });
@@ -1244,9 +1388,9 @@
         },
         buildDirectChatSendScene({
           shortLabel: "Gửi Link + SĐT + QR",
-          caption: "Gửi thẳng cho Shop (không cần ghi <em>\"Mình bán...\"</em>): <strong>Link Active GrabMart</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
-          firstBubbleHtml: `https://gift.grab.com/active-voucher/grabmart-100k-xxxxxxxx`,
-          firstDraftText: "https://gift.grab.com/active-voucher/grabmart-100k-xxxxxxxx"
+          caption: "Gửi thẳng cho Shop (không cần ghi <em>\"Mình bán...\"</em>): <strong>Link Active (wogi.gifts/.../activate)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
+          firstBubbleHtml: `https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4LHLRHWuJATfcQe6Tzsj_4ufKMKzSBmXzZDn9FykoM/activate`,
+          firstDraftText: "https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4.../activate"
         })
       ];
     }

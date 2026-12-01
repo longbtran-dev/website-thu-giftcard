@@ -1,5 +1,10 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-01] — Cập nhật Luồng 7 Bước GrabMart (Giải Captcha MERIT → Reveal Gift Card → Trang `wogi.gifts/.../activate`)
+- Bổ sung logo chính thức `assets/grabmart-logo.png` và dựng giao diện trang nhận quà GrabMart thực tế trên `wogi.gifts` (`Số tiền 100.000 ₫`, `GrabGifts (Mart) Cash Voucher`, `Trực tuyến / Tiền mặt`, hạn dùng, nút `Đổi quà` / `Sao chép đường dẫn voucher`).
+- Nâng cấp phần mô phỏng **GrabMart** thành **7 bước đầy đủ**: `Cuộn xuống Footer` → `Chọn đơn GrabMart` → `Ấn URL quy đổi` → `Xác minh MERIT (Giải Captcha)` → `Ấn Reveal Gift Card` → `Copy Link Active (https://wogi.gifts/redeem/.../activate)` → `Gửi thẳng Link + 09xxxxxxxx + QR Bank`.
+- Cập nhật định dạng Link Active chuẩn `wogi.gifts/redeem/.../activate` trong `data.json`, `config.js` và `docs/`.
+
 ## [2026-12-01] — Bổ sung Pop-up Thông Báo Bắt Buộc Đầu Trang & Trang Quản Trị Chỉnh Giá (`/admin`)
 - **Pop-up Thông báo Bắt buộc (`index.html`, `styles.css`, `app.js`):**
   - Hiển thị ngay mỗi lần khách mở/tải lại trang web (không lưu trạng thái bỏ qua để khách luôn đọc và nhớ).

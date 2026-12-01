@@ -14,7 +14,7 @@ e:\Website thu Giftcard\
 │   └── config.js           # Vercel Serverless Function: GET dữ liệu mới nhất & POST xác thực ADMIN_PASSWORD lưu vào GitHub
 ├── vercel.json             # Cấu hình rewrite đường dẫn sạch /admin -> /admin.html trên Vercel
 ├── server.js               # Server Node.js chạy thử local (hỗ trợ đầy đủ /api/config và /admin tại localhost:3000)
-├── assets/                 # Ảnh thẻ chính thức (jollibee.png, grabmart.jpg, overwatch.png, roblox.png)
+├── assets/                 # Ảnh thẻ & logo chính thức (jollibee.png, grabmart.jpg, grabmart-logo.png, overwatch.png, roblox.png)
 ├── AGENTS.md               # Hướng dẫn bắt buộc cho mọi AI Agent làm việc trên repo
 ├── README.md               # Tổng quan dự án & hướng dẫn cài biến môi trường Vercel
 └── docs/
