@@ -152,7 +152,7 @@
     if (!togglePlayBtn) return;
     togglePlayBtn.innerHTML = isPlaying
       ? `${UI_ICONS.pause}<span>Tạm dừng</span>`
-      : `${UI_ICONS.play}<span>Tự động chạy</span>`;
+      : `${UI_ICONS.play}<span>Chạy tự động</span>`;
   }
 
   // ============================================================================
@@ -310,7 +310,7 @@
         </div>
 
         <div class="sim-copy-banner" id="sim-copy-banner">
-          Đã sao chép thành công! Gửi thẳng cho Shop kèm SĐT + QR Bank của bạn
+          Đã sao chép thành công — Vui lòng gửi kèm SĐT và ảnh QR ngân hàng
         </div>
 
         <div class="sim-viewport" id="sim-viewport">
@@ -319,7 +319,7 @@
           <div class="sim-shutter-flash" id="sim-shutter-flash"></div>
           <div class="sim-scroll-indicator" id="sim-scroll-indicator">
             <span class="mouse-wheel-icon"></span>
-            <span>Cuộn lăn chuột xuống Footer...</span>
+            <span>Cuộn trang xuống phần Footer...</span>
           </div>
           <div class="sim-url-preview" id="sim-url-preview"></div>
         </div>
@@ -457,7 +457,7 @@
       const indicator = document.getElementById("sim-scroll-indicator");
       if (indicator) indicator.classList.remove("visible");
       targetInfo = moveCursorToTarget(
-        "Ấn vào Order history",
+        "Chọn Order history",
         "https://rewards.bing.com/redeem/orderhistory"
       );
     });
@@ -490,7 +490,7 @@
         </div>
         <div class="demo-shot-label">
           ${UI_ICONS.image}
-          <span>Ảnh 1: Order detail Web MS</span>
+          <span>Ảnh 1: Order detail (Web MS)</span>
         </div>
       </div>
 
@@ -512,7 +512,7 @@
         </div>
         <div class="demo-shot-label">
           ${UI_ICONS.image}
-          <span>Ảnh 2: Mail Microsoft</span>
+          <span>Ảnh 2: Email Microsoft</span>
         </div>
       </div>
     `;
@@ -526,7 +526,7 @@
       duration: extraDemoPhotosHtml ? 6800 : 6200,
       caption:
         caption ||
-        "Gửi thẳng lần lượt cho Shop (không cần ghi <em>\"Mình bán...\"</em>): <strong>Link/Mã</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
+        "Gửi thẳng qua Zalo / Facebook (không cần nhắn hỏi trước): <strong>Link / Mã thẻ</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
       render: () => {
         const photosBlock = extraDemoPhotosHtml
           ? `<div class="chat-demo-photos-bubble" id="sim-msg-photos">${extraDemoPhotosHtml}</div>`
@@ -536,7 +536,7 @@
           <div class="sim-chat-stage">
             <div class="chat-repeat-banner">
               ${UI_ICONS.check}
-              <span><strong>Gửi từ lần 2:</strong> Không cần gửi lại SĐT • Đổi tài khoản nhận tiền khác thì gửi <strong>QR Bank mới</strong>!</span>
+              <span><strong>Giao dịch từ lần 2:</strong> Không cần gửi lại SĐT • Chỉ gửi mã QR mới khi thay đổi tài khoản nhận tiền</span>
             </div>
 
             <div class="chat-sim-window">
@@ -545,7 +545,7 @@
               </div>
               ${photosBlock}
               <div class="chat-bubble chat-bubble-phone" id="sim-msg-2">
-                09xxxxxxxx <span style="font-size:10px; font-weight:500; opacity:0.85;">(Chỉ cần gửi ở lần đầu)</span>
+                09xxxxxxxx <span style="font-size:10px; font-weight:500; opacity:0.85;">(Chỉ cung cấp ở lần đầu)</span>
               </div>
               <div class="chat-qr-bubble" id="sim-msg-3">
                 ${renderSampleQrCard()}
@@ -564,7 +564,7 @@
         return renderBrowserShell({
           tabs: [{ svgIcon: UI_ICONS.chat, title: "Zalo 0985.194.873 / Facebook trnblng", active: true }],
           url: "https://zalo.me/0985194873",
-          urlTag: { type: "good", text: "Gửi thẳng liên tiếp" },
+          urlTag: { type: "good", text: "Gửi thẳng không cần hỏi trước" },
           bodyHtml,
           startCursorX: "46%",
           startCursorY: "48%"
@@ -574,7 +574,7 @@
         let info = null;
         if (extraDemoPhotosHtml) {
           scheduleStepAction(runId, 350, () => {
-            info = moveCursorToTarget("1. Gửi thẳng Mã PIN", "");
+            info = moveCursorToTarget("1. Gửi thẳng mã PIN", "");
           });
           scheduleStepAction(runId, 1000, () => {
             triggerTargetClick(info);
@@ -582,8 +582,8 @@
             const draft = document.getElementById("sim-chat-draft");
             const tag = document.getElementById("sim-cursor-tag");
             if (m1) m1.classList.add("visible");
-            if (draft) draft.textContent = "[Đính kèm 2 Ảnh: Order detail Web MS + Mail Microsoft]";
-            if (tag) tag.textContent = "2. Gửi 2 Ảnh bằng chứng";
+            if (draft) draft.textContent = "[Đính kèm 2 ảnh: Order detail Web MS + Email Microsoft]";
+            if (tag) tag.textContent = "2. Gửi 2 ảnh xác thực";
           });
           scheduleStepAction(runId, 1950, () => {
             triggerTargetClick(info);
@@ -592,7 +592,7 @@
             const tag = document.getElementById("sim-cursor-tag");
             if (mp) mp.classList.add("visible");
             if (draft) draft.textContent = "09xxxxxxxx";
-            if (tag) tag.textContent = "3. Điền SĐT 09xxxxxxxx";
+            if (tag) tag.textContent = "3. Nhập SĐT 09xxxxxxxx";
           });
           scheduleStepAction(runId, 2900, () => {
             triggerTargetClick(info);
@@ -600,21 +600,21 @@
             const draft = document.getElementById("sim-chat-draft");
             const tag = document.getElementById("sim-cursor-tag");
             if (m2) m2.classList.add("visible");
-            if (draft) draft.textContent = "[Đính kèm Ảnh QR Bank của bạn]";
-            if (tag) tag.textContent = "4. Gửi Ảnh QR Bank của bạn";
+            if (draft) draft.textContent = "[Đính kèm ảnh QR ngân hàng nhận tiền]";
+            if (tag) tag.textContent = "4. Gửi ảnh QR ngân hàng";
           });
           scheduleStepAction(runId, 3850, () => {
             triggerTargetClick(info);
             const m3 = document.getElementById("sim-msg-3");
             const draft = document.getElementById("sim-chat-draft");
             if (m3) m3.classList.add("visible");
-            if (draft) draft.textContent = "Đã gửi đủ PIN + 2 Ảnh + SĐT + QR Bank!";
+            if (draft) draft.textContent = "Hoàn tất gửi mã PIN, 2 ảnh xác thực, SĐT và QR ngân hàng";
           });
           return;
         }
 
         scheduleStepAction(runId, 380, () => {
-          info = moveCursorToTarget("1. Gửi thẳng Link / Mã", "");
+          info = moveCursorToTarget("1. Gửi thẳng Link / Mã thẻ", "");
         });
         scheduleStepAction(runId, 1100, () => {
           triggerTargetClick(info);
@@ -623,7 +623,7 @@
           const tag = document.getElementById("sim-cursor-tag");
           if (m1) m1.classList.add("visible");
           if (draft) draft.textContent = "09xxxxxxxx";
-          if (tag) tag.textContent = "2. Điền SĐT 09xxxxxxxx";
+          if (tag) tag.textContent = "2. Nhập SĐT 09xxxxxxxx";
         });
         scheduleStepAction(runId, 2200, () => {
           triggerTargetClick(info);
@@ -631,15 +631,15 @@
           const draft = document.getElementById("sim-chat-draft");
           const tag = document.getElementById("sim-cursor-tag");
           if (m2) m2.classList.add("visible");
-          if (draft) draft.textContent = "[Đính kèm Ảnh QR Bank của bạn]";
-          if (tag) tag.textContent = "3. Gửi Ảnh QR Bank của bạn";
+          if (draft) draft.textContent = "[Đính kèm ảnh QR ngân hàng nhận tiền]";
+          if (tag) tag.textContent = "3. Gửi ảnh QR ngân hàng";
         });
         scheduleStepAction(runId, 3300, () => {
           triggerTargetClick(info);
           const m3 = document.getElementById("sim-msg-3");
           const draft = document.getElementById("sim-chat-draft");
           if (m3) m3.classList.add("visible");
-          if (draft) draft.textContent = "Đã gửi đủ Link/Mã + SĐT + QR Bank!";
+          if (draft) draft.textContent = "Hoàn tất gửi Link/Mã thẻ, SĐT và QR ngân hàng";
         });
       }
     };
@@ -721,16 +721,16 @@
     if (card.id === "jollibee") {
       return [
         {
-          shortLabel: "Cuộn xuống Footer",
+          shortLabel: "Mở Order history",
           duration: 7000,
-          caption: "Vào giao diện <strong>Microsoft Rewards</strong> → Cuộn lăn chuột xuống dưới phần <strong>Footer</strong> → Ấn vào <strong>Order history</strong>",
+          caption: "Truy cập <strong>Microsoft Rewards</strong> → Cuộn xuống cuối trang (<strong>Footer</strong>) → Chọn <strong>Order history</strong>",
           render: () => buildMsDashboardScrollStep(),
           play: (runId) => playMsDashboardScrollStep(runId)
         },
         {
-          shortLabel: "Chọn Voucher Jollibee",
+          shortLabel: "Chọn đơn Jollibee",
           duration: 5300,
-          caption: "Trang <strong>Order history</strong> hiện ra → Ấn <strong>View details</strong> ở dòng <strong>Jollibee Vietnam 100,000₫ eGift (5,460 pts)</strong>",
+          caption: "Tại trang <strong>Order history</strong> → Nhấn <strong>View details</strong> ở dòng <strong>Jollibee Vietnam 100,000₫ eGift (5,460 pts)</strong>",
           render: () => {
             const bodyHtml = `
               ${renderMsNavbar("redeem")}
@@ -739,7 +739,7 @@
             return renderBrowserShell({
               tabs: [{ svgIcon: UI_ICONS.msSquaresMini, title: "Order history – Microsoft Rewards", active: true }],
               url: "https://rewards.bing.com/redeem/orderhistory",
-              urlTag: { type: "warn", text: "Không copy link này" },
+              urlTag: { type: "warn", text: "Không gửi đường dẫn này" },
               bodyHtml,
               startCursorX: "22%",
               startCursorY: "78%"
@@ -748,16 +748,16 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 550, () => {
-              info = moveCursorToTarget("Ấn View details (Jollibee)", "");
+              info = moveCursorToTarget("Nhấn View details (Jollibee)", "");
             });
             scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
             scheduleStepAction(runId, 2400, () => triggerTargetClick(info));
           }
         },
         {
-          shortLabel: "Ấn URL quy đổi",
+          shortLabel: "Nhấn URL quy đổi",
           duration: 5400,
-          caption: "Bảng <strong>Order detail</strong> hiện lên → Ấn trực tiếp vào chữ <strong>URL quy đổi ↗</strong>",
+          caption: "Cửa sổ <strong>Order detail</strong> hiện ra → Nhấn trực tiếp vào liên kết <strong>URL quy đổi ↗</strong>",
           render: () => {
             const bodyHtml = `
               ${renderMsNavbar("redeem")}
@@ -811,7 +811,7 @@
             let info = null;
             scheduleStepAction(runId, 550, () => {
               info = moveCursorToTarget(
-                "Ấn chữ URL quy đổi",
+                "Nhấn URL quy đổi",
                 "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_e716aff4-ae4b-4592-aba8-a723c1ecfe07"
               );
             });
@@ -822,7 +822,7 @@
         {
           shortLabel: "Xác minh bảo mật",
           duration: 5500,
-          caption: "Chuyển sang trang <strong>MERIT</strong> → Tích vào ô xác minh bảo mật (Giải Captcha) để mở khóa quà",
+          caption: "Tại trang bảo mật <strong>MERIT</strong> → Tích vào ô xác minh để mở khóa thẻ quà tặng",
           render: () => {
             const bodyHtml = `
               <div class="merit-page">
@@ -851,7 +851,7 @@
                 { svgIcon: UI_ICONS.gift, title: "Gift Card", active: true }
               ],
               url: "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_e716aff4-ae4b-4592...",
-              urlTag: { type: "warn", text: "Link trung gian (Đừng copy!)" },
+              urlTag: { type: "warn", text: "Link trung gian — Không sao chép" },
               bodyHtml,
               startCursorX: "30%",
               startCursorY: "42%"
@@ -860,7 +860,7 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 550, () => {
-              info = moveCursorToTarget("Tích ô xác minh", "");
+              info = moveCursorToTarget("Tích xác minh bảo mật", "");
             });
             scheduleStepAction(runId, 1450, () => triggerTargetHover(info));
             scheduleStepAction(runId, 2150, () => {
@@ -879,14 +879,14 @@
                 cb.classList.add("is-checked");
                 cb.textContent = "✓";
               }
-              if (tag) tag.textContent = "Đã mở khóa thành công!";
+              if (tag) tag.textContent = "Đã xác minh thành công";
             });
           }
         },
         {
-          shortLabel: "Reveal Code (Lần 1)",
+          shortLabel: "Mở khóa thẻ (Lần 1)",
           duration: 5200,
-          caption: "Hiện thẻ <strong>₫100000 Jollibee Gift Card</strong> → Ấn nút màu xanh đậm <strong>Reveal Gift Card Code →</strong>",
+          caption: "Khi thẻ <strong>₫100000 Jollibee Gift Card</strong> hiển thị → Nhấn nút <strong>Reveal Gift Card Code →</strong>",
           render: () => {
             const bodyHtml = `
               <div class="merit-page">
@@ -919,7 +919,7 @@
                 { svgIcon: UI_ICONS.gift, title: "Gift Card", active: true }
               ],
               url: "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_e716aff4-ae4b-4592...",
-              urlTag: { type: "warn", text: "Chưa phải link gửi shop" },
+              urlTag: { type: "warn", text: "Chưa phải link gửi giao dịch" },
               bodyHtml,
               startCursorX: "72%",
               startCursorY: "48%"
@@ -928,16 +928,16 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 550, () => {
-              info = moveCursorToTarget("Ấn Reveal Gift Card Code →", "");
+              info = moveCursorToTarget("Nhấn Reveal Gift Card Code →", "");
             });
             scheduleStepAction(runId, 1550, () => triggerTargetHover(info));
             scheduleStepAction(runId, 2450, () => triggerTargetClick(info));
           }
         },
         {
-          shortLabel: "Mã UB100... / Ấn tiếp",
+          shortLabel: "Mã UB100... / Mở tiếp",
           duration: 6000,
-          caption: "Hiện mã <strong>UB100xxxxx</strong> → Bạn có thể <strong>Copy mã UB100xxxxx gửi luôn cho Shop</strong>, hoặc ấn tiếp <strong>Reveal Gift Card Code ›</strong> để lấy Link UrBox!",
+          caption: "Mã thẻ <strong>UB100xxxxx</strong> xuất hiện → Bạn có thể <strong>sao chép mã này gửi trực tiếp</strong>, hoặc nhấn tiếp <strong>Reveal Gift Card Code ›</strong> để lấy Link UrBox",
           render: () => {
             const bodyHtml = `
               <div class="merit-page">
@@ -955,13 +955,13 @@
 
                     <div class="merit-cardnum-box" style="border-color:#86efac; background:#f0fdf4;">
                       <div>
-                        <small style="color:#15803d; font-weight:700;">CARD NUMBER (Copy mã này gửi thẳng cũng được ✓)</small>
+                        <small style="color:#15803d; font-weight:700;">CARD NUMBER (Có thể sao chép mã này gửi trực tiếp ✓)</small>
                         <strong>UB100K6B213CE</strong>
                       </div>
                       <span class="ms-copy-icon-btn" style="color:#15803d;">${UI_ICONS.copy}</span>
                     </div>
 
-                    <div style="font-size:9.5px; color:#64748b;">Hoặc ấn tiếp nút dưới để qua trang lấy Link UrBox:</div>
+                    <div style="font-size:9.5px; color:#64748b;">Hoặc nhấn tiếp nút bên dưới để mở trang nhận quà UrBox:</div>
                     <div class="merit-dual-btns">
                       <div class="merit-soft-btn" id="sim-target-el">Reveal Gift Card Code ›</div>
                       <div class="merit-outline-btn">|||| In-Store Barcode</div>
@@ -976,7 +976,7 @@
                 { svgIcon: UI_ICONS.gift, title: "Gift Card", active: true }
               ],
               url: "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_e716aff4-ae4b-4592...",
-              urlTag: { type: "good", text: "Copy mã UB100... hoặc ấn tiếp" },
+              urlTag: { type: "good", text: "Sao chép mã UB100... hoặc mở tiếp" },
               bodyHtml,
               startCursorX: "74%",
               startCursorY: "52%"
@@ -986,7 +986,7 @@
             let info = null;
             scheduleStepAction(runId, 600, () => {
               info = moveCursorToTarget(
-                "Ấn tiếp để mở trang Link UrBox!",
+                "Nhấn tiếp để mở trang UrBox",
                 "https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html"
               );
             });
@@ -995,9 +995,9 @@
           }
         },
         {
-          shortLabel: "Copy Link UrBox",
+          shortLabel: "Sao chép Link UrBox",
           duration: 6500,
-          caption: "Sang giao diện <strong>UrBox</strong> → Bấm lên <strong>thanh địa chỉ trình duyệt</strong> để <strong>Copy Link https://urbox.vn/nhan-qua/...</strong>",
+          caption: "Tại trang nhận quà <strong>UrBox</strong> → Nhấn vào <strong>thanh địa chỉ trình duyệt</strong> để sao chép đường dẫn <strong>https://urbox.vn/nhan-qua/...</strong>",
           render: () => {
             const bodyHtml = `
               <div class="urbox-page">
@@ -1051,7 +1051,7 @@
                 { svgIcon: UI_ICONS.gift, title: "Nhận quà | UrBox", active: true }
               ],
               url: "https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html",
-              urlTag: { type: "good", text: "LINK CHUẨN CẦN COPY" },
+              urlTag: { type: "good", text: "ĐƯỜNG DẪN CHUẨN CẦN SAO CHÉP" },
               urlIsTarget: true,
               bodyHtml,
               startCursorX: "48%",
@@ -1061,7 +1061,7 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 600, () => {
-              info = moveCursorToTarget("Bấm chọn & Copy Link UrBox này!", "");
+              info = moveCursorToTarget("Chọn & sao chép đường dẫn UrBox", "");
             });
             scheduleStepAction(runId, 1700, () => {
               triggerTargetClick(info);
@@ -1069,12 +1069,12 @@
                 info.target.classList.add("is-url-selected");
               }
               const tag = document.getElementById("sim-cursor-tag");
-              if (tag) tag.textContent = "Ctrl + C (Đã Copy Link!)";
+              if (tag) tag.textContent = "Ctrl + C (Đã sao chép)";
             });
             scheduleStepAction(runId, 2450, () => {
               const banner = document.getElementById("sim-copy-banner");
               if (banner) {
-                banner.textContent = "Đã Copy Link UrBox! Giờ gửi thẳng Link + SĐT + QR Bank cho Shop";
+                banner.textContent = "Đã sao chép đường dẫn UrBox — Vui lòng gửi kèm SĐT và ảnh QR ngân hàng";
                 banner.classList.add("visible");
               }
             });
@@ -1082,7 +1082,7 @@
         },
         buildDirectChatSendScene({
           shortLabel: "Gửi Link + SĐT + QR",
-          caption: "Gửi thẳng cho Shop (không cần ghi <em>\"Mình bán voucher...\"</em>): <strong>Link UrBox</strong> (hoặc mã UB100...) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
+          caption: "Gửi thẳng qua Zalo / Facebook (không cần nhắn hỏi trước): <strong>Link UrBox</strong> (hoặc mã UB100...) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
           firstBubbleHtml: `https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html`,
           firstDraftText: "https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html"
         })
@@ -1093,16 +1093,16 @@
     if (card.id === "grabmart") {
       return [
         {
-          shortLabel: "Cuộn xuống Footer",
+          shortLabel: "Mở Order history",
           duration: 6800,
-          caption: "Vào <strong>Microsoft Rewards</strong> → Cuộn lăn chuột xuống dưới <strong>Footer</strong> → Ấn vào <strong>Order history</strong>",
+          caption: "Truy cập <strong>Microsoft Rewards</strong> → Cuộn xuống cuối trang (<strong>Footer</strong>) → Chọn <strong>Order history</strong>",
           render: () => buildMsDashboardScrollStep(),
           play: (runId) => playMsDashboardScrollStep(runId)
         },
         {
           shortLabel: "Chọn đơn GrabMart",
           duration: 5200,
-          caption: "Tại <strong>Order history</strong> → Chọn dòng <strong>Grabmart eGift Card</strong> → Ấn nút <strong>View details</strong>",
+          caption: "Tại trang <strong>Order history</strong> → Nhấn <strong>View details</strong> ở dòng <strong>₫100000 Grabmart eGift Card</strong>",
           render: () => {
             const bodyHtml = `
               ${renderMsNavbar("redeem")}
@@ -1111,7 +1111,7 @@
             return renderBrowserShell({
               tabs: [{ svgIcon: UI_ICONS.msSquaresMini, title: "Order history – Microsoft Rewards", active: true }],
               url: "https://rewards.bing.com/redeem/orderhistory",
-              urlTag: { type: "warn", text: "Không copy link này" },
+              urlTag: { type: "warn", text: "Không gửi đường dẫn này" },
               bodyHtml,
               startCursorX: "30%",
               startCursorY: "35%"
@@ -1120,16 +1120,16 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 550, () => {
-              info = moveCursorToTarget("Ấn View details (GrabMart)", "");
+              info = moveCursorToTarget("Nhấn View details (GrabMart)", "");
             });
             scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
             scheduleStepAction(runId, 2400, () => triggerTargetClick(info));
           }
         },
         {
-          shortLabel: "Ấn URL quy đổi",
+          shortLabel: "Nhấn URL quy đổi",
           duration: 5400,
-          caption: "Bảng <strong>Order detail</strong> của GrabMart hiện lên → Ấn trực tiếp vào chữ <strong>URL quy đổi ↗</strong>",
+          caption: "Cửa sổ <strong>Order detail</strong> của GrabMart hiển thị → Nhấn trực tiếp vào liên kết <strong>URL quy đổi ↗</strong>",
           render: () => {
             const bodyHtml = `
               ${renderMsNavbar("redeem")}
@@ -1183,7 +1183,7 @@
             let info = null;
             scheduleStepAction(runId, 550, () => {
               info = moveCursorToTarget(
-                "Ấn chữ URL quy đổi",
+                "Nhấn URL quy đổi",
                 "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_7c8125e9-grabmart"
               );
             });
@@ -1192,9 +1192,9 @@
           }
         },
         {
-          shortLabel: "Xác minh MERIT",
+          shortLabel: "Xác minh bảo mật",
           duration: 5500,
-          caption: "Chuyển sang trang <strong>MERIT</strong> → Tích vào ô xác minh bảo mật (Giải Captcha) giống như Jollibee",
+          caption: "Tại trang bảo mật <strong>MERIT</strong> → Tích vào ô xác minh để mở khóa voucher GrabMart",
           render: () => {
             const bodyHtml = `
               <div class="merit-page">
@@ -1223,7 +1223,7 @@
                 { svgIcon: UI_ICONS.gift, title: "Gift Card", active: true }
               ],
               url: "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_7c8125e9-grabmart...",
-              urlTag: { type: "warn", text: "Link trung gian MERIT (Đừng copy!)" },
+              urlTag: { type: "warn", text: "Link trung gian — Không sao chép" },
               bodyHtml,
               startCursorX: "30%",
               startCursorY: "42%"
@@ -1232,7 +1232,7 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 550, () => {
-              info = moveCursorToTarget("Tích ô xác minh", "");
+              info = moveCursorToTarget("Tích xác minh bảo mật", "");
             });
             scheduleStepAction(runId, 1450, () => triggerTargetHover(info));
             scheduleStepAction(runId, 2150, () => {
@@ -1251,14 +1251,14 @@
                 cb.classList.add("is-checked");
                 cb.textContent = "✓";
               }
-              if (tag) tag.textContent = "Đã mở khóa thành công!";
+              if (tag) tag.textContent = "Đã xác minh thành công";
             });
           }
         },
         {
-          shortLabel: "Ấn Reveal Gift Card",
+          shortLabel: "Mở khóa voucher",
           duration: 5400,
-          caption: "Hiện thẻ <strong>₫100000 Grabmart eGift Card</strong> trên MERIT → Ấn vào nút <strong>Reveal Gift Card Code →</strong> để mở ra trang Link Active!",
+          caption: "Khi thẻ <strong>₫100000 Grabmart eGift Card</strong> hiển thị trên MERIT → Nhấn <strong>Reveal Gift Card Code →</strong> để mở trang voucher",
           render: () => {
             const bodyHtml = `
               <div class="merit-page">
@@ -1291,7 +1291,7 @@
                 { svgIcon: UI_ICONS.gift, title: "Gift Card", active: true }
               ],
               url: "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_7c8125e9-grabmart...",
-              urlTag: { type: "warn", text: "Ấn Reveal để qua Link Active" },
+              urlTag: { type: "warn", text: "Nhấn Reveal để mở Link Active" },
               bodyHtml,
               startCursorX: "72%",
               startCursorY: "48%"
@@ -1301,7 +1301,7 @@
             let info = null;
             scheduleStepAction(runId, 550, () => {
               info = moveCursorToTarget(
-                "Ấn Reveal Gift Card Code →",
+                "Nhấn Reveal Gift Card Code →",
                 "https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4LHLRHWuJATfcQe6Tzsj_4ufKMKzSBmXzZDn9FykoM/activate"
               );
             });
@@ -1310,9 +1310,9 @@
           }
         },
         {
-          shortLabel: "Copy Link Active",
+          shortLabel: "Sao chép Link Active",
           duration: 6400,
-          caption: "Hiện ra giao diện <strong>GrabMart (wogi.gifts/.../activate)</strong> → Bấm lên <strong>thanh địa chỉ trình duyệt</strong> và <strong>Copy đường Link Active này!</strong>",
+          caption: "Trang voucher <strong>GrabMart (wogi.gifts/.../activate)</strong> mở ra → Nhấn vào <strong>thanh địa chỉ trình duyệt</strong> để sao chép <strong>Link Active</strong>",
           render: () => {
             const bodyHtml = `
               <div class="wogi-page">
@@ -1343,7 +1343,7 @@
 
                   <div class="wogi-dark-btn">Đổi quà</div>
                   <div class="wogi-outline-btn">Sao chép đường dẫn voucher</div>
-                  <div class="wogi-outline-btn" style="color:#9ca3af;">Đánh dấu đã sử dụng (Không bấm!)</div>
+                  <div class="wogi-outline-btn" style="color:#9ca3af;">Đánh dấu đã sử dụng (Tuyệt đối không bấm)</div>
 
                   <div class="wogi-acc-row">
                     <span>CÁCH ĐỔI QUÀ</span>
@@ -1359,7 +1359,7 @@
                 { svgIcon: UI_ICONS.globe, title: "wogi.gifts – GrabMart Voucher", active: true }
               ],
               url: "https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4LHLRHWuJATfcQe6Tzsj_4ufKMKzSBmXzZDn9FykoM/activate",
-              urlTag: { type: "good", text: "LINK ACTIVE CHUẨN" },
+              urlTag: { type: "good", text: "LINK ACTIVE CHUẨN CẦN SAO CHÉP" },
               urlIsTarget: true,
               bodyHtml,
               startCursorX: "52%",
@@ -1369,18 +1369,18 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 600, () => {
-              info = moveCursorToTarget("Bấm chọn & Copy Link Active này!", "");
+              info = moveCursorToTarget("Chọn & sao chép Link Active", "");
             });
             scheduleStepAction(runId, 1650, () => {
               triggerTargetClick(info);
               if (info && info.target) info.target.classList.add("is-url-selected");
               const tag = document.getElementById("sim-cursor-tag");
-              if (tag) tag.textContent = "Ctrl + C (Đã Copy Link Active!)";
+              if (tag) tag.textContent = "Ctrl + C (Đã sao chép)";
             });
             scheduleStepAction(runId, 2400, () => {
               const banner = document.getElementById("sim-copy-banner");
               if (banner) {
-                banner.textContent = "Đã Copy Link Active (wogi.gifts/.../activate)! Gửi thẳng cho Shop";
+                banner.textContent = "Đã sao chép Link Active (wogi.gifts/.../activate) — Vui lòng gửi kèm SĐT và ảnh QR ngân hàng";
                 banner.classList.add("visible");
               }
             });
@@ -1388,7 +1388,7 @@
         },
         buildDirectChatSendScene({
           shortLabel: "Gửi Link + SĐT + QR",
-          caption: "Gửi thẳng cho Shop (không cần ghi <em>\"Mình bán...\"</em>): <strong>Link Active (wogi.gifts/.../activate)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
+          caption: "Gửi thẳng qua Zalo / Facebook (không cần nhắn hỏi trước): <strong>Link Active (wogi.gifts/.../activate)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
           firstBubbleHtml: `https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4LHLRHWuJATfcQe6Tzsj_4ufKMKzSBmXzZDn9FykoM/activate`,
           firstDraftText: "https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4.../activate"
         })
@@ -1399,16 +1399,16 @@
     if (card.id === "overwatch") {
       return [
         {
-          shortLabel: "Cuộn xuống Footer",
+          shortLabel: "Mở Order history",
           duration: 6800,
-          caption: "Vào <strong>Microsoft Rewards</strong> → Cuộn xuống <strong>Footer</strong> → Ấn vào <strong>Order history</strong>",
+          caption: "Truy cập <strong>Microsoft Rewards</strong> → Cuộn xuống cuối trang (<strong>Footer</strong>) → Chọn <strong>Order history</strong>",
           render: () => buildMsDashboardScrollStep(),
           play: (runId) => playMsDashboardScrollStep(runId)
         },
         {
           shortLabel: "Chọn Overwatch Coins",
           duration: 5300,
-          caption: "Tại <strong>Order history</strong> → Ấn <strong>View details</strong> ở dòng <strong>Overwatch Digital Code—1000 Coins (9,800 pts)</strong>",
+          caption: "Tại trang <strong>Order history</strong> → Nhấn <strong>View details</strong> ở dòng <strong>Overwatch Digital Code—1000 Coins (9,800 pts)</strong>",
           render: () => {
             const bodyHtml = `
               ${renderMsNavbar("redeem")}
@@ -1425,16 +1425,16 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 550, () => {
-              info = moveCursorToTarget("Ấn View details (Overwatch)", "");
+              info = moveCursorToTarget("Nhấn View details (Overwatch)", "");
             });
             scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
             scheduleStepAction(runId, 2400, () => triggerTargetClick(info));
           }
         },
         {
-          shortLabel: "Ấn Copy Mã Code",
+          shortLabel: "Sao chép Mã Code",
           duration: 5600,
-          caption: "Bảng <strong>Order detail</strong> hiện ra mã Code → Chỉ cần <strong>ấn biểu tượng Copy</strong> bên cạnh mã rồi gửi thẳng cho Shop!",
+          caption: "Cửa sổ <strong>Order detail</strong> hiển thị → Nhấn biểu tượng <strong>Sao chép (Copy)</strong> bên cạnh dãy mã Code",
           render: () => {
             const bodyHtml = `
               ${renderMsNavbar("redeem")}
@@ -1487,7 +1487,7 @@
             return renderBrowserShell({
               tabs: [{ svgIcon: UI_ICONS.msSquaresMini, title: "Order history – Microsoft Rewards", active: true }],
               url: "https://rewards.bing.com/redeem/orderhistory",
-              urlTag: { type: "good", text: "Ấn Copy mã gửi thẳng" },
+              urlTag: { type: "good", text: "Sao chép mã ký tự để gửi" },
               bodyHtml,
               startCursorX: "35%",
               startCursorY: "42%"
@@ -1496,7 +1496,7 @@
           play: (runId) => {
             let info = null;
             scheduleStepAction(runId, 550, () => {
-              info = moveCursorToTarget("Ấn Copy mã này!", "");
+              info = moveCursorToTarget("Nhấn biểu tượng Sao chép mã", "");
             });
             scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
             scheduleStepAction(runId, 2350, () => {
@@ -1504,7 +1504,7 @@
               if (info && info.target) info.target.classList.add("is-copied");
               const banner = document.getElementById("sim-copy-banner");
               if (banner) {
-                banner.textContent = "Đã Copy mã Overwatch! Gửi thẳng Mã + SĐT + QR Bank cho Shop";
+                banner.textContent = "Đã sao chép mã Overwatch Coins — Vui lòng gửi kèm SĐT và ảnh QR ngân hàng";
                 banner.classList.add("visible");
               }
             });
@@ -1512,7 +1512,7 @@
         },
         buildDirectChatSendScene({
           shortLabel: "Gửi Mã + SĐT + QR",
-          caption: "Gửi thẳng cho Shop (không cần ghi <em>\"Mình bán...\"</em>): <strong>NDWW-8LLF-P8P9G-L8QW-85XR</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
+          caption: "Gửi thẳng qua Zalo / Facebook (không cần nhắn hỏi trước): <strong>NDWW-8LLF-P8P9G-L8QW-85XR</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
           firstBubbleHtml: `NDWW-8LLF-P8P9G-L8QW-85XR`,
           firstDraftText: "NDWW-8LLF-P8P9G-L8QW-85XR"
         })
@@ -1522,16 +1522,16 @@
     // 4. ROBLOX: 5 BƯỚC
     return [
       {
-        shortLabel: "Cuộn xuống Footer",
+        shortLabel: "Mở Order history",
         duration: 6800,
-        caption: "Vào <strong>Microsoft Rewards</strong> → Cuộn xuống <strong>Footer</strong> → Ấn vào <strong>Order history</strong>",
+        caption: "Truy cập <strong>Microsoft Rewards</strong> → Cuộn xuống cuối trang (<strong>Footer</strong>) → Chọn <strong>Order history</strong>",
         render: () => buildMsDashboardScrollStep(),
         play: (runId) => playMsDashboardScrollStep(runId)
       },
       {
         shortLabel: "Chọn thẻ Roblox",
         duration: 5300,
-        caption: "Tại <strong>Order history</strong> → Ấn <strong>View details</strong> ở dòng <strong>Roblox Digital Card (13,400 pts)</strong>",
+        caption: "Tại trang <strong>Order history</strong> → Nhấn <strong>View details</strong> ở dòng <strong>Roblox Digital Card (13,400 pts)</strong>",
         render: () => {
           const bodyHtml = `
             ${renderMsNavbar("redeem")}
@@ -1548,16 +1548,16 @@
         play: (runId) => {
           let info = null;
           scheduleStepAction(runId, 550, () => {
-            info = moveCursorToTarget("Ấn View details (Roblox)", "");
+            info = moveCursorToTarget("Nhấn View details (Roblox)", "");
           });
           scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
           scheduleStepAction(runId, 2400, () => triggerTargetClick(info));
         }
       },
       {
-        shortLabel: "Copy PIN & Chụp Web",
+        shortLabel: "Sao chép PIN & Chụp Web",
         duration: 5800,
-        caption: "Bảng <strong>Order detail</strong> hiện ra → Ấn <strong>Copy mã PIN</strong> VÀ <strong>chụp ảnh màn hình bảng Order detail này</strong> (Bằng chứng 1/2)",
+        caption: "Tại cửa sổ <strong>Order detail</strong> → Nhấn <strong>Sao chép mã PIN</strong> đồng thời <strong>chụp màn hình cửa sổ này</strong> (Ảnh xác thực 1/2)",
         render: () => {
           const bodyHtml = `
             ${renderMsNavbar("redeem")}
@@ -1606,7 +1606,7 @@
           return renderBrowserShell({
             tabs: [{ svgIcon: UI_ICONS.msSquaresMini, title: "Order history – Microsoft Rewards", active: true }],
             url: "https://rewards.bing.com/redeem/orderhistory",
-            urlTag: { type: "good", text: "Chụp ảnh màn hình này" },
+            urlTag: { type: "good", text: "Sao chép PIN & Chụp màn hình" },
             bodyHtml,
             startCursorX: "35%",
             startCursorY: "42%"
@@ -1615,20 +1615,20 @@
         play: (runId) => {
           let info = null;
           scheduleStepAction(runId, 550, () => {
-            info = moveCursorToTarget("Copy PIN & Chụp màn hình này", "");
+            info = moveCursorToTarget("Sao chép PIN & chụp màn hình", "");
           });
           scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
           scheduleStepAction(runId, 2350, () => {
             triggerTargetClick(info);
             if (info && info.target) info.target.classList.add("is-copied");
-            triggerScreenshotSnap("Đã Copy PIN + Chụp màn hình bảng Order detail trên Web!");
+            triggerScreenshotSnap("Đã sao chép mã PIN & chụp ảnh cửa sổ Order detail trên Web (Ảnh 1/2)");
           });
         }
       },
       {
-        shortLabel: "Chụp Mail Microsoft",
+        shortLabel: "Chụp Email Microsoft",
         duration: 6200,
-        caption: "Vào <strong>Gmail</strong> mở thư từ <strong>Microsoft Rewards</strong> → <strong>Chụp ảnh màn hình toàn bộ Email chứa Order Confirmation & PIN</strong> (Bằng chứng 2/2)",
+        caption: "Mở <strong>Gmail</strong> vào thư xác nhận từ <strong>Microsoft Rewards</strong> → <strong>Chụp toàn màn hình email</strong> hiển thị rõ Order Confirmation & PIN (Ảnh xác thực 2/2)",
         render: () => {
           const bodyHtml = `
             <div class="gmail-page">
@@ -1706,7 +1706,7 @@
               { svgIcon: UI_ICONS.mail, title: "Say hello to your reward: Roblox... - Gmail", active: true }
             ],
             url: "https://mail.google.com/mail/u/0/#search/roblox",
-            urlTag: { type: "good", text: "Chụp toàn màn hình Mail này" },
+            urlTag: { type: "good", text: "Chụp toàn màn hình email này" },
             bodyHtml,
             startCursorX: "78%",
             startCursorY: "52%"
@@ -1715,18 +1715,18 @@
         play: (runId) => {
           let info = null;
           scheduleStepAction(runId, 600, () => {
-            info = moveCursorToTarget("Chụp màn hình Mail Microsoft", "");
+            info = moveCursorToTarget("Chụp màn hình email xác nhận", "");
           });
           scheduleStepAction(runId, 1550, () => triggerTargetHover(info));
           scheduleStepAction(runId, 2400, () => {
             triggerTargetClick(info);
-            triggerScreenshotSnap("Đã chụp màn hình Mail Microsoft! (Đủ người gửi + Order Confirmation + PIN)");
+            triggerScreenshotSnap("Đã chụp ảnh email xác nhận từ Microsoft (Đầy đủ người gửi, Order Confirmation & PIN)");
           });
         }
       },
       buildDirectChatSendScene({
         shortLabel: "Gửi PIN + Ảnh + SĐT + QR",
-        caption: "Gửi thẳng cho Shop: <strong>Mã PIN</strong> → <strong>2 Ảnh bằng chứng (Web MS + Mail MS)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
+        caption: "Gửi thẳng qua Zalo / Facebook: <strong>Mã PIN</strong> → <strong>2 Ảnh xác thực (Web MS + Email MS)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
         firstBubbleHtml: `NKLH2-BPRER-88W8N`,
         extraDemoPhotosHtml: renderRobloxDemoProofImages(),
         firstDraftText: "NKLH2-BPRER-88W8N"
@@ -1757,13 +1757,13 @@
 
     footerZaloBtn.href = config.contact.zaloUrl;
     if (footerZaloLabel) {
-      footerZaloLabel.textContent = `Gửi qua Zalo (${config.contact.zaloDisplay})`;
+      footerZaloLabel.textContent = `Giao dịch qua Zalo (${config.contact.zaloDisplay})`;
     }
     footerFbBtn.href = config.contact.facebookUrl;
 
     if (!skipListeners) {
       copyZaloBtn.addEventListener("click", () => {
-        copyText(config.contact.zaloPhone, `Đã copy số Zalo: ${config.contact.zaloPhone}`);
+        copyText(config.contact.zaloPhone, `Đã sao chép số Zalo: ${config.contact.zaloPhone}`);
       });
     }
   }
@@ -1820,7 +1820,7 @@
           <span>${card.requirementSummary}</span>
           <span class="watch-guide-pill" style="display:inline-flex; align-items:center; gap:4px;">
             ${watchIcon}
-            <span>${isActive ? "Đang chiếu" : "Xem mô phỏng"}</span>
+            <span>${isActive ? "Đang xem" : "Xem hướng dẫn"}</span>
           </span>
         </div>
       `;
@@ -1880,9 +1880,11 @@
     renderSceneTabs(scenes);
 
     animatedStageContent.innerHTML = scene.render();
-    requestAnimationFrame(() => {
-      if (scene.play) scene.play(currentRunId);
-    });
+    if (!isModalBlocking) {
+      requestAnimationFrame(() => {
+        if (scene.play) scene.play(currentRunId);
+      });
+    }
 
     mustSendList.innerHTML = card.mustSend.map((item) => `<li>${item}</li>`).join("");
     dontSendList.innerHTML = card.doNotSend.map((item) => `<li>${item}</li>`).join("");
@@ -2048,14 +2050,14 @@
   function initEntryPopupEvents() {
     if (!entryModal || !popupAgreeInput || !popupConfirmBtn) return;
 
-    // Reset mỗi lần tải lại web để khách luôn phải tích lại cho nhớ
+    // Reset mỗi lần tải lại web để khách luôn đọc kỹ và tích xác nhận lại
     popupAgreeInput.checked = false;
     popupConfirmBtn.disabled = true;
 
     if (popupScrollArea) {
-      popupScrollArea.addEventListener("scroll", checkPopupScrollRequirement);
+      popupScrollArea.addEventListener("scroll", checkPopupScrollRequirement, { passive: true });
     }
-    window.addEventListener("resize", checkPopupScrollRequirement);
+    window.addEventListener("resize", checkPopupScrollRequirement, { passive: true });
 
     popupAgreeInput.addEventListener("change", () => {
       popupConfirmBtn.disabled = !popupAgreeInput.checked;
@@ -2064,39 +2066,47 @@
     popupConfirmBtn.addEventListener("click", () => {
       if (!popupAgreeInput.checked) return;
       hasDismissedPopupThisLoad = true;
+      isModalBlocking = false;
       entryModal.classList.remove("active");
       document.body.classList.remove("modal-locked");
-      isModalBlocking = false;
-      setScene(0);
+      requestAnimationFrame(() => {
+        setScene(0);
+      });
     });
   }
 
-  // Đồng bộ cấu hình mới nhất từ /api/config (cập nhật tức thì khi chủ shop chỉnh ở /admin)
+  // Đồng bộ cấu hình mới nhất từ /api/config (chỉ re-render khi dữ liệu thực sự thay đổi so với bản nhúng sẵn)
   async function syncLiveConfig() {
     try {
       const resp = await fetch("/api/config", { cache: "no-store" });
       if (!resp.ok) return;
       const payload = await resp.json();
       if (payload && payload.ok && payload.data) {
+        if (JSON.stringify(payload.data) === JSON.stringify(config)) {
+          return;
+        }
         config = payload.data;
         window.SITE_CONFIG = config;
         initGlobalInfo(true);
         renderPricingCards();
         renderPlayerState();
-        renderPopupNoticeContent();
+        if (!hasDismissedPopupThisLoad) {
+          renderPopupNoticeContent();
+        }
       }
     } catch (_) {
       // Nếu chạy file tĩnh trực tiếp không qua server thì giữ nguyên window.SITE_CONFIG
     }
   }
 
-  // Khởi chạy
+  // Khởi chạy (khóa nền ngay từ đầu nếu bật Pop-up để không chạy animation thừa phía sau gây giật lag)
+  isModalBlocking = Boolean(config.popupNotice && config.popupNotice.enabled !== false);
+  initEntryPopupEvents();
+  renderPopupNoticeContent();
   initGlobalInfo(false);
   renderPricingCards();
   renderPlayerState();
   initPlayerControls();
-  initEntryPopupEvents();
-  renderPopupNoticeContent();
   startAutoLoop();
   syncLiveConfig();
 })();

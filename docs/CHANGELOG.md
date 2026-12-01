@@ -1,5 +1,13 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-01] — Tối ưu Hiệu năng Pop-up (Zero-lag) & Chuẩn hóa Ngôn ngữ Chuyên nghiệp Toàn Trang
+- **Xử lý triệt để hiện tượng lag Pop-up đầu trang (`styles.css`, `app.js`):**
+  - Gỡ bỏ `backdrop-filter: blur(10px)` toàn màn hình trên `.entry-modal-overlay` và `.top-status-bar` (nguyên nhân chính gây quá tải GPU khi phủ lên các phần tử đang chuyển động phía dưới), chuyển sang lớp phủ tối sắc nét kèm `contain: layout style paint` và animation GPU 160ms.
+  - Đặt `isModalBlocking = true` ngay từ đầu luồng khởi chạy và hoãn `scene.play()` cho tới khi khách xác nhận đóng Pop-up, ngăn việc cuộn trang/di chuột ngầm bên dưới làm giật thao tác tích chọn.
+  - Tối ưu `syncLiveConfig()` chỉ cập nhật lại DOM khi dữ liệu từ `/api/config` thực sự khác với `window.SITE_CONFIG`, kèm `{ passive: true }` cho sự kiện cuộn Pop-up.
+- **Biên tập & nâng cấp toàn bộ ngôn ngữ truyền đạt (`index.html`, `data.json`, `config.js`, `app.js`):**
+  - Chỉnh sửa lại văn phong trên Pop-up nội quy, Hero, Bảng giá, Cột lưu ý và toàn bộ phụ đề / nhãn con trỏ của trình phát mô phỏng theo hướng lịch sự, mạch lạc, súc tích và chuyên nghiệp nhưng vẫn giữ nguyên 100% các quy tắc giao dịch cốt lõi.
+
 ## [2026-12-01] — Cập nhật Luồng 7 Bước GrabMart (Giải Captcha MERIT → Reveal Gift Card → Trang `wogi.gifts/.../activate`)
 - Bổ sung logo chính thức `assets/grabmart-logo.png` và dựng giao diện trang nhận quà GrabMart thực tế trên `wogi.gifts` (`Số tiền 100.000 ₫`, `GrabGifts (Mart) Cash Voucher`, `Trực tuyến / Tiền mặt`, hạn dùng, nút `Đổi quà` / `Sao chép đường dẫn voucher`).
 - Nâng cấp phần mô phỏng **GrabMart** thành **7 bước đầy đủ**: `Cuộn xuống Footer` → `Chọn đơn GrabMart` → `Ấn URL quy đổi` → `Xác minh MERIT (Giải Captcha)` → `Ấn Reveal Gift Card` → `Copy Link Active (https://wogi.gifts/redeem/.../activate)` → `Gửi thẳng Link + 09xxxxxxxx + QR Bank`.

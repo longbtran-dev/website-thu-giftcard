@@ -45,7 +45,11 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
      4. `₫100000 Grabmart eGift Card` (`5,850 pts`)
 5. **Component QR Bank Mẫu & Ảnh Bằng Chứng Demo trong Chat (`renderSampleQrCard`, `renderRobloxDemoProofImages`)**:
    - `renderSampleQrCard()` vẽ trực tiếp bằng SVG sắc nét một thẻ ảnh QR ngân hàng mẫu kèm nhãn nổi bật **`QR BANK CỦA BẠN`** ngay trên ảnh.
-   - `renderRobloxDemoProofImages()` hiển thị trực tiếp **2 thẻ ảnh chụp màn hình thu nhỏ (Demo Screenshots)** cạnh nhau ngay trong khung chat của Roblox (`Ảnh 1: Order detail Web MS` và `Ảnh 2: Mail Microsoft`) để khách hình dung trực quan tấm ảnh cần gửi trông như thế nào.
+   - `renderRobloxDemoProofImages()` hiển thị trực tiếp **2 thẻ ảnh chụp màn hình thu nhỏ (Demo Screenshots)** cạnh nhau ngay trong khung chat của Roblox (`Ảnh 1: Order detail (Web MS)` và `Ảnh 2: Email Microsoft`) để khách hình dung trực quan tấm ảnh cần gửi trông như thế nào.
+6. **Cơ chế Pop-up Đầu Trang Mượt Tuyệt Đối (`#entry-notice-modal` & `isModalBlocking`)**:
+   - CSS loại bỏ hoàn toàn `backdrop-filter: blur()` trên lớp phủ toàn màn hình (thay bằng nền đặc `rgba(4, 8, 18, 0.92)` kết hợp `contain: layout style paint` và `will-change: transform, opacity`), đồng thời tạm dừng các keyframe nền khi `body.modal-locked` đang bật.
+   - Khi mới mở trang, `isModalBlocking` được gán `true` ngay trước `renderPlayerState()` để ngăn các `setTimeout` cuộn trang / di chuyển chuột của Bước 1 chạy ngầm phía sau Pop-up. Chỉ khi khách tích ô xác nhận và bấm nút đóng Pop-up, `setScene(0)` mới kích hoạt ở `requestAnimationFrame` kế tiếp.
+   - `syncLiveConfig()` so sánh JSON từ `/api/config` với `window.SITE_CONFIG` hiện tại; nếu dữ liệu trùng khớp thì bỏ qua việc dựng lại DOM để tránh giật khung hình ngay lúc khách đang đọc Pop-up.
 
 ---
 

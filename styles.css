@@ -168,7 +168,6 @@ body {
   position: sticky;
   top: 0;
   z-index: 50;
-  backdrop-filter: blur(10px);
 }
 
 .top-status-bar.is-paused {
@@ -3051,22 +3050,38 @@ body {
 }
 
 /* ============================================================================
-   MANDATORY ENTRY POP-UP NOTICE MODAL (NO DISMISS UNTIL READ & CHECKED)
+   MANDATORY ENTRY POP-UP NOTICE MODAL (ZERO-LAG GPU COMPOSITED)
    ============================================================================ */
 body.modal-locked {
   overflow: hidden;
 }
 
+body.modal-locked .pulse-dot,
+body.modal-locked .mouse-wheel-icon::after {
+  animation: none !important;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 .entry-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(4, 8, 18, 0.86);
-  backdrop-filter: blur(10px);
+  background: rgba(5, 9, 18, 0.93);
   z-index: 999;
   display: none;
   align-items: center;
   justify-content: center;
   padding: 16px;
+  contain: layout style paint;
 }
 
 .entry-modal-overlay.active {
@@ -3074,31 +3089,32 @@ body.modal-locked {
 }
 
 .entry-modal-card {
-  background: linear-gradient(165deg, #131e35 0%, #0b1222 100%);
-  border: 1.5px solid #334a70;
-  border-radius: 18px;
+  background: #0e172a;
+  border: 1px solid #2b4063;
+  border-radius: 16px;
   width: 100%;
-  max-width: 640px;
+  max-width: 630px;
   max-height: 92vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.15);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
   overflow: hidden;
-  animation: fadeInSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+  animation: modalPopIn 0.16s cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
 .entry-modal-header {
   padding: 20px 24px 14px;
-  border-bottom: 1px solid #1f304d;
-  background: rgba(15, 23, 42, 0.65);
+  border-bottom: 1px solid #1e2f4a;
+  background: #111c33;
 }
 
 .entry-modal-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(245, 158, 11, 0.16);
-  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
   color: #fbbf24;
   font-size: 11.5px;
   font-weight: 700;
@@ -3109,23 +3125,24 @@ body.modal-locked {
 }
 
 .entry-modal-header h2 {
-  font-size: clamp(18px, 2.5vw, 22px);
+  font-size: clamp(18px, 2.4vw, 21.5px);
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.3;
+  line-height: 1.32;
 }
 
 .entry-modal-scroll {
   padding: 18px 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 13px;
 }
 
 .popup-forbidden-box {
-  background: rgba(127, 29, 29, 0.28);
-  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: #241018;
+  border: 1px solid rgba(239, 68, 68, 0.42);
   border-radius: 12px;
   padding: 13px 15px;
 }
@@ -3134,7 +3151,7 @@ body.modal-locked {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 12.8px;
   font-weight: 700;
   color: #fca5a5;
   margin-bottom: 9px;
@@ -3147,8 +3164,8 @@ body.modal-locked {
 }
 
 .popup-forbidden-chip {
-  background: rgba(69, 10, 10, 0.75);
-  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: #3b0d15;
+  border: 1px solid rgba(248, 113, 113, 0.4);
   color: #fecaca;
   font-size: 13px;
   font-weight: 700;
@@ -3163,17 +3180,17 @@ body.modal-locked {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .popup-notice-list li {
-  background: rgba(30, 41, 59, 0.55);
-  border: 1px solid #263856;
+  background: #142038;
+  border: 1px solid #243757;
   border-radius: 10px;
   padding: 11px 14px;
   font-size: 13.8px;
   color: #e2e8f0;
-  line-height: 1.5;
+  line-height: 1.52;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -3183,8 +3200,8 @@ body.modal-locked {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(56, 189, 248, 0.18);
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
   color: #38bdf8;
   font-size: 12px;
   font-weight: 700;
@@ -3196,7 +3213,7 @@ body.modal-locked {
 }
 
 .popup-scroll-hint {
-  background: rgba(245, 158, 11, 0.15);
+  background: #2b210e;
   color: #fde047;
   text-align: center;
   font-size: 12px;
@@ -3207,7 +3224,7 @@ body.modal-locked {
 
 .entry-modal-footer {
   padding: 15px 24px 20px;
-  border-top: 1px solid #1f304d;
+  border-top: 1px solid #1e2f4a;
   background: #0b1324;
   display: flex;
   flex-direction: column;
@@ -3219,11 +3236,11 @@ body.modal-locked {
   align-items: flex-start;
   gap: 11px;
   cursor: pointer;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1.5px solid #2d4266;
+  background: #111b30;
+  border: 1.5px solid #2b4063;
   padding: 11px 13px;
   border-radius: 10px;
-  transition: all 0.18s ease;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
   user-select: none;
 }
 
@@ -3243,8 +3260,8 @@ body.modal-locked {
 }
 
 .popup-custom-check {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   border-radius: 6px;
   border: 2px solid #64748b;
   background: #090f1d;
@@ -3254,18 +3271,17 @@ body.modal-locked {
   justify-content: center;
   flex-shrink: 0;
   margin-top: 1px;
-  transition: all 0.15s ease;
+  transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
 }
 
 .popup-checkbox-row input:checked + .popup-custom-check {
   background: #22c55e;
   border-color: #22c55e;
   color: #042412;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
 }
 
 #popup-checkbox-text {
-  font-size: 13px;
+  font-size: 13.2px;
   font-weight: 700;
   color: #f1f5f9;
   line-height: 1.45;
@@ -3273,11 +3289,11 @@ body.modal-locked {
 
 .popup-confirm-btn {
   width: 100%;
-  background: linear-gradient(135deg, #22c55e, #16a34a);
+  background: #22c55e;
   color: #032210;
   border: none;
-  border-radius: 11px;
-  padding: 13px 18px;
+  border-radius: 10px;
+  padding: 12.5px 18px;
   font-size: 14.5px;
   font-weight: 700;
   display: inline-flex;
@@ -3285,21 +3301,21 @@ body.modal-locked {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 8px 22px rgba(34, 197, 94, 0.32);
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
 }
 
 .popup-confirm-btn:hover:not(:disabled) {
-  filter: brightness(1.07);
-  transform: translateY(-1px);
+  background: #4ade80;
+}
+
+.popup-confirm-btn:active:not(:disabled) {
+  transform: scale(0.99);
 }
 
 .popup-confirm-btn:disabled {
   background: #1e293b;
   color: #64748b;
-  box-shadow: none;
   cursor: not-allowed;
-  transform: none;
 }
 
 @media (max-width: 640px) {
