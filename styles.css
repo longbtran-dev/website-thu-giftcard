@@ -1994,6 +1994,243 @@ body {
 }
 
 /* ============================================================================
+   GMAIL REPLICA UI (MICROSOFT REWARDS EMAIL SCREENSHOT) & SHUTTER FLASH
+   ============================================================================ */
+.gmail-page {
+  height: 100%;
+  background: linear-gradient(155deg, #1d3247 0%, #2b4560 45%, #162331 100%);
+  display: flex;
+  flex-direction: column;
+  color: #1f2937;
+  position: relative;
+}
+
+.gmail-topbar {
+  height: 36px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #ffffff;
+}
+
+.gmail-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.gmail-m-icon {
+  background: #ffffff;
+  color: #ea4335;
+  font-weight: 900;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border-left: 3px solid #4285f4;
+  border-right: 3px solid #34a853;
+}
+
+.gmail-search {
+  flex: 1;
+  max-width: 340px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 99px;
+  padding: 4px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #f8fafc;
+}
+
+.gmail-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 8px;
+  padding: 0 8px 8px;
+  overflow: hidden;
+}
+
+.gmail-sidebar {
+  color: #e2e8f0;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 2px;
+}
+
+.gmail-compose-btn {
+  background: #ffffff;
+  color: #1e293b;
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  margin-bottom: 5px;
+  width: fit-content;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.gmail-nav-item {
+  padding: 3px 8px;
+  border-radius: 99px;
+  display: flex;
+  justify-content: space-between;
+  opacity: 0.9;
+}
+
+.gmail-nav-item.active {
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.gmail-pane {
+  background: #ffffff;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.gmail-pane-toolbar {
+  padding: 5px 12px;
+  font-size: 11px;
+  color: #4b5563;
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.gmail-subject-row {
+  padding: 7px 14px 4px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.gmail-subject-row strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.gmail-inbox-tag {
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.gmail-sender-row {
+  padding: 2px 14px 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+}
+
+.gmail-sender-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.gmail-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #2563eb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.gmail-paper-canvas {
+  flex: 1;
+  background: #e5e7eb;
+  padding: 7px 16px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gmail-paper {
+  background: #ffffff;
+  width: 100%;
+  max-width: 340px;
+  padding: 9px 14px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  font-size: 10px;
+  color: #374151;
+  line-height: 1.42;
+  border-radius: 2px;
+  transition: all 0.2s ease;
+}
+
+.gmail-paper.is-hovered {
+  box-shadow: 0 0 0 2px #2563eb;
+}
+
+/* Camera Viewfinder & Shutter Flash Overlay */
+.sim-screenshot-frame {
+  position: absolute;
+  inset: 8px;
+  border: 2px dashed rgba(56, 189, 248, 0.85);
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 18;
+}
+
+.sim-screenshot-frame.visible {
+  opacity: 1;
+}
+
+.sim-shutter-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 22;
+}
+
+.sim-shutter-flash.snap {
+  animation: shutterFlashAnim 0.55s ease-out forwards;
+}
+
+@keyframes shutterFlashAnim {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  .gmail-layout {
+    grid-template-columns: 1fr;
+  }
+  .gmail-sidebar {
+    display: none;
+  }
+}
+
+/* ============================================================================
    PAGE 8: ZALO / FACEBOOK CHAT SEND SIMULATION
    ============================================================================ */
 .sim-chat-stage {

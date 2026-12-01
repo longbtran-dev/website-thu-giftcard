@@ -118,32 +118,13 @@
     `;
   }
 
-  // Danh sách Order History chuẩn theo thứ tự: 1. Jollibee (5,460 pts) -> 2. Overwatch (9,800 pts) -> 3. Roblox (13,400 pts, bỏ 400 Robux)
+  // Danh sách Order History chuẩn theo thứ tự: 1. Jollibee -> 2. Overwatch -> 3. Roblox -> 4. GrabMart
   function renderOrderHistoryList(featuredId, blurred) {
-    const styleAttr = blurred ? 'style="filter: blur(1px); opacity: 0.5;"' : "";
-    const grabRow =
-      featuredId === "grabmart"
-        ? `
-        <div class="ms-order-row is-featured">
-          <div class="ms-order-left">
-            <div class="ms-thumb ms-thumb-grab"><span>🛒 GrabMart</span><span style="font-size:10px;">100,000₫</span></div>
-            <div class="ms-order-info">
-              <strong>₫100000 Grabmart eGift Card</strong>
-              <div class="ms-order-meta"><strong>5,850</strong> pts &nbsp;|&nbsp; 7/18/2026</div>
-              <div class="ms-order-no">Order no. 9ab42c11-7d3e-4980-a7ff-grabmart100k</div>
-            </div>
-          </div>
-          <div class="ms-order-right">
-            <span class="ms-view-btn" id="sim-target-el">View details</span>
-          </div>
-        </div>
-      `
-        : "";
+    const styleAttr = blurred ? 'style="filter: blur(1px); opacity: 0.5; padding: 8px 20px; gap: 6px;"' : 'style="padding: 8px 20px; gap: 6px;"';
 
     return `
       <div class="ms-orders-list" ${styleAttr}>
-        ${grabRow}
-        <div class="ms-order-row ${featuredId === "jollibee" ? "is-featured" : ""}">
+        <div class="ms-order-row ${featuredId === "jollibee" ? "is-featured" : ""}" style="padding: 7px 11px;">
           <div class="ms-order-left">
             <img src="assets/jollibee.png" alt="Jollibee eGIFT" class="ms-thumb-img" />
             <div class="ms-order-info">
@@ -157,7 +138,7 @@
           </div>
         </div>
 
-        <div class="ms-order-row ${featuredId === "overwatch" ? "is-featured" : ""}">
+        <div class="ms-order-row ${featuredId === "overwatch" ? "is-featured" : ""}" style="padding: 7px 11px;">
           <div class="ms-order-left">
             <img src="assets/overwatch.png" alt="Overwatch 2 Coins" class="ms-thumb-img" />
             <div class="ms-order-info">
@@ -171,7 +152,7 @@
           </div>
         </div>
 
-        <div class="ms-order-row ${featuredId === "roblox" ? "is-featured" : ""}">
+        <div class="ms-order-row ${featuredId === "roblox" ? "is-featured" : ""}" style="padding: 7px 11px;">
           <div class="ms-order-left">
             <img src="assets/roblox.png" alt="Roblox Digital Card" class="ms-thumb-img" />
             <div class="ms-order-info">
@@ -184,8 +165,38 @@
             <span class="ms-view-btn" ${featuredId === "roblox" && !blurred ? 'id="sim-target-el"' : ""}>View details</span>
           </div>
         </div>
+
+        <div class="ms-order-row ${featuredId === "grabmart" ? "is-featured" : ""}" style="padding: 7px 11px;">
+          <div class="ms-order-left">
+            <img src="assets/grabmart.jpg" alt="GrabMart eGift Card" class="ms-thumb-img" />
+            <div class="ms-order-info">
+              <strong>₫100000 Grabmart eGift Card</strong>
+              <div class="ms-order-meta"><strong>5,850</strong> pts &nbsp;|&nbsp; 7/18/2026</div>
+              <div class="ms-order-no">Order no. 7c8125e9-a436-44f0-9907-294dfa307c5c</div>
+            </div>
+          </div>
+          <div class="ms-order-right">
+            <span class="ms-view-btn" ${featuredId === "grabmart" && !blurred ? 'id="sim-target-el"' : ""}>View details</span>
+          </div>
+        </div>
       </div>
     `;
+  }
+
+  function triggerScreenshotSnap(bannerText) {
+    const frame = document.getElementById("sim-screenshot-frame");
+    const flash = document.getElementById("sim-shutter-flash");
+    const banner = document.getElementById("sim-copy-banner");
+    if (frame) frame.classList.add("visible");
+    if (flash) {
+      flash.classList.remove("snap");
+      void flash.offsetWidth;
+      flash.classList.add("snap");
+    }
+    if (banner && bannerText) {
+      banner.textContent = bannerText;
+      banner.classList.add("visible");
+    }
   }
 
   function renderBrowserShell({ tabs, url, urlTag, urlIsTarget, bodyHtml, startCursorX = "58%", startCursorY = "62%" }) {
@@ -237,6 +248,8 @@
 
         <div class="sim-viewport" id="sim-viewport">
           ${bodyHtml}
+          <div class="sim-screenshot-frame" id="sim-screenshot-frame"></div>
+          <div class="sim-shutter-flash" id="sim-shutter-flash"></div>
           <div class="sim-scroll-indicator" id="sim-scroll-indicator">
             <span class="mouse-wheel-icon"></span>
             <span>Cuộn lăn chuột xuống Footer...</span>
@@ -397,9 +410,11 @@
     const targetRect = target.getBoundingClientRect();
 
     const isUrlBar = target.classList.contains("sim-address-bar");
-    const xRatio = isUrlBar ? 0.42 : 0.52;
+    const isMailPaper = target.classList.contains("gmail-paper");
+    const xRatio = isUrlBar ? 0.42 : isMailPaper ? 0.88 : 0.52;
+    const yRatio = isMailPaper ? 0.22 : 0.55;
     const x = targetRect.left - shellRect.left + targetRect.width * xRatio;
-    const y = targetRect.top - shellRect.top + targetRect.height * 0.55;
+    const y = targetRect.top - shellRect.top + targetRect.height * yRatio;
 
     cursor.classList.toggle("tag-left", x > shellRect.width * 0.56);
     cursor.style.left = `${x}px`;
@@ -884,7 +899,7 @@
       ];
     }
 
-    // 2. GRABMART: 4 BƯỚC TỪ ORDER HISTORY -> LINK ACTIVE -> GỬI SHOP
+    // 2. GRABMART: 5 BƯỚC TỪ ORDER HISTORY -> BẢNG ORDER DETAIL (URL QUY ĐỔI) -> COPY LINK ACTIVE -> GỬI SHOP
     if (card.id === "grabmart") {
       return [
         {
@@ -895,9 +910,9 @@
           play: (runId) => playMsDashboardScrollStep(runId)
         },
         {
-          shortLabel: "Mở đơn GrabMart",
+          shortLabel: "Chọn đơn GrabMart",
           duration: 5200,
-          caption: "Tại <strong>Order history</strong> → Chọn đơn <strong>GrabMart 100,000₫ eGift Card</strong> → Ấn <strong>View details</strong> & mở <strong>URL quy đổi</strong>",
+          caption: "Tại <strong>Order history</strong> → Chọn dòng <strong>Grabmart eGift Card</strong> → Ấn nút <strong>View details</strong>",
           render: () => {
             const bodyHtml = `
               ${renderMsNavbar("redeem")}
@@ -907,7 +922,9 @@
               tabs: [{ icon: "🏅", title: "Order history – Microsoft Rewards", active: true }],
               url: "https://rewards.bing.com/redeem/orderhistory",
               urlTag: { type: "warn", text: "🚫 Không copy link này" },
-              bodyHtml
+              bodyHtml,
+              startCursorX: "30%",
+              startCursorY: "35%"
             });
           },
           play: (runId) => {
@@ -917,6 +934,71 @@
             });
             scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
             scheduleStepAction(runId, 2400, () => triggerTargetClick(info));
+          }
+        },
+        {
+          shortLabel: "Ấn URL quy đổi",
+          duration: 5400,
+          caption: "Bảng <strong>Order detail</strong> của GrabMart hiện lên → Ấn trực tiếp vào chữ <strong>URL quy đổi ↗</strong>",
+          render: () => {
+            const bodyHtml = `
+              ${renderMsNavbar("redeem")}
+              ${renderOrderHistoryList("grabmart", true)}
+
+              <div class="ms-modal-backdrop">
+                <div class="ms-modal-card">
+                  <div class="ms-modal-head">
+                    <span>Order detail</span>
+                    <span style="color:#6b7280; font-weight:400;">✕</span>
+                  </div>
+                  <div class="ms-order-left" style="margin-bottom:8px;">
+                    <img src="assets/grabmart.jpg" alt="GrabMart eGift Card" class="ms-thumb-img-lg" />
+                    <div class="ms-order-info">
+                      <strong>₫100000 Grabmart eGift Card</strong>
+                      <div class="ms-order-meta"><strong style="font-size:13px; color:#111827;">5,850</strong> pts</div>
+                      <div class="ms-order-no">Order no. 7c8125e9-a436-44f0-9907-294dfa307c5c</div>
+                    </div>
+                  </div>
+
+                  <div class="ms-rewards-box">
+                    <div class="ms-rewards-box-head">
+                      <span>🎁 Rewards details</span>
+                      <span>⌃</span>
+                    </div>
+                    <div class="ms-rewards-box-body">
+                      <span class="ms-redeem-url-link" id="sim-target-el">URL quy đổi ↗</span>
+                    </div>
+                  </div>
+
+                  <div class="ms-completed-banner">
+                    ✔ Your order has been completed.
+                  </div>
+
+                  <div class="ms-modal-actions">
+                    <span class="ms-btn-dark">Resend email</span>
+                    <span class="ms-btn-light">Close</span>
+                  </div>
+                </div>
+              </div>
+            `;
+            return renderBrowserShell({
+              tabs: [{ icon: "🏅", title: "Order history – Microsoft Rewards", active: true }],
+              url: "https://rewards.bing.com/redeem/orderhistory",
+              bodyHtml,
+              startCursorX: "75%",
+              startCursorY: "36%"
+            });
+          },
+          play: (runId) => {
+            let info = null;
+            scheduleStepAction(runId, 550, () => {
+              info = moveCursorToTarget(
+                "👆 Ấn chữ URL quy đổi",
+                "https://gift.grab.com/active-voucher/grabmart-100k-xxxxxxxx"
+              );
+            });
+            scheduleStepAction(runId, 1550, () => triggerTargetHover(info));
+            scheduleStepAction(runId, 2500, () => triggerTargetClick(info));
           }
         },
         {
@@ -932,12 +1014,9 @@
                 </div>
                 <div class="merit-center">
                   <div class="merit-card-box" style="border:1px solid #86efac;">
-                    <div class="ms-thumb-grab" style="height:82px; padding:12px; color:#fff; display:flex; justify-content:space-between; align-items:flex-end;">
-                      <div><small>Voucher</small><strong style="display:block; font-size:18px;">GrabMart 100.000đ</strong></div>
-                      <span style="font-size:30px;">🛒</span>
-                    </div>
+                    <img src="assets/grabmart.jpg" alt="GrabMart 100k" class="merit-jb-img" />
                     <div class="merit-card-meta">
-                      <strong style="color:#15803d; font-size:13px;">Sẵn sàng kích hoạt (Link Active)</strong>
+                      <strong style="color:#15803d; font-size:13px;">₫100.000 GrabMart — Sẵn sàng kích hoạt</strong>
                       <div style="font-size:10px; color:#6b7280; margin-top:3px;">Copy đường dẫn Link Active trên thanh địa chỉ trình duyệt để gửi cho Shop!</div>
                     </div>
                   </div>
@@ -1288,47 +1367,86 @@
         play: (runId) => {
           let info = null;
           scheduleStepAction(runId, 550, () => {
-            info = moveCursorToTarget("👆 Copy PIN & Chụp ảnh Web", "");
+            info = moveCursorToTarget("👆 Copy PIN & Chụp màn hình này", "");
           });
           scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
           scheduleStepAction(runId, 2350, () => {
             triggerTargetClick(info);
             if (info && info.target) info.target.classList.add("is-copied");
-            const banner = document.getElementById("sim-copy-banner");
-            if (banner) {
-              banner.textContent = "✅ Đã Copy PIN (NKLH2-BPRER-88W8N) + Nhớ chụp ảnh màn hình này!";
-              banner.classList.add("visible");
-            }
+            triggerScreenshotSnap("📸 Đã Copy PIN + Chụp màn hình bảng Order detail trên Web!");
           });
         }
       },
       {
         shortLabel: "Chụp Mail Microsoft",
-        duration: 5500,
-        caption: "Mở hộp thư Email nhận thưởng → <strong>Chụp ảnh màn hình Email từ Microsoft gửi mã Roblox về</strong> (Bằng chứng 2/2)",
+        duration: 6200,
+        caption: "Vào <strong>Gmail</strong> mở thư từ <strong>Microsoft Rewards</strong> → <strong>Chụp ảnh màn hình toàn bộ Email chứa Order Confirmation & PIN</strong> (Bằng chứng 2/2)",
         render: () => {
           const bodyHtml = `
-            <div class="urbox-page" style="background:#f8fafc;">
-              <div class="urbox-topbar">
-                <strong style="font-size:11.5px; color:#0f172a;">📧 Hộp thư đến — Your Microsoft Rewards Order</strong>
-                <span class="status-badge buying">Email từ Microsoft</span>
+            <div class="gmail-page">
+              <div class="gmail-topbar">
+                <div class="gmail-brand">
+                  <span>☰</span>
+                  <span class="gmail-m-icon">M</span>
+                  <span>Gmail</span>
+                </div>
+                <div class="gmail-search">
+                  <span>🔍 &nbsp;roblox</span>
+                  <span>✕ &nbsp;🎛️</span>
+                </div>
+                <div style="font-size:12px; opacity:0.9;">❔ &nbsp;⚙️ &nbsp;✦</div>
               </div>
-              <div style="padding:14px 20px;">
-                <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:14px; box-shadow:0 4px 14px rgba(0,0,0,0.05);">
-                  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                      <img src="assets/roblox.png" alt="Roblox" class="ms-thumb-img" />
-                      <div>
-                        <strong style="font-size:12px; color:#111827;">Microsoft Rewards &lt;microsoftrewards@e.microsoft.com&gt;</strong>
-                        <div style="font-size:10px; color:#64748b;">Here is your Roblox Digital Card reward!</div>
+
+              <div class="gmail-layout">
+                <div class="gmail-sidebar">
+                  <div class="gmail-compose-btn">✏️ &nbsp;Soạn thư</div>
+                  <div class="gmail-nav-item active"><span>📥 Hộp thư đến</span><span>5.048</span></div>
+                  <div class="gmail-nav-item"><span>☆ Có gắn dấu sao</span></div>
+                  <div class="gmail-nav-item"><span>🕒 Đã tạm ẩn</span></div>
+                  <div class="gmail-nav-item"><span>➤ Đã gửi</span></div>
+                  <div class="gmail-nav-item"><span>📄 Thư nháp</span><span>2</span></div>
+                  <div class="gmail-nav-item"><span>🏷️ Giao dịch mua</span><span>307</span></div>
+                </div>
+
+                <div class="gmail-pane">
+                  <div class="gmail-pane-toolbar">
+                    <span>←</span><span>📥</span><span>ⓘ</span><span>🗑️</span><span>✉️</span><span>⋮</span>
+                  </div>
+                  <div class="gmail-subject-row">
+                    <strong>Say hello to your reward: Roblox Digital Card</strong>
+                    <span class="gmail-inbox-tag">Hộp thư đến ×</span>
+                  </div>
+                  <div class="gmail-sender-row">
+                    <div class="gmail-sender-left">
+                      <span class="gmail-avatar">👤</span>
+                      <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                        <strong style="color:#111827;">Microsoft Rewards</strong>
+                        <span style="color:#6b7280;">&lt;MicrosoftRewards@emailnotify.microsoft.com&gt;</span>
+                        <div style="font-size:9px; color:#6b7280;">đến tôi ▾</div>
                       </div>
                     </div>
-                    <span class="ms-view-btn" id="sim-target-el" style="border-color:#2563eb; color:#1d4ed8; font-weight:800;">📸 Chụp ảnh Mail</span>
+                    <span style="color:#6b7280; font-size:9.5px; white-space:nowrap;">20:24 Thứ 3, 10 thg 2 ☆</span>
                   </div>
-                  <div style="font-size:11px; color:#334155; line-height:1.6;">
-                    Reward: <strong>Roblox Digital Card</strong> (13,400 pts)<br>
-                    PIN: <strong>NKLH2-BPRER-88W8N</strong><br>
-                    Order Number: <code>e47ad314-5ff2-4476-81c0-7ce9e6c7822f</code>
+
+                  <div class="gmail-paper-canvas">
+                    <div class="gmail-paper" id="sim-target-el">
+                      <div style="font-size:8px; text-decoration:underline; color:#6b7280; margin-bottom:5px;">View as webpage</div>
+                      <div style="display:flex; align-items:center; gap:5px; font-weight:700; color:#4b5563; font-size:10.5px; margin-bottom:7px;">
+                        <span class="ms-squares" style="width:11px; height:11px;"><span></span><span></span><span></span><span></span></span>
+                        <span>Microsoft</span>
+                      </div>
+                      <p style="margin-bottom:8px; font-size:9.3px; color:#374151;">
+                        Roblox is the ultimate virtual universe that lets you connect, create, share experiences with friends, and be anything you can imagine. Join millions of people and discover an infinite variety of immersive 3D experiences!*
+                      </p>
+                      <div style="font-size:10px; line-height:1.42;">
+                        <strong style="color:#0067b8;">Reward:</strong><br>
+                        <span style="color:#111827;">Roblox Digital Card</span><br>
+                        <strong style="color:#0067b8;">Order Confirmation:</strong><br>
+                        <span style="color:#111827;">e47ad314-5ff2-4476-81c0-7ce9e6c7822f</span><br>
+                        <span style="color:#374151;">PIN:</span><br>
+                        <strong style="color:#111827;">NKLH2-BPRER-88W8N</strong>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1337,24 +1455,24 @@
           return renderBrowserShell({
             tabs: [
               { icon: "🏅", title: "Order history...", active: false },
-              { icon: "📧", title: "Mail – Microsoft Rewards Order", active: true }
+              { icon: "📧", title: "Say hello to your reward: Roblox... - Gmail", active: true }
             ],
-            url: "https://outlook.live.com/mail/0/inbox/microsoft-rewards",
-            urlTag: { type: "good", text: "📸 Chụp ảnh Email Microsoft" },
-            bodyHtml
+            url: "https://mail.google.com/mail/u/0/#search/roblox",
+            urlTag: { type: "good", text: "📸 Chụp toàn màn hình Mail này" },
+            bodyHtml,
+            startCursorX: "78%",
+            startCursorY: "52%"
           });
         },
         play: (runId) => {
           let info = null;
-          scheduleStepAction(runId, 550, () => { info = moveCursorToTarget("📸 Chụp ảnh Email Microsoft", ""); });
-          scheduleStepAction(runId, 1500, () => triggerTargetHover(info));
-          scheduleStepAction(runId, 2350, () => {
+          scheduleStepAction(runId, 600, () => {
+            info = moveCursorToTarget("📸 Chụp màn hình Mail Microsoft", "");
+          });
+          scheduleStepAction(runId, 1550, () => triggerTargetHover(info));
+          scheduleStepAction(runId, 2400, () => {
             triggerTargetClick(info);
-            const banner = document.getElementById("sim-copy-banner");
-            if (banner) {
-              banner.textContent = "✅ Đã đủ 2 ảnh bằng chứng (Ảnh Web Order detail + Ảnh Mail Microsoft)!";
-              banner.classList.add("visible");
-            }
+            triggerScreenshotSnap("📸 ĐÃ CHỤP MÀN HÌNH MAIL MICROSOFT! (Đủ người gửi + Order Confirmation + PIN)");
           });
         }
       },
