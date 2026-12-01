@@ -41,8 +41,9 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
      2. `Overwatch Digital Code—1000 Coins` (`9,800 pts`)
      3. `Roblox Digital Card` (`13,400 pts` — đã lược bỏ hậu tố `400 Robux`)
      4. `₫100000 Grabmart eGift Card` (`5,850 pts`)
-5. **Component QR Bank Mẫu (`renderSampleQrCard`)**:
-   - Vẽ trực tiếp bằng SVG sắc nét một thẻ ảnh QR ngân hàng mẫu kèm nhãn nổi bật **`QR BANK CỦA BẠN`** ngay trên ảnh để minh họa tin nhắn thứ 3 trong khung chat gửi cho shop.
+5. **Component QR Bank Mẫu & Ảnh Bằng Chứng Demo trong Chat (`renderSampleQrCard`, `renderRobloxDemoProofImages`)**:
+   - `renderSampleQrCard()` vẽ trực tiếp bằng SVG sắc nét một thẻ ảnh QR ngân hàng mẫu kèm nhãn nổi bật **`QR BANK CỦA BẠN`** ngay trên ảnh.
+   - `renderRobloxDemoProofImages()` hiển thị trực tiếp **2 thẻ ảnh chụp màn hình thu nhỏ (Demo Screenshots)** cạnh nhau ngay trong khung chat của Roblox (`Ảnh 1: Order detail Web MS` và `Ảnh 2: Mail Microsoft`) để khách hình dung trực quan tấm ảnh cần gửi trông như thế nào.
 
 ---
 

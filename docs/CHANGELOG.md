@@ -1,5 +1,8 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-01] — Hiển thị 2 Ảnh Chụp Màn Hình Demo Trực Tiếp Trong Khung Chat Roblox
+- Bổ sung `renderRobloxDemoProofImages()` trong `app.js` và `.chat-demo-photos-bubble` trong `styles.css`: ở bước cuối của tab **Roblox**, khung chat hiển thị trực tiếp **2 thẻ ảnh demo thu nhỏ cạnh nhau** (`Ảnh 1: Order detail Web MS` và `Ảnh 2: Mail Microsoft`) ngay dưới mã PIN và phía trên SĐT + ảnh `QR BANK CỦA BẠN`, giúp người xem nhìn vào hiểu ngay cần gửi ảnh gì.
+
 ## [2026-12-01] — Bổ sung Quy tắc cho Khách Giao dịch từ Lần 2 trở đi
 - Cập nhật hướng dẫn trên toàn trang (`config.js`, `index.html`, `app.js`, `styles.css`) và tài liệu (`AGENTS.md`, `docs/PROJECT_CONTEXT.md`):
   - **Lần đầu tiên:** Gửi thẳng `Link/Mã` → `09xxxxxxxx` → `Ảnh QR Bank của bạn`.

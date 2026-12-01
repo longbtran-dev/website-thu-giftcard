@@ -465,16 +465,72 @@
     scheduleStepAction(runId, 4650, () => triggerTargetClick(targetInfo));
   }
 
+  // Component 2 ảnh chụp màn hình Demo gửi trực tiếp trong khung chat Roblox
+  function renderRobloxDemoProofImages() {
+    return `
+      <div class="chat-demo-shot-card">
+        <div class="demo-shot-body">
+          <div class="demo-shot-ms-head">
+            <span>Order detail</span>
+            <span style="color:#64748b;">✕</span>
+          </div>
+          <div class="demo-shot-ms-row">
+            <img src="assets/roblox.png" alt="Roblox" class="demo-shot-ms-thumb" />
+            <div>
+              <strong style="display:block; font-size:7.8px; color:#0f172a;">Roblox Digital Card</strong>
+              <span style="color:#334155; font-weight:700;">13,400 pts</span>
+            </div>
+          </div>
+          <div class="demo-shot-pin-box">
+            <span style="color:#64748b;">PIN</span>
+            <span style="color:#0f172a;">NKLH2-BPRER-88W8N</span>
+          </div>
+          <div class="demo-shot-ok">✔ Your order has been completed.</div>
+        </div>
+        <div class="demo-shot-label">
+          ${UI_ICONS.image}
+          <span>Ảnh 1: Order detail Web MS</span>
+        </div>
+      </div>
+
+      <div class="chat-demo-shot-card">
+        <div class="demo-shot-gmail-bar">
+          <span>M Gmail</span>
+          <span style="opacity:0.85;">Microsoft Rewards</span>
+        </div>
+        <div class="demo-shot-body" style="padding:5px 7px;">
+          <div style="display:flex; align-items:center; gap:4px; font-weight:700; margin-bottom:2px;">
+            <span class="ms-squares" style="width:8px; height:8px;"><span></span><span></span><span></span><span></span></span>
+            <span style="font-size:7.5px;">Microsoft</span>
+          </div>
+          <div style="font-size:7.2px; line-height:1.28;">
+            <strong style="color:#0067b8;">Reward:</strong> Roblox Digital Card<br>
+            <strong style="color:#0067b8;">Order Confirmation:</strong> e47ad314...<br>
+            <strong>PIN: NKLH2-BPRER-88W8N</strong>
+          </div>
+        </div>
+        <div class="demo-shot-label">
+          ${UI_ICONS.image}
+          <span>Ảnh 2: Mail Microsoft</span>
+        </div>
+      </div>
+    `;
+  }
+
   // Bước cuối dùng chung cho cả 4 thẻ:
-  // Tin 1: Gửi thẳng Link/Mã (không ghi "Mình bán...") -> Tin 2: 09xxxxxxxx -> Tin 3: Ảnh QR BANK CỦA BẠN (không có shop reply)
-  function buildDirectChatSendScene({ shortLabel, caption, firstBubbleHtml, firstDraftText }) {
+  // Tin 1: Gửi thẳng Link/Mã (+ 2 ảnh demo thực tế nếu là Roblox) -> Tin 2: 09xxxxxxxx -> Tin 3: Ảnh QR BANK CỦA BẠN
+  function buildDirectChatSendScene({ shortLabel, caption, firstBubbleHtml, extraDemoPhotosHtml, firstDraftText }) {
     return {
       shortLabel: shortLabel || "Gửi Link + SĐT + QR",
-      duration: 6200,
+      duration: extraDemoPhotosHtml ? 6800 : 6200,
       caption:
         caption ||
         "Gửi thẳng lần lượt cho Shop (không cần ghi <em>\"Mình bán...\"</em>): <strong>Link/Mã</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
       render: () => {
+        const photosBlock = extraDemoPhotosHtml
+          ? `<div class="chat-demo-photos-bubble" id="sim-msg-photos">${extraDemoPhotosHtml}</div>`
+          : "";
+
         const bodyHtml = `
           <div class="sim-chat-stage">
             <div class="chat-repeat-banner">
@@ -486,6 +542,7 @@
               <div class="chat-bubble" id="sim-msg-1">
                 ${firstBubbleHtml}
               </div>
+              ${photosBlock}
               <div class="chat-bubble chat-bubble-phone" id="sim-msg-2">
                 09xxxxxxxx <span style="font-size:10px; font-weight:500; opacity:0.85;">(Chỉ cần gửi ở lần đầu)</span>
               </div>
@@ -506,7 +563,7 @@
         return renderBrowserShell({
           tabs: [{ svgIcon: UI_ICONS.chat, title: "Zalo 0985.194.873 / Facebook trnblng", active: true }],
           url: "https://zalo.me/0985194873",
-          urlTag: { type: "good", text: "Gửi thẳng 3 tin liên tiếp" },
+          urlTag: { type: "good", text: "Gửi thẳng liên tiếp" },
           bodyHtml,
           startCursorX: "46%",
           startCursorY: "48%"
@@ -514,6 +571,47 @@
       },
       play: (runId) => {
         let info = null;
+        if (extraDemoPhotosHtml) {
+          scheduleStepAction(runId, 350, () => {
+            info = moveCursorToTarget("1. Gửi thẳng Mã PIN", "");
+          });
+          scheduleStepAction(runId, 1000, () => {
+            triggerTargetClick(info);
+            const m1 = document.getElementById("sim-msg-1");
+            const draft = document.getElementById("sim-chat-draft");
+            const tag = document.getElementById("sim-cursor-tag");
+            if (m1) m1.classList.add("visible");
+            if (draft) draft.textContent = "[Đính kèm 2 Ảnh: Order detail Web MS + Mail Microsoft]";
+            if (tag) tag.textContent = "2. Gửi 2 Ảnh bằng chứng";
+          });
+          scheduleStepAction(runId, 1950, () => {
+            triggerTargetClick(info);
+            const mp = document.getElementById("sim-msg-photos");
+            const draft = document.getElementById("sim-chat-draft");
+            const tag = document.getElementById("sim-cursor-tag");
+            if (mp) mp.classList.add("visible");
+            if (draft) draft.textContent = "09xxxxxxxx";
+            if (tag) tag.textContent = "3. Điền SĐT 09xxxxxxxx";
+          });
+          scheduleStepAction(runId, 2900, () => {
+            triggerTargetClick(info);
+            const m2 = document.getElementById("sim-msg-2");
+            const draft = document.getElementById("sim-chat-draft");
+            const tag = document.getElementById("sim-cursor-tag");
+            if (m2) m2.classList.add("visible");
+            if (draft) draft.textContent = "[Đính kèm Ảnh QR Bank của bạn]";
+            if (tag) tag.textContent = "4. Gửi Ảnh QR Bank của bạn";
+          });
+          scheduleStepAction(runId, 3850, () => {
+            triggerTargetClick(info);
+            const m3 = document.getElementById("sim-msg-3");
+            const draft = document.getElementById("sim-chat-draft");
+            if (m3) m3.classList.add("visible");
+            if (draft) draft.textContent = "Đã gửi đủ PIN + 2 Ảnh + SĐT + QR Bank!";
+          });
+          return;
+        }
+
         scheduleStepAction(runId, 380, () => {
           info = moveCursorToTarget("1. Gửi thẳng Link / Mã", "");
         });
@@ -1483,15 +1581,10 @@
       },
       buildDirectChatSendScene({
         shortLabel: "Gửi PIN + Ảnh + SĐT + QR",
-        caption: "Gửi thẳng cho Shop (không cần ghi <em>\"Mình bán...\"</em>): <strong>Mã PIN + 2 Ảnh bằng chứng</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
-        firstBubbleHtml: `
-          <div>NKLH2-BPRER-88W8N</div>
-          <div class="chat-mini-proofs">
-            <span class="chat-mini-proof-pill">${UI_ICONS.image}<span>Ảnh Order detail Web MS</span></span>
-            <span class="chat-mini-proof-pill">${UI_ICONS.image}<span>Ảnh Mail Microsoft</span></span>
-          </div>
-        `,
-        firstDraftText: "NKLH2-BPRER-88W8N (+ 2 ảnh Web MS & Mail MS)"
+        caption: "Gửi thẳng cho Shop: <strong>Mã PIN</strong> → <strong>2 Ảnh bằng chứng (Web MS + Mail MS)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR Bank của bạn</strong>",
+        firstBubbleHtml: `NKLH2-BPRER-88W8N`,
+        extraDemoPhotosHtml: renderRobloxDemoProofImages(),
+        firstDraftText: "NKLH2-BPRER-88W8N"
       })
     ];
   }
