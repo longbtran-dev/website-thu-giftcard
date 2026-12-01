@@ -1,5 +1,10 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-01] — Bổ sung Quy tắc cho Khách Giao dịch từ Lần 2 trở đi
+- Cập nhật hướng dẫn trên toàn trang (`config.js`, `index.html`, `app.js`, `styles.css`) và tài liệu (`AGENTS.md`, `docs/PROJECT_CONTEXT.md`):
+  - **Lần đầu tiên:** Gửi thẳng `Link/Mã` → `09xxxxxxxx` → `Ảnh QR Bank của bạn`.
+  - **Từ lần thứ 2 trở đi:** Khách **không cần gửi lại số điện thoại**; nếu đổi sang tài khoản ngân hàng khác thì gửi kèm **QR Bank mới**.
+
 ## [2026-12-01] — Chuẩn hóa Tin nhắn Gửi thẳng, UI SVG Icons, Font Quicksand & Tài liệu Repo
 - **Quy chuẩn khung chat gửi tin nhắn cho Shop:**
   - Bỏ hoàn toàn câu chữ rườm rà kiểu *"Mình bán voucher..."* và bỏ phần mô phỏng tin nhắn Shop reply lại.

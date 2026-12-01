@@ -32,10 +32,15 @@ Chủ shop thu mua các loại Voucher & Giftcard đổi từ **Microsoft Reward
 
 ## 4. Quy chuẩn Khung Chat Gửi Tin Nhắn cho Shop (Áp dụng cho mọi loại thẻ)
 Chủ shop yêu cầu hướng dẫn khách gửi cực kỳ ngắn gọn, đi thẳng vào dữ liệu cần check:
-1. **Tin nhắn 1:** Gửi **thẳng Link hoặc Mã** (không cần viết câu mở đầu như *"Mình bán voucher..."*). Với Roblox thì gửi kèm luôn 2 ảnh bằng chứng (Ảnh `Order detail` Web MS + Ảnh Gmail thư Microsoft).
-2. **Tin nhắn 2:** Gửi số điện thoại xác minh chính chủ theo mẫu **`09xxxxxxxx`**.
-3. **Tin nhắn 3:** Gửi **Ảnh mã QR Ngân hàng** nhận tiền (trên giao diện mô phỏng hiển thị một thẻ hình QR mẫu bằng SVG có ghi rõ chữ **`QR BANK CỦA BẠN`** ngay trên ảnh).
-4. **Lưu ý giao diện mô phỏng Chat:** **Không** hiển thị bong bóng tin nhắn Shop reply lại ở dưới cùng.
+- **Với khách giao dịch lần đầu tiên:**
+  1. **Tin nhắn 1:** Gửi **thẳng Link hoặc Mã** (không cần viết câu mở đầu như *"Mình bán voucher..."*). Với Roblox thì gửi kèm luôn 2 ảnh bằng chứng (Ảnh `Order detail` Web MS + Ảnh Gmail thư Microsoft).
+  2. **Tin nhắn 2:** Gửi số điện thoại xác minh chính chủ theo mẫu **`09xxxxxxxx`**.
+  3. **Tin nhắn 3:** Gửi **Ảnh mã QR Ngân hàng** nhận tiền (trên giao diện mô phỏng hiển thị một thẻ hình QR mẫu bằng SVG có ghi rõ chữ **`QR BANK CỦA BẠN`** ngay trên ảnh).
+- **Với khách quen (giao dịch từ lần thứ 2 trở đi):**
+  - **Không cần** gửi lại Số điện thoại nữa.
+  - Chỉ cần gửi thẳng Link/Mã (+ 2 ảnh bằng chứng nếu là Roblox).
+  - Nếu khách **đổi sang tài khoản ngân hàng khác** thì gửi kèm **QR Bank mới**.
+- **Lưu ý giao diện mô phỏng Chat:** **Không** hiển thị bong bóng tin nhắn Shop reply lại ở dưới cùng.
 
 ---
 

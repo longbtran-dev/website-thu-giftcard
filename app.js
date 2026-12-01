@@ -477,12 +477,17 @@
       render: () => {
         const bodyHtml = `
           <div class="sim-chat-stage">
+            <div class="chat-repeat-banner">
+              ${UI_ICONS.check}
+              <span><strong>Gửi từ lần 2:</strong> Không cần gửi lại SĐT • Đổi tài khoản nhận tiền khác thì gửi <strong>QR Bank mới</strong>!</span>
+            </div>
+
             <div class="chat-sim-window">
               <div class="chat-bubble" id="sim-msg-1">
                 ${firstBubbleHtml}
               </div>
               <div class="chat-bubble chat-bubble-phone" id="sim-msg-2">
-                09xxxxxxxx
+                09xxxxxxxx <span style="font-size:10px; font-weight:500; opacity:0.85;">(Chỉ cần gửi ở lần đầu)</span>
               </div>
               <div class="chat-qr-bubble" id="sim-msg-3">
                 ${renderSampleQrCard()}

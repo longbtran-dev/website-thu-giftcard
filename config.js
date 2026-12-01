@@ -38,15 +38,15 @@ window.SITE_CONFIG = {
       ],
       mustSend: [
         "Gửi thẳng Link UrBox (https://urbox.vn/nhan-qua/....html) HOẶC mã UB100xxxxx",
-        "Gửi Số điện thoại chính chủ (09xxxxxxxx)",
-        "Gửi Ảnh mã QR Bank của bạn để nhận tiền"
+        "Số điện thoại 09xxxxxxxx (Chỉ cần gửi ở lần đầu, các lần sau không cần gửi lại)",
+        "Ảnh mã QR Bank của bạn (Lần sau nếu đổi tài khoản ngân hàng khác thì gửi QR Bank mới)"
       ],
       doNotSend: [
         "KHÔNG gửi link trung gian MERIT chưa mở khóa (gift.shopmygiftcards.com/...)",
         "KHÔNG gửi link trang lịch sử Microsoft Rewards (rewards.bing.com/redeem/orderhistory)",
         "KHÔNG cần nhắn 'Còn thu không?' hay 'Mình bán voucher...' rồi chờ rep"
       ],
-      sendOrderPreview: "1. https://urbox.vn/nhan-qua/....html (hoặc mã UB100xxxxx)\n2. 09xxxxxxxx\n3. [Ảnh QR Bank của bạn]"
+      sendOrderPreview: "• Lần đầu tiên:\n  1. https://urbox.vn/nhan-qua/....html (hoặc mã UB100xxxxx)\n  2. 09xxxxxxxx\n  3. [Ảnh QR Bank của bạn]\n• Từ lần thứ 2 trở đi:\n  Chỉ cần gửi thẳng Link/Mã (Đổi ngân hàng khác thì gửi QR Bank mới)"
     },
     {
       id: "grabmart",
@@ -62,15 +62,15 @@ window.SITE_CONFIG = {
       ],
       mustSend: [
         "Gửi thẳng đường Link Active voucher GrabMart",
-        "Gửi Số điện thoại chính chủ (09xxxxxxxx)",
-        "Gửi Ảnh mã QR Bank của bạn để nhận tiền"
+        "Số điện thoại 09xxxxxxxx (Chỉ cần gửi ở lần đầu, các lần sau không cần gửi lại)",
+        "Ảnh mã QR Bank của bạn (Lần sau nếu đổi tài khoản ngân hàng khác thì gửi QR Bank mới)"
       ],
       doNotSend: [
         "KHÔNG gửi link trang Microsoft Rewards hoặc link lỗi chưa phải Link Active",
         "KHÔNG gửi mỗi ảnh chụp mà không gửi đường Link Active",
         "KHÔNG cần nhắn hỏi chờ shop online mới gửi link"
       ],
-      sendOrderPreview: "1. https://gift.grab.com/active-voucher/...\n2. 09xxxxxxxx\n3. [Ảnh QR Bank của bạn]"
+      sendOrderPreview: "• Lần đầu tiên:\n  1. https://gift.grab.com/active-voucher/...\n  2. 09xxxxxxxx\n  3. [Ảnh QR Bank của bạn]\n• Từ lần thứ 2 trở đi:\n  Chỉ cần gửi thẳng Link Active (Đổi ngân hàng khác thì gửi QR Bank mới)"
     },
     {
       id: "overwatch",
@@ -86,15 +86,15 @@ window.SITE_CONFIG = {
       ],
       mustSend: [
         "Gửi thẳng Mã Code 1000 Overwatch Coins (Copy dạng chữ rõ ràng)",
-        "Gửi Số điện thoại chính chủ (09xxxxxxxx)",
-        "Gửi Ảnh mã QR Bank của bạn để nhận tiền"
+        "Số điện thoại 09xxxxxxxx (Chỉ cần gửi ở lần đầu, các lần sau không cần gửi lại)",
+        "Ảnh mã QR Bank của bạn (Lần sau nếu đổi tài khoản ngân hàng khác thì gửi QR Bank mới)"
       ],
       doNotSend: [
         "KHÔNG gửi ảnh chụp mờ mất chữ mà không copy mã code ra tin nhắn",
         "KHÔNG gửi đường link web Microsoft Rewards thay cho mã code",
-        "KHÔNG quên gửi kèm SĐT và ảnh QR Bank"
+        "KHÔNG quên báo QR Bank mới nếu bạn đổi tài khoản nhận tiền"
       ],
-      sendOrderPreview: "1. NDWW-8LLF-P8P9G-L8QW-85XR\n2. 09xxxxxxxx\n3. [Ảnh QR Bank của bạn]"
+      sendOrderPreview: "• Lần đầu tiên:\n  1. NDWW-8LLF-P8P9G-L8QW-85XR\n  2. 09xxxxxxxx\n  3. [Ảnh QR Bank của bạn]\n• Từ lần thứ 2 trở đi:\n  Chỉ cần gửi thẳng Mã Code (Đổi ngân hàng khác thì gửi QR Bank mới)"
     },
     {
       id: "roblox",
@@ -112,14 +112,14 @@ window.SITE_CONFIG = {
       mustSend: [
         "Gửi thẳng Mã PIN Giftcard Roblox (840 hoặc 1050 Robux)",
         "Đính kèm 2 ảnh bằng chứng: Ảnh Order detail trên web MS Rewards + Ảnh Mail từ Microsoft gửi về",
-        "Gửi Số điện thoại (09xxxxxxxx) + Ảnh mã QR Bank của bạn"
+        "Lần đầu gửi kèm SĐT (09xxxxxxxx) + Ảnh QR Bank (Từ lần sau không cần gửi lại SĐT; đổi ngân hàng khác thì gửi QR mới)"
       ],
       doNotSend: [
         "KHÔNG gửi mỗi mã PIN thiếu 2 ảnh bằng chứng (Web MS Rewards + Email MS)",
         "KHÔNG gửi ảnh bị che/cắt mất thông tin đơn đổi thưởng",
-        "KHÔNG gửi thiếu SĐT xác minh và ảnh QR Bank"
+        "KHÔNG quên gửi QR Bank mới nếu đổi tài khoản ngân hàng nhận tiền"
       ],
-      sendOrderPreview: "1. NKLH2-BPRER-88W8N (+ Ảnh Order detail Web MS + Ảnh Mail MS)\n2. 09xxxxxxxx\n3. [Ảnh QR Bank của bạn]"
+      sendOrderPreview: "• Lần đầu tiên:\n  1. NKLH2-BPRER-88W8N (+ Ảnh Order detail Web MS + Ảnh Mail MS)\n  2. 09xxxxxxxx\n  3. [Ảnh QR Bank của bạn]\n• Từ lần thứ 2 trở đi:\n  Gửi thẳng Mã PIN + 2 Ảnh bằng chứng (Đổi ngân hàng khác thì gửi QR Bank mới)"
     }
   ]
 };

@@ -15,7 +15,7 @@ Tài liệu này dành cho mọi AI Coding Agent (Antigravity, Claude Code, Curs
 - **Hệ thống Icon:** Sử dụng **SVG UI Icon Components** sắc nét (Lucide-style SVGs + Zalo/Facebook brand SVGs + ảnh thẻ thật trong `assets/`), tránh dùng emoji thô trên giao diện chính. Trình duyệt giả lập Microsoft Rewards giữ nguyên giao diện mặc định quen thuộc của Microsoft Rewards để khách dễ nhận diện.
 - **Quy chuẩn hướng dẫn gửi tin nhắn cho Shop (Cực kỳ quan trọng):**
   - Khách **không cần** gõ câu chào hay *"Mình bán voucher..."*, và **không hiển thị tin nhắn Shop reply lại** trong khung mô phỏng.
-  - Thứ tự gửi thẳng trong 1 lần nhắn:
+  - Thứ tự gửi thẳng trong 1 lần nhắn (với **khách giao dịch lần đầu**):
     1. **Gửi thẳng Link hoặc Mã** (riêng Roblox gửi kèm thêm 2 ảnh bằng chứng: Ảnh bảng `Order detail` trên web MS Rewards + Ảnh màn hình Gmail thư từ Microsoft gửi về).
-    2. **Gửi số điện thoại:** hiển thị mẫu `09xxxxxxxx`.
-    3. **Gửi ảnh mã QR ngân hàng:** hiển thị **hình mẫu QR Bank** có ghi rõ chữ **`QR BANK CỦA BẠN`** ngay trên ảnh.
+    2. **Gửi số điện thoại:** hiển thị mẫu `09xxxxxxxx` *(chỉ cần gửi ở lần đầu tiên, từ lần thứ 2 trở đi không cần gửi lại SĐT)*.
+    3. **Gửi ảnh mã QR ngân hàng:** hiển thị **hình mẫu QR Bank** có ghi rõ chữ **`QR BANK CỦA BẠN`** ngay trên ảnh *(từ lần sau nếu khách đổi sang tài khoản ngân hàng khác thì gửi lại QR Bank mới)*.
