@@ -1,5 +1,18 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Kiểm Toán Toàn Diện (Comprehensive Audit Fixes) & Nâng Cấp Trải Nghiệm Tương Tác Trình Phát
+- **Bảo mật, Logic & Đồng bộ Dữ liệu (`app.js`, `admin.js`, `api/config.js`):**
+  - Bổ sung `escapeHtml()` cho toàn bộ dữ liệu động render qua `innerHTML` trên trang chủ & Pop-up để triệt tiêu nguy cơ Stored XSS và lỗi vỡ DOM.
+  - Bổ sung kiểm tra biên Null/Undefined cho `config.cards`, `card.tiers`, `scenes` trên cả trang chủ lẫn `/admin`.
+  - Nâng cấp `api/config.js` lưu đồng thời cả `data.json` và `config.js` trong 1 commit nguyên tử lên GitHub (và trên đĩa local) để triệt tiêu hiện tượng nháy giá cũ; thêm độ trễ `450ms` chống Brute-force mật khẩu.
+  - Bổ sung `AbortController` (`4000ms`) cho `syncLiveConfig()`, cập nhật bảng giá êm không reset cảnh đang chạy, quản lý sạch `toastTimerId`, tạm dừng timer khi ẩn tab (`visibilitychange`), và thêm cảnh báo thay đổi chưa lưu (`isDirty` + `beforeunload`) + validate form trên `/admin`.
+- **Responsive Mobile `< 390px`, Chuẩn A11y & Tối ưu tài nguyên (`styles.css`, `index.html`, `app.js`):**
+  - Sửa tràn ngang trên điện thoại cỡ nhỏ cho `.sim-copy-banner`, `.chat-demo-shot-card`, `.merit-card-box`, `.wogi-card`; dọn sạch các class CSS cũ không còn sử dụng; hỗ trợ `prefers-reduced-motion` và preload ảnh nền bằng `requestIdleCallback`.
+  - Bổ sung Focus Trap bàn phím cho Pop-up đầu trang, viền `:focus-visible`, `aria-controls`, `aria-current="step"` và điều hướng mũi tên trên lưới thẻ bảng giá.
+- **Nâng cấp UX Trình phát (Contextual CTA & Keyboard/Swipe Navigation):**
+  - Tự động hiển thị thanh nút hành động đôi (**Mở Zalo gửi mã ngay** / **Mở Facebook gửi mã ngay**) ngay dưới sân khấu mô phỏng khi người xem đến bước cuối cùng.
+  - Hỗ trợ phím tắt `←` / `→` (lùi/tiến bước), `Space` (tạm dừng/tiếp tục) trên máy tính và thao tác vuốt ngang (`touchstart`/`touchend`) trên điện thoại.
+
 ## [2026-12-02] — Tự Host Bộ Font `Quicksand` (`.woff2`) & Đồng Bộ 100% Font Trên Thanh Địa Chỉ Giả Lập
 - Sửa `.sim-url-tag` trong `styles.css` (trước đây còn sót khai báo `gg sans` rơi về font hệ thống) sang `var(--font-main)` và áp dụng `*, *::before, *::after { font-family: var(--font-main); }` kèm `font-synthesis: none` (chuẩn hóa toàn bộ `font-weight` về ngưỡng gốc `300–700` của Quicksand, không bị in đậm giả làm méo nét chữ).
 - Tải và nhúng trực tiếp 3 gói Variable Font chính thức `assets/fonts/quicksand-vietnamese.woff2`, `quicksand-latin-ext.woff2`, `quicksand-latin.woff2` vào `styles.css`, `index.html` và `admin.html` để trang web luôn hiển thị chuẩn font `Quicksand` tức thì ngay cả trong môi trường trình duyệt chặn CDN ngoài.

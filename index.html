@@ -160,6 +160,34 @@
             <div id="animated-stage-content" class="animated-stage-content">
               <!-- Sân khấu động -->
             </div>
+
+            <!-- Mẹo điều hướng bằng phím tắt / vuốt cảm ứng (hiển thị ở các bước đầu) -->
+            <div id="stage-gesture-hint" class="stage-gesture-hint">
+              <span class="hint-desktop">
+                <kbd>←</kbd> <kbd>→</kbd> Chuyển bước nhanh &nbsp;•&nbsp; <kbd>Space</kbd> Tạm dừng / Tiếp tục
+              </span>
+              <span class="hint-touch">
+                Vuốt ngang trên màn hình mô phỏng để chuyển bước nhanh ← →
+              </span>
+            </div>
+
+            <!-- Thanh CTA hành động ngữ cảnh (xuất hiện ngay tại Bước cuối cùng) -->
+            <div id="stage-contextual-cta" class="stage-contextual-cta" style="display:none;">
+              <div class="stage-cta-label">
+                <svg class="ui-icon ui-icon-sm text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span>Đã nắm rõ thao tác? Mở kênh chat và gửi thẳng ngay:</span>
+              </div>
+              <div class="stage-cta-buttons">
+                <a id="stage-cta-zalo" href="https://zalo.me/0985194873" target="_blank" rel="noopener noreferrer" class="btn btn-zalo stage-cta-btn">
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
+                  <span>Mở Zalo gửi mã ngay</span>
+                </a>
+                <a id="stage-cta-fb" href="https://www.facebook.com/trnblng" target="_blank" rel="noopener noreferrer" class="btn btn-fb stage-cta-btn">
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.5V21h2.8Z"/></svg>
+                  <span>Mở Facebook gửi mã ngay</span>
+                </a>
+              </div>
+            </div>
           </div>
 
           <!-- Cột phải: Tóm tắt yêu cầu & Thứ tự tin nhắn -->

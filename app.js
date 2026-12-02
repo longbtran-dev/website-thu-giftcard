@@ -107,16 +107,33 @@
   const stageWindowTitle = document.getElementById("stage-window-title");
   const stageSceneIndicator = document.getElementById("stage-scene-indicator");
   const animatedStageContent = document.getElementById("animated-stage-content");
+  const stageGestureHint = document.getElementById("stage-gesture-hint");
+  const stageContextualCta = document.getElementById("stage-contextual-cta");
+  const stageCtaZalo = document.getElementById("stage-cta-zalo");
+  const stageCtaFb = document.getElementById("stage-cta-fb");
+  const playerSectionEl = document.getElementById("player-section");
 
   const mustSendList = document.getElementById("must-send-list");
   const dontSendList = document.getElementById("dont-send-list");
   const chatTemplatePreview = document.getElementById("chat-template-preview");
   const toastEl = document.getElementById("toast-notification");
+  let toastTimerId = null;
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
   function showToast(message) {
+    if (!toastEl) return;
+    if (toastTimerId) clearTimeout(toastTimerId);
     toastEl.textContent = message;
     toastEl.classList.add("show");
-    setTimeout(() => {
+    toastTimerId = setTimeout(() => {
       toastEl.classList.remove("show");
     }, 2400);
   }
@@ -193,7 +210,7 @@
       <div class="ms-orders-list" ${styleAttr}>
         <div class="ms-order-row ${featuredId === "jollibee" ? "is-featured" : ""}" style="padding: 7px 11px;">
           <div class="ms-order-left">
-            <img src="assets/jollibee.png" alt="Jollibee eGIFT" class="ms-thumb-img" />
+            <img src="assets/jollibee.png" alt="Jollibee eGIFT" width="78" height="46" decoding="async" class="ms-thumb-img" />
             <div class="ms-order-info">
               <strong>Jollibee Vietnam 100,000₫ eGift</strong>
               <div class="ms-order-meta"><strong>5,460</strong> pts &nbsp;|&nbsp; 7/15/2026</div>
@@ -207,7 +224,7 @@
 
         <div class="ms-order-row ${featuredId === "overwatch" ? "is-featured" : ""}" style="padding: 7px 11px;">
           <div class="ms-order-left">
-            <img src="assets/overwatch.png" alt="Overwatch 2 Coins" class="ms-thumb-img" />
+            <img src="assets/overwatch.png" alt="Overwatch 2 Coins" width="78" height="46" decoding="async" class="ms-thumb-img" />
             <div class="ms-order-info">
               <strong>Overwatch Digital Code—1000 Coins</strong>
               <div class="ms-order-meta"><strong>9,800</strong> pts &nbsp;|&nbsp; 11/14/2026</div>
@@ -221,7 +238,7 @@
 
         <div class="ms-order-row ${featuredId === "roblox" ? "is-featured" : ""}" style="padding: 7px 11px;">
           <div class="ms-order-left">
-            <img src="assets/roblox.png" alt="Roblox Digital Card" class="ms-thumb-img" />
+            <img src="assets/roblox.png" alt="Roblox Digital Card" width="78" height="46" decoding="async" class="ms-thumb-img" />
             <div class="ms-order-info">
               <strong>Roblox Digital Card</strong>
               <div class="ms-order-meta"><strong>13,400</strong> pts &nbsp;|&nbsp; 2/10/2026</div>
@@ -235,7 +252,7 @@
 
         <div class="ms-order-row ${featuredId === "grabmart" ? "is-featured" : ""}" style="padding: 7px 11px;">
           <div class="ms-order-left">
-            <img src="assets/grabmart.jpg" alt="GrabMart eGift Card" class="ms-thumb-img" />
+            <img src="assets/grabmart.jpg" alt="GrabMart eGift Card" width="78" height="46" decoding="async" class="ms-thumb-img" />
             <div class="ms-order-info">
               <strong>₫100000 Grabmart eGift Card</strong>
               <div class="ms-order-meta"><strong>5,850</strong> pts &nbsp;|&nbsp; 7/18/2026</div>
@@ -708,15 +725,17 @@
     ripple.classList.add("boom");
 
     cursor.classList.add("is-clicking");
-    setTimeout(() => {
+    const clickTimerId = setTimeout(() => {
       cursor.classList.remove("is-clicking");
     }, 220);
+    activeTimeouts.push(clickTimerId);
   }
 
   // ============================================================================
   // DANH SÁCH BƯỚC MÔ PHỎNG CHI TIẾT CHO TỪNG LOẠI THẺ
   // ============================================================================
   function getScenesForCard(card) {
+    if (!card) return [];
     // 1. JOLLIBEE: 8 BƯỚC
     if (card.id === "jollibee") {
       return [
@@ -1737,58 +1756,98 @@
   // ============================================================================
   // KHỞI TẠO THÔNG TIN CHUNG & BẢNG GIÁ (VỚI CARD ARTWORK & UI SVG ICONS)
   // ============================================================================
+  let hasPreloadedImages = false;
+  function preloadSimulationImages() {
+    if (hasPreloadedImages) return;
+    hasPreloadedImages = true;
+    const assets = [
+      "assets/jollibee.png",
+      "assets/grabmart.jpg",
+      "assets/grabmart-logo.png",
+      "assets/overwatch.png",
+      "assets/roblox.png"
+    ];
+    const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 150));
+    scheduleIdle(() => {
+      assets.forEach((src) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = src;
+      });
+    });
+  }
+
   function initGlobalInfo(skipListeners) {
-    shopTitleEl.textContent = config.shopName;
-    footerShopName.textContent = config.shopName;
+    const shopName = config.shopName || "Thu Mua Voucher & Giftcard Microsoft Rewards";
+    if (shopTitleEl) shopTitleEl.textContent = shopName;
+    if (footerShopName) footerShopName.textContent = shopName;
 
-    if (config.shopStatus.isBuying) {
-      topStatusBar.classList.remove("is-paused");
-      globalStatusText.textContent = config.shopStatus.onlineText;
-    } else {
-      topStatusBar.classList.add("is-paused");
-      globalStatusText.textContent = config.shopStatus.pausedText;
+    const status = config.shopStatus || { isBuying: true, onlineText: "", pausedText: "" };
+    if (topStatusBar && globalStatusText) {
+      if (status.isBuying !== false) {
+        topStatusBar.classList.remove("is-paused");
+        globalStatusText.textContent = status.onlineText || "";
+      } else {
+        topStatusBar.classList.add("is-paused");
+        globalStatusText.textContent = status.pausedText || "";
+      }
     }
 
-    headerZaloBtn.href = config.contact.zaloUrl;
-    headerZaloPhone.textContent = config.contact.zaloDisplay;
-    headerFbBtn.href = config.contact.facebookUrl;
-    headerFbName.textContent = config.contact.facebookName;
-    copyPhoneLabel.textContent = config.contact.zaloPhone;
+    const contact = config.contact || {};
+    if (headerZaloBtn && contact.zaloUrl) headerZaloBtn.href = contact.zaloUrl;
+    if (headerZaloPhone && contact.zaloDisplay) headerZaloPhone.textContent = contact.zaloDisplay;
+    if (headerFbBtn && contact.facebookUrl) headerFbBtn.href = contact.facebookUrl;
+    if (headerFbName && contact.facebookName) headerFbName.textContent = contact.facebookName;
+    if (copyPhoneLabel && contact.zaloPhone) copyPhoneLabel.textContent = contact.zaloPhone;
 
-    footerZaloBtn.href = config.contact.zaloUrl;
-    if (footerZaloLabel) {
-      footerZaloLabel.textContent = `Giao dịch qua Zalo (${config.contact.zaloDisplay})`;
+    if (footerZaloBtn && contact.zaloUrl) footerZaloBtn.href = contact.zaloUrl;
+    if (footerZaloLabel && contact.zaloDisplay) {
+      footerZaloLabel.textContent = `Giao dịch qua Zalo (${contact.zaloDisplay})`;
     }
-    footerFbBtn.href = config.contact.facebookUrl;
+    if (footerFbBtn && contact.facebookUrl) footerFbBtn.href = contact.facebookUrl;
 
-    if (!skipListeners) {
+    if (stageCtaZalo && contact.zaloUrl) stageCtaZalo.href = contact.zaloUrl;
+    if (stageCtaFb && contact.facebookUrl) stageCtaFb.href = contact.facebookUrl;
+
+    if (!skipListeners && copyZaloBtn) {
       copyZaloBtn.addEventListener("click", () => {
-        copyText(config.contact.zaloPhone, `Đã sao chép số Zalo: ${config.contact.zaloPhone}`);
+        const phone = (config.contact && config.contact.zaloPhone) || "0985194873";
+        copyText(phone, `Đã sao chép số Zalo: ${phone}`);
       });
     }
   }
 
   function renderPricingCards() {
+    if (!pricingGrid || !playerQuickTabs) return;
     pricingGrid.innerHTML = "";
     playerQuickTabs.innerHTML = "";
 
-    config.cards.forEach((card, index) => {
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    if (!cards.length) return;
+    if (activeCardIndex < 0 || activeCardIndex >= cards.length) {
+      activeCardIndex = 0;
+    }
+
+    cards.forEach((card, index) => {
       const isBuying = card.status === "buying";
       const isActive = index === activeCardIndex;
 
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `price-card ${isActive ? "active" : ""}`;
-      btn.style.setProperty("--card-accent", card.accentColor);
+      btn.style.setProperty("--card-accent", card.accentColor || "#38bdf8");
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      btn.setAttribute("aria-controls", "player-section");
+      btn.setAttribute("tabindex", isActive ? "0" : "-1");
 
-      const tiersHtml = card.tiers
+      const safeTiers = Array.isArray(card.tiers) ? card.tiers : [];
+      const tiersHtml = safeTiers
         .map(
           (t) => `
           <div class="tier-row">
-            <span class="tier-label">${t.label}</span>
-            <span class="tier-price">Thu ${t.buyPrice}</span>
+            <span class="tier-label">${escapeHtml(t && t.label)}</span>
+            <span class="tier-price">Thu ${escapeHtml(t && t.buyPrice)}</span>
           </div>
         `
         )
@@ -1801,10 +1860,10 @@
         <div>
           <div class="price-card-top">
             <div class="card-title-group">
-              <img src="${card.image}" alt="${card.name}" class="card-brand-thumb" />
+              <img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.name)}" width="48" height="32" decoding="async" class="card-brand-thumb" />
               <div>
-                <div class="card-name">${card.name}</div>
-                <div class="card-source-tag">${card.badgeText}</div>
+                <div class="card-name">${escapeHtml(card.name)}</div>
+                <div class="card-source-tag">${escapeHtml(card.badgeText)}</div>
               </div>
             </div>
             <span class="status-badge ${isBuying ? "buying" : "paused"}" style="display:inline-flex; align-items:center; gap:4px;">
@@ -1817,7 +1876,7 @@
           </div>
         </div>
         <div class="card-req-footer">
-          <span>${card.requirementSummary}</span>
+          <span>${escapeHtml(card.requirementSummary)}</span>
           <span class="watch-guide-pill" style="display:inline-flex; align-items:center; gap:4px;">
             ${watchIcon}
             <span>${isActive ? "Đang xem" : "Xem hướng dẫn"}</span>
@@ -1826,14 +1885,23 @@
       `;
 
       btn.addEventListener("click", () => selectCard(index, true));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        const dir = e.key === "ArrowRight" ? 1 : -1;
+        const nextIdx = ((index + dir) % cards.length + cards.length) % cards.length;
+        selectCard(nextIdx, false);
+        const allTabBtns = pricingGrid.querySelectorAll(".price-card");
+        if (allTabBtns[nextIdx]) allTabBtns[nextIdx].focus();
+      });
       pricingGrid.appendChild(btn);
 
       const qTab = document.createElement("button");
       qTab.type = "button";
       qTab.className = `quick-tab-btn ${isActive ? "active" : ""}`;
       qTab.innerHTML = `
-        <img src="${card.image}" alt="${card.shortName}" class="quick-tab-thumb" />
-        <span>${card.shortName}</span>
+        <img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.shortName)}" width="22" height="15" decoding="async" class="quick-tab-thumb" />
+        <span>${escapeHtml(card.shortName)}</span>
       `;
       qTab.addEventListener("click", () => selectCard(index, false));
       playerQuickTabs.appendChild(qTab);
@@ -1841,23 +1909,46 @@
   }
 
   function renderSceneTabs(scenes) {
+    if (!sceneTabsContainer) return;
     sceneTabsContainer.innerHTML = "";
     scenes.forEach((sc, idx) => {
+      const isCurrent = idx === activeSceneIndex;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `scene-tab ${idx === activeSceneIndex ? "active" : ""} ${idx < activeSceneIndex ? "done" : ""}`;
+      btn.className = `scene-tab ${isCurrent ? "active" : ""} ${idx < activeSceneIndex ? "done" : ""}`;
+      if (isCurrent) {
+        btn.setAttribute("aria-current", "step");
+      }
       btn.innerHTML = `
         <span class="scene-num">B${idx + 1}</span>
-        <span class="scene-name">${sc.shortLabel}</span>
+        <span class="scene-name">${escapeHtml(sc.shortLabel)}</span>
       `;
       btn.addEventListener("click", () => setScene(idx));
       sceneTabsContainer.appendChild(btn);
     });
   }
 
+  function renderSidebarRules(card) {
+    if (!card) return;
+    const mustSend = Array.isArray(card.mustSend) ? card.mustSend : [];
+    const doNotSend = Array.isArray(card.doNotSend) ? card.doNotSend : [];
+    if (mustSendList) {
+      mustSendList.innerHTML = mustSend.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    }
+    if (dontSendList) {
+      dontSendList.innerHTML = doNotSend.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    }
+    if (chatTemplatePreview) {
+      chatTemplatePreview.textContent = card.sendOrderPreview || "";
+    }
+  }
+
   function getCurrentSceneDuration() {
-    const card = config.cards[activeCardIndex];
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    const card = cards[activeCardIndex];
+    if (!card) return 5600;
     const scenes = getScenesForCard(card);
+    if (!scenes.length) return 5600;
     const scene = scenes[activeSceneIndex] || scenes[0];
     return scene.duration || 5600;
   }
@@ -1867,50 +1958,67 @@
     sceneRunId += 1;
     const currentRunId = sceneRunId;
 
-    const card = config.cards[activeCardIndex];
-    const scenes = getScenesForCard(card);
-    if (activeSceneIndex >= scenes.length) activeSceneIndex = 0;
-    const scene = scenes[activeSceneIndex];
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    if (!cards.length) return;
+    if (activeCardIndex < 0 || activeCardIndex >= cards.length) {
+      activeCardIndex = 0;
+    }
 
-    playerCurrentCardTitle.textContent = card.name;
-    stageSceneIndicator.textContent = `Bước ${activeSceneIndex + 1} / ${scenes.length}`;
-    stageStepBadge.textContent = `BƯỚC ${activeSceneIndex + 1}/${scenes.length}`;
-    stageWindowTitle.innerHTML = scene.caption;
+    const card = cards[activeCardIndex];
+    const scenes = getScenesForCard(card);
+    if (!scenes.length) return;
+
+    if (activeSceneIndex < 0 || activeSceneIndex >= scenes.length) {
+      activeSceneIndex = 0;
+    }
+    const scene = scenes[activeSceneIndex];
+    const isFinalScene = activeSceneIndex === scenes.length - 1;
+
+    if (playerCurrentCardTitle) playerCurrentCardTitle.textContent = card.name || "";
+    if (stageSceneIndicator) stageSceneIndicator.textContent = `Bước ${activeSceneIndex + 1} / ${scenes.length}`;
+    if (stageStepBadge) stageStepBadge.textContent = `BƯỚC ${activeSceneIndex + 1}/${scenes.length}`;
+    if (stageWindowTitle) stageWindowTitle.innerHTML = scene.caption;
 
     renderSceneTabs(scenes);
 
-    animatedStageContent.innerHTML = scene.render();
-    if (!isModalBlocking) {
-      requestAnimationFrame(() => {
-        if (scene.play) scene.play(currentRunId);
-      });
+    if (animatedStageContent) {
+      animatedStageContent.innerHTML = scene.render();
+      if (!isModalBlocking) {
+        requestAnimationFrame(() => {
+          if (scene.play) scene.play(currentRunId);
+        });
+      }
     }
 
-    mustSendList.innerHTML = card.mustSend.map((item) => `<li>${item}</li>`).join("");
-    dontSendList.innerHTML = card.doNotSend.map((item) => `<li>${item}</li>`).join("");
-    if (chatTemplatePreview) {
-      chatTemplatePreview.textContent = card.sendOrderPreview;
+    if (stageContextualCta && stageGestureHint) {
+      stageContextualCta.style.display = isFinalScene ? "flex" : "none";
+      stageGestureHint.style.display = isFinalScene ? "none" : "flex";
     }
+
+    renderSidebarRules(card);
   }
 
   function selectCard(cardIdx, scrollToPlayer) {
-    activeCardIndex = cardIdx;
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    if (!cards.length) return;
+    activeCardIndex = ((cardIdx % cards.length) + cards.length) % cards.length;
     activeSceneIndex = 0;
     progressPercent = 0;
     renderPricingCards();
     renderPlayerState();
     updateProgressBar();
 
-    if (scrollToPlayer && window.innerWidth < 900) {
-      const playerSec = document.getElementById("player-section");
-      if (playerSec) {
-        playerSec.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+    if (scrollToPlayer && window.innerWidth < 900 && playerSectionEl) {
+      playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
   function setScene(sceneIdx) {
-    const scenes = getScenesForCard(config.cards[activeCardIndex]);
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    const card = cards[activeCardIndex];
+    if (!card) return;
+    const scenes = getScenesForCard(card);
+    if (!scenes.length) return;
     activeSceneIndex = ((sceneIdx % scenes.length) + scenes.length) % scenes.length;
     progressPercent = 0;
     renderPlayerState();
@@ -1918,13 +2026,14 @@
   }
 
   function updateProgressBar() {
+    if (!progressBar) return;
     progressBar.style.width = `${Math.min(100, progressPercent)}%`;
   }
 
   function startAutoLoop() {
     if (timerId) clearInterval(timerId);
     timerId = setInterval(() => {
-      if (!isPlaying || isModalBlocking) return;
+      if (!isPlaying || isModalBlocking || document.hidden) return;
       const duration = getCurrentSceneDuration();
       progressPercent += (TICK_MS / duration) * 100;
       if (progressPercent >= 100) {
@@ -1935,26 +2044,118 @@
     }, TICK_MS);
   }
 
+  function isPlayerInViewport() {
+    if (!playerSectionEl) return false;
+    const rect = playerSectionEl.getBoundingClientRect();
+    return rect.bottom > 80 && rect.top < window.innerHeight - 60;
+  }
+
   function initPlayerControls() {
     syncPlayButtonUI();
 
-    prevSceneBtn.addEventListener("click", () => {
-      setScene(activeSceneIndex - 1);
+    if (prevSceneBtn) {
+      prevSceneBtn.addEventListener("click", () => {
+        setScene(activeSceneIndex - 1);
+      });
+    }
+
+    if (togglePlayBtn) {
+      togglePlayBtn.addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        syncPlayButtonUI();
+      });
+    }
+
+    if (nextSceneBtn) {
+      nextSceneBtn.addEventListener("click", () => {
+        setScene(activeSceneIndex + 1);
+      });
+    }
+
+    if (restartSceneBtn) {
+      restartSceneBtn.addEventListener("click", () => {
+        isPlaying = true;
+        syncPlayButtonUI();
+        setScene(0);
+      });
+    }
+
+    // Phím tắt PC: ← / → chuyển bước, Space tạm dừng/tiếp tục
+    document.addEventListener("keydown", (e) => {
+      if (isModalBlocking || e.altKey || e.ctrlKey || e.metaKey) return;
+      const activeEl = document.activeElement;
+      if (activeEl) {
+        const tag = activeEl.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || activeEl.isContentEditable) {
+          return;
+        }
+        // Để dành phím mũi tên trên lưới thẻ bảng giá cho điều hướng tab
+        if (pricingGrid && pricingGrid.contains(activeEl)) {
+          return;
+        }
+      }
+
+      if (!isPlayerInViewport()) return;
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setScene(activeSceneIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setScene(activeSceneIndex + 1);
+      } else if (e.code === "Space" || e.key === " ") {
+        const onInteractiveBtn = activeEl && (activeEl.tagName === "BUTTON" || activeEl.tagName === "A");
+        if (!onInteractiveBtn && (activeEl === document.body || (playerSectionEl && playerSectionEl.contains(activeEl)))) {
+          e.preventDefault();
+          isPlaying = !isPlaying;
+          syncPlayButtonUI();
+        }
+      }
     });
 
-    togglePlayBtn.addEventListener("click", () => {
-      isPlaying = !isPlaying;
-      syncPlayButtonUI();
-    });
+    // Vuốt ngang cảm ứng (Touch Swipe) trên màn hình mô phỏng ở điện thoại / tablet
+    if (animatedStageContent) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let hasTouchStart = false;
 
-    nextSceneBtn.addEventListener("click", () => {
-      setScene(activeSceneIndex + 1);
-    });
+      animatedStageContent.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          hasTouchStart = true;
+        },
+        { passive: true }
+      );
 
-    restartSceneBtn.addEventListener("click", () => {
-      isPlaying = true;
-      syncPlayButtonUI();
-      setScene(0);
+      animatedStageContent.addEventListener(
+        "touchend",
+        (e) => {
+          if (!hasTouchStart || isModalBlocking || !e.changedTouches || !e.changedTouches.length) return;
+          hasTouchStart = false;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+            if (dx < 0) {
+              setScene(activeSceneIndex + 1);
+            } else {
+              setScene(activeSceneIndex - 1);
+            }
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    // Tự động dừng timer khi ẩn tab trình duyệt và khôi phục mượt khi quay lại
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearSceneTimeouts();
+      } else if (isPlaying && !isModalBlocking) {
+        setScene(activeSceneIndex);
+      }
     });
   }
 
@@ -1994,7 +2195,7 @@
       if (fq.length > 0) {
         popupForbiddenWrap.style.display = "block";
         popupForbiddenChips.innerHTML = fq
-          .map((q) => `<span class="popup-forbidden-chip">${UI_ICONS.ban}<span>"${q}"</span></span>`)
+          .map((q) => `<span class="popup-forbidden-chip">${UI_ICONS.ban}<span>"${escapeHtml(q)}"</span></span>`)
           .join("");
       } else {
         popupForbiddenWrap.style.display = "none";
@@ -2008,7 +2209,7 @@
           (item, i) => `
           <li>
             <span class="popup-item-num">${i + 1}</span>
-            <span>${item}</span>
+            <span>${escapeHtml(item)}</span>
           </li>
         `
         )
@@ -2026,7 +2227,15 @@
       entryModal.classList.add("active");
       document.body.classList.add("modal-locked");
       isModalBlocking = true;
-      requestAnimationFrame(checkPopupScrollRequirement);
+      requestAnimationFrame(() => {
+        checkPopupScrollRequirement();
+        if (popupAgreeInput && !popupAgreeInput.disabled) {
+          popupAgreeInput.focus({ preventScroll: true });
+        } else if (popupScrollArea) {
+          popupScrollArea.setAttribute("tabindex", "0");
+          popupScrollArea.focus({ preventScroll: true });
+        }
+      });
     }
   }
 
@@ -2063,22 +2272,48 @@
       popupConfirmBtn.disabled = !popupAgreeInput.checked;
     });
 
+    // Bẫy tiêu điểm bàn phím (Focus Trap) bên trong Modal bắt buộc theo chuẩn WCAG
+    document.addEventListener("keydown", (e) => {
+      if (!isModalBlocking || e.key !== "Tab") return;
+      const focusables = Array.from(
+        entryModal.querySelectorAll('input:not(:disabled), button:not(:disabled), [tabindex="0"]')
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+
     popupConfirmBtn.addEventListener("click", () => {
       if (!popupAgreeInput.checked) return;
       hasDismissedPopupThisLoad = true;
       isModalBlocking = false;
       entryModal.classList.remove("active");
       document.body.classList.remove("modal-locked");
+      preloadSimulationImages();
       requestAnimationFrame(() => {
         setScene(0);
+        const activeCardBtn = pricingGrid && pricingGrid.querySelector(".price-card.active");
+        if (activeCardBtn) activeCardBtn.focus({ preventScroll: true });
       });
     });
   }
 
-  // Đồng bộ cấu hình mới nhất từ /api/config (chỉ re-render khi dữ liệu thực sự thay đổi so với bản nhúng sẵn)
+  // Đồng bộ cấu hình mới nhất từ /api/config (có AbortController 4s, không reset tiến trình bước khách đang xem)
   async function syncLiveConfig() {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const abortTimer = controller ? setTimeout(() => controller.abort(), 4000) : null;
     try {
-      const resp = await fetch("/api/config", { cache: "no-store" });
+      const resp = await fetch("/api/config", {
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      });
       if (!resp.ok) return;
       const payload = await resp.json();
       if (payload && payload.ok && payload.data) {
@@ -2089,13 +2324,20 @@
         window.SITE_CONFIG = config;
         initGlobalInfo(true);
         renderPricingCards();
-        renderPlayerState();
+        const cards = Array.isArray(config.cards) ? config.cards : [];
+        const activeCard = cards[activeCardIndex] || cards[0];
+        if (activeCard) {
+          if (playerCurrentCardTitle) playerCurrentCardTitle.textContent = activeCard.name || "";
+          renderSidebarRules(activeCard);
+        }
         if (!hasDismissedPopupThisLoad) {
           renderPopupNoticeContent();
         }
       }
     } catch (_) {
-      // Nếu chạy file tĩnh trực tiếp không qua server thì giữ nguyên window.SITE_CONFIG
+      // Nếu chạy file tĩnh trực tiếp hoặc mạng chậm quá 4s thì giữ nguyên window.SITE_CONFIG
+    } finally {
+      if (abortTimer) clearTimeout(abortTimer);
     }
   }
 
@@ -2108,5 +2350,6 @@
   renderPlayerState();
   initPlayerControls();
   startAutoLoop();
+  if (!isModalBlocking) preloadSimulationImages();
   syncLiveConfig();
 })();

@@ -9,8 +9,8 @@ Chủ shop thu mua các loại Voucher & Giftcard đổi từ **Microsoft Reward
 **Giải pháp của Website:**
 - Không nhận/xử lý giao dịch gửi thẻ trên web (khách xem xong gửi qua Zalo/Facebook).
 - **Pop-up Thông báo Bắt buộc mỗi lần vào web:** Hiện ngay khi mở trang, không cho tắt ngang; khách phải đọc hết nội dung (không hỏi *"Có/còn online không?"*, *"Còn thu hay không?"*, *"Giá bao nhiêu?"*, vì mọi thứ đều công khai và nếu có đổi giá shop sẽ chủ động báo trước khi thanh toán) rồi **tích xác nhận đã đọc & hiểu rõ** mới vào được web. Mỗi lần mở/tải lại trang đều yêu cầu tích lại để khách ghi nhớ.
-- **Trang Quản trị `/admin` dành riêng cho chủ shop:** Đăng nhập bằng mật khẩu (`ADMIN_PASSWORD` trên Vercel) để chỉnh giá thu, bật/tắt trạng thái thu và sửa nội dung Pop-up trực tiếp trên web.
-- Sử dụng **Trình Phát Video Bằng Code (Interactive Animated Browser Player)** mô phỏng trực tiếp giao diện Microsoft Rewards → Order history → cách lấy đúng Link/Mã → cách gửi tin nhắn qua Zalo/Facebook.
+- **Trang Quản trị `/admin` dành riêng cho chủ shop:** Đăng nhập bằng mật khẩu (`ADMIN_PASSWORD` trên Vercel, có chống dò mật khẩu tự động) để chỉnh giá thu, bật/tắt trạng thái thu và sửa nội dung Pop-up trực tiếp trên web; khi bấm Lưu sẽ cập nhật đồng bộ cả `data.json` và `config.js` trong cùng 1 commit GitHub (kèm cảnh báo khi có thay đổi chưa lưu).
+- Sử dụng **Trình Phát Video Bằng Code (Interactive Animated Browser Player)** mô phỏng trực tiếp giao diện Microsoft Rewards → Order history → cách lấy đúng Link/Mã → cách gửi tin nhắn qua Zalo/Facebook (hỗ trợ phím tắt `←` / `→` / `Space` trên PC, vuốt ngang cảm ứng trên điện thoại và thanh CTA mở nhanh Zalo/Facebook ngay tại bước cuối).
 
 ---
 
@@ -24,9 +24,9 @@ Chủ shop thu mua các loại Voucher & Giftcard đổi từ **Microsoft Reward
 
 | Sản phẩm | Mệnh giá & Điểm đổi MS Rewards | Giá thu hiện tại | Thứ khách cần gửi từ Microsoft Rewards | Lỗi sai cần cảnh báo tránh |
 |---|---|---|---|---|
-| **Voucher Jollibee** (`jollibee`) | Voucher `100.000đ` (`5,460 pts`) | **`72.000đ`** | Đường link UrBox cuối cùng (`https://urbox.vn/nhan-qua/....html`) **HOẶC** copy mã `UB100xxxxx` gửi trực tiếp đều được | Không gửi link `rewards.bing.com/...` hoặc link trung gian `gift.shopmygiftcards.com/...` chưa mở khóa |
-| **Voucher GrabMart** (`grabmart`) | Voucher `100.000đ` (`5,850 pts`) | **`70.000đ`** | Giải Captcha & ấn `Reveal Gift Card Code` trên MERIT để qua trang `wogi.gifts`, sau đó copy đường **Link Active** (`https://wogi.gifts/redeem/.../activate`) | Không gửi link `rewards.bing.com/...`, không gửi link trung gian `gift.shopmygiftcards.com/...`, không bấm *"Đánh dấu đã sử dụng"* |
-| **Overwatch Coins** (`overwatch`) | `1000 Coins` (`9,800 pts`) | **`140.000đ`** | Ấn nút Copy lấy trực tiếp **Mã Code** (ví dụ `NDWW-8LLF-P8P9G-L8QW-85XR`) trong bảng `Order detail` | Không gửi link web thay cho mã code, không gửi ảnh mờ không copy mã chữ |
+| **Voucher Jollibee** (`jollibee`) | Voucher `100.000đ` & `200.000đ` (`5,460 pts`) | `100k` → **`72.000đ`**<br>`200k` → **`144.000đ`** | Đường link UrBox cuối cùng (`https://urbox.vn/nhan-qua/....html`) **HOẶC** copy mã `UB100xxxxx` gửi trực tiếp đều được | Không gửi link `rewards.bing.com/...` hoặc link trung gian `gift.shopmygiftcards.com/...` chưa mở khóa |
+| **Voucher GrabMart** (`grabmart`) | Voucher `100.000đ` (`5,460 pts` — hiện *Tạm ngưng*) | **`70.000đ`** | Giải Captcha & ấn `Reveal Gift Card Code` trên MERIT để qua trang `wogi.gifts`, sau đó copy đường **Link Active** (`https://wogi.gifts/redeem/.../activate`) | Không gửi link `rewards.bing.com/...`, không gửi link trung gian `gift.shopmygiftcards.com/...`, không bấm *"Đánh dấu đã sử dụng"* |
+| **Overwatch Coins** (`overwatch`) | `1000 Coins` (`10,000 pts`) | **`140.000đ`** | Ấn nút Copy lấy trực tiếp **Mã Code** (ví dụ `NDWW-8LLF-P8P9G-L8QW-85XR`) trong bảng `Order detail` | Không gửi link web thay cho mã code, không gửi ảnh mờ không copy mã chữ |
 | **Giftcard Roblox** (`roblox`) | `840 Robux` / `1050 Robux` (Hiển thị trên MS Rewards: `Roblox Digital Card` — `13,400 pts`, **không** để chữ `400 Robux`) | `840 R$` → **`185.000đ`**<br>`1050 R$` → **`230.000đ`** | Bộ 3: **Mã PIN** (`NKLH2-BPRER-88W8N`) + **Ảnh chụp màn hình bảng `Order detail` trên web MS Rewards** + **Ảnh chụp màn hình Email từ Microsoft gửi về trên Gmail** | Không gửi mỗi mã PIN thiếu 2 ảnh bằng chứng (Web MS + Mail Microsoft) |
 
 ---

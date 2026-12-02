@@ -1,6 +1,8 @@
 (function () {
   let adminPassword = "";
   let siteData = null;
+  let isDirty = false;
+  let toastTimerId = null;
 
   const loginScreen = document.getElementById("login-screen");
   const loginForm = document.getElementById("login-form");
@@ -13,6 +15,7 @@
   const missingTokenWarning = document.getElementById("missing-token-warning");
   const logoutBtn = document.getElementById("logout-btn");
   const saveAllBtn = document.getElementById("save-all-btn");
+  const saveStatusHint = document.getElementById("save-status-hint");
   const toastEl = document.getElementById("admin-toast");
 
   // Form fields
@@ -33,17 +36,30 @@
     localhostHint.style.display = "block";
   }
 
+  function setDirtyState(dirty) {
+    isDirty = Boolean(dirty);
+    if (!saveStatusHint) return;
+    if (isDirty) {
+      saveStatusHint.textContent = "● Bạn đang có thay đổi chưa lưu — Nhấn nút bên phải để áp dụng lên trang chủ.";
+      saveStatusHint.style.color = "#facc15";
+    } else {
+      saveStatusHint.textContent = "✓ Mọi thay đổi hiện tại đã được lưu đồng bộ.";
+      saveStatusHint.style.color = "#cbd5e1";
+    }
+  }
+
   function showToast(msg, isError) {
+    if (toastTimerId) clearTimeout(toastTimerId);
     toastEl.textContent = msg;
     toastEl.classList.toggle("error", Boolean(isError));
     toastEl.classList.add("show");
-    setTimeout(() => {
+    toastTimerId = setTimeout(() => {
       toastEl.classList.remove("show");
     }, 3200);
   }
 
   function escapeAttr(str) {
-    return String(str || "")
+    return String(str ?? "")
       .replace(/&/g, "&amp;")
       .replace(/"/g, "&quot;")
       .replace(/</g, "&lt;")
@@ -53,30 +69,38 @@
   async function loadLatestConfig() {
     try {
       const resp = await fetch("/api/config", { cache: "no-store" });
-      const json = await resp.json();
-      if (json && json.ok && json.data) {
-        siteData = json.data;
-        return;
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json && json.ok && json.data) {
+          siteData = json.data;
+          return;
+        }
       }
     } catch (_) {}
-    siteData = JSON.parse(JSON.stringify(window.SITE_CONFIG));
+    siteData = JSON.parse(JSON.stringify(window.SITE_CONFIG || { cards: [] }));
   }
 
   function renderCardsEditor() {
     cardsEditorGrid.innerHTML = "";
-    siteData.cards.forEach((card, cIdx) => {
+    const cards = Array.isArray(siteData && siteData.cards) ? siteData.cards : [];
+
+    cards.forEach((card, cIdx) => {
+      if (!Array.isArray(card.tiers)) {
+        card.tiers = [];
+      }
+      const safeTiers = card.tiers;
       const box = document.createElement("div");
       box.className = "card-editor-box";
 
-      const tiersHtml = (card.tiers || [])
+      const tiersHtml = safeTiers
         .map(
           (t, tIdx) => `
           <div class="tier-edit-row">
-            <input type="text" class="text-input tier-label-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t.label)}" placeholder="Tên mệnh giá (VD: 840 Robux)" />
-            <input type="text" class="text-input tier-price-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t.buyPrice)}" placeholder="Giá thu (VD: 185.000đ)" />
+            <input type="text" class="text-input tier-label-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.label)}" placeholder="Tên mệnh giá (VD: 840 Robux)" aria-label="Tên mệnh giá" />
+            <input type="text" class="text-input tier-price-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.buyPrice)}" placeholder="Giá thu (VD: 185.000đ)" aria-label="Giá thu" />
             ${
-              card.tiers.length > 1
-                ? `<button type="button" class="icon-del-btn" data-del-card="${cIdx}" data-del-tier="${tIdx}" title="Xóa mệnh giá này">✕</button>`
+              safeTiers.length > 1
+                ? `<button type="button" class="icon-del-btn" data-del-card="${cIdx}" data-del-tier="${tIdx}" title="Xóa mệnh giá này" aria-label="Xóa mệnh giá này">✕</button>`
                 : `<span style="width:34px;"></span>`
             }
           </div>
@@ -87,10 +111,10 @@
       box.innerHTML = `
         <div class="card-editor-head">
           <div class="card-editor-brand">
-            <img src="${escapeAttr(card.image)}" alt="${escapeAttr(card.name)}" />
+            <img src="${escapeAttr(card.image)}" alt="${escapeAttr(card.name)}" width="48" height="30" decoding="async" />
             <span>${escapeAttr(card.name)}</span>
           </div>
-          <select class="select-input card-status-sel" data-card="${cIdx}" style="width:auto; padding:6px 10px; font-size:13px;">
+          <select class="select-input card-status-sel" data-card="${cIdx}" aria-label="Trạng thái thu ${escapeAttr(card.name)}" style="width:auto; padding:6px 10px; font-size:13px;">
             <option value="buying" ${card.status === "buying" ? "selected" : ""}>● ĐANG THU</option>
             <option value="paused" ${card.status !== "buying" ? "selected" : ""}>⏸ TẠM NGƯNG</option>
           </select>
@@ -111,18 +135,23 @@
       cardsEditorGrid.appendChild(box);
     });
 
-    // Sự kiện sửa dữ liệu trực tiếp trên state
     cardsEditorGrid.querySelectorAll(".card-status-sel").forEach((el) => {
       el.addEventListener("change", () => {
         const cIdx = Number(el.getAttribute("data-card"));
-        siteData.cards[cIdx].status = el.value;
+        if (siteData.cards[cIdx]) {
+          siteData.cards[cIdx].status = el.value;
+          setDirtyState(true);
+        }
       });
     });
 
     cardsEditorGrid.querySelectorAll(".card-badge-in").forEach((el) => {
       el.addEventListener("input", () => {
         const cIdx = Number(el.getAttribute("data-card"));
-        siteData.cards[cIdx].badgeText = el.value;
+        if (siteData.cards[cIdx]) {
+          siteData.cards[cIdx].badgeText = el.value;
+          setDirtyState(true);
+        }
       });
     });
 
@@ -130,7 +159,10 @@
       el.addEventListener("input", () => {
         const cIdx = Number(el.getAttribute("data-card"));
         const tIdx = Number(el.getAttribute("data-tier"));
-        siteData.cards[cIdx].tiers[tIdx].label = el.value;
+        if (siteData.cards[cIdx] && siteData.cards[cIdx].tiers[tIdx]) {
+          siteData.cards[cIdx].tiers[tIdx].label = el.value;
+          setDirtyState(true);
+        }
       });
     });
 
@@ -138,14 +170,20 @@
       el.addEventListener("input", () => {
         const cIdx = Number(el.getAttribute("data-card"));
         const tIdx = Number(el.getAttribute("data-tier"));
-        siteData.cards[cIdx].tiers[tIdx].buyPrice = el.value;
+        if (siteData.cards[cIdx] && siteData.cards[cIdx].tiers[tIdx]) {
+          siteData.cards[cIdx].tiers[tIdx].buyPrice = el.value;
+          setDirtyState(true);
+        }
       });
     });
 
     cardsEditorGrid.querySelectorAll("[data-add-card]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const cIdx = Number(btn.getAttribute("data-add-card"));
-        siteData.cards[cIdx].tiers.push({ label: "Mệnh giá mới", buyPrice: "0đ", note: "Thu nhanh" });
+        if (!siteData.cards[cIdx]) return;
+        if (!Array.isArray(siteData.cards[cIdx].tiers)) siteData.cards[cIdx].tiers = [];
+        siteData.cards[cIdx].tiers.push({ label: "Mệnh giá mới", buyPrice: "100.000đ", note: "Thu nhanh" });
+        setDirtyState(true);
         renderCardsEditor();
       });
     });
@@ -154,7 +192,10 @@
       btn.addEventListener("click", () => {
         const cIdx = Number(btn.getAttribute("data-del-card"));
         const tIdx = Number(btn.getAttribute("data-del-tier"));
+        if (!siteData.cards[cIdx] || !Array.isArray(siteData.cards[cIdx].tiers)) return;
+        if (siteData.cards[cIdx].tiers.length <= 1) return;
         siteData.cards[cIdx].tiers.splice(tIdx, 1);
+        setDirtyState(true);
         renderCardsEditor();
       });
     });
@@ -177,6 +218,7 @@
     popupItemsTextarea.value = Array.isArray(p.items) ? p.items.join("\n") : "";
     popupCheckboxInput.value = p.checkboxLabel || "";
     popupBtnInput.value = p.confirmButtonText || "";
+    setDirtyState(false);
   }
 
   function collectFormIntoData() {
@@ -203,6 +245,51 @@
     };
   }
 
+  function validateClientData() {
+    if (!siteData.shopStatus.onlineText || !siteData.shopStatus.pausedText) {
+      return "Vui lòng không để trống dòng thông báo trạng thái thu chung ở Mục 1.";
+    }
+    for (const card of siteData.cards || []) {
+      if (!Array.isArray(card.tiers) || card.tiers.length === 0) {
+        return `Thẻ "${card.name}" cần có ít nhất 1 dòng mệnh giá.`;
+      }
+      for (const tier of card.tiers) {
+        if (!String(tier.label || "").trim() || !String(tier.buyPrice || "").trim()) {
+          return `Vui lòng nhập đầy đủ Tên mệnh giá và Giá thu cho thẻ "${card.name}".`;
+        }
+      }
+    }
+    if (!siteData.popupNotice.title || !siteData.popupNotice.checkboxLabel || !siteData.popupNotice.confirmButtonText) {
+      return "Vui lòng điền đầy đủ Tiêu đề, Nhãn tích chọn và Chữ trên nút xác nhận của Pop-up ở Mục 3.";
+    }
+    return null;
+  }
+
+  // Đánh dấu thay đổi trên các trường tĩnh của dashboard
+  [
+    shopBuyingToggle,
+    shopOnlineText,
+    shopPausedText,
+    popupEnabledToggle,
+    popupBadgeInput,
+    popupTitleInput,
+    popupForbiddenTextarea,
+    popupItemsTextarea,
+    popupCheckboxInput,
+    popupBtnInput
+  ].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("input", () => setDirtyState(true));
+    el.addEventListener("change", () => setDirtyState(true));
+  });
+
+  // Cảnh báo trước khi đóng/tải lại tab nếu có thay đổi chưa lưu
+  window.addEventListener("beforeunload", (e) => {
+    if (!isDirty) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     loginError.style.display = "none";
@@ -219,7 +306,6 @@
       if (!resp.ok || !json.ok) {
         loginError.textContent = json.error || "Đăng nhập thất bại!";
         loginError.style.display = "block";
-        loginSubmitBtn.disabled = false;
         return;
       }
 
@@ -232,7 +318,7 @@
       populateFormFromData();
       loginScreen.style.display = "none";
       dashboard.style.display = "block";
-    } catch (err) {
+    } catch (_) {
       loginError.textContent = "Không kết nối được API (/api/config). Hãy chạy qua server hoặc Vercel.";
       loginError.style.display = "block";
     } finally {
@@ -241,6 +327,10 @@
   });
 
   logoutBtn.addEventListener("click", () => {
+    if (isDirty && !window.confirm("Bạn đang có thay đổi chưa lưu. Bạn có chắc muốn đăng xuất không?")) {
+      return;
+    }
+    setDirtyState(false);
     adminPassword = "";
     passwordInput.value = "";
     dashboard.style.display = "none";
@@ -249,6 +339,12 @@
 
   saveAllBtn.addEventListener("click", async () => {
     collectFormIntoData();
+    const clientErr = validateClientData();
+    if (clientErr) {
+      showToast(clientErr, true);
+      return;
+    }
+
     saveAllBtn.disabled = true;
     const originalHtml = saveAllBtn.innerHTML;
     saveAllBtn.textContent = "Đang lưu cập nhật...";
@@ -267,9 +363,10 @@
       if (!resp.ok || !json.ok) {
         showToast(json.error || "Lỗi khi lưu cấu hình!", true);
       } else {
+        setDirtyState(false);
         showToast(json.message || "Đã lưu thành công!", false);
       }
-    } catch (err) {
+    } catch (_) {
       showToast("Lỗi kết nối khi lưu cấu hình!", true);
     } finally {
       saveAllBtn.disabled = false;

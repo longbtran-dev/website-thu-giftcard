@@ -47,9 +47,14 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
    - `renderSampleQrCard()` vẽ trực tiếp bằng SVG sắc nét một thẻ ảnh QR ngân hàng mẫu kèm nhãn nổi bật **`QR BANK CỦA BẠN`** ngay trên ảnh.
    - `renderRobloxDemoProofImages()` hiển thị trực tiếp **2 thẻ ảnh chụp màn hình thu nhỏ (Demo Screenshots)** cạnh nhau ngay trong khung chat của Roblox (`Ảnh 1: Order detail (Web MS)` và `Ảnh 2: Email Microsoft`) để khách hình dung trực quan tấm ảnh cần gửi trông như thế nào.
 6. **Cơ chế Pop-up Đầu Trang Mượt Tuyệt Đối (`#entry-notice-modal` & `isModalBlocking`)**:
-   - CSS loại bỏ hoàn toàn `backdrop-filter: blur()` trên lớp phủ toàn màn hình (thay bằng nền đặc `rgba(4, 8, 18, 0.92)` kết hợp `contain: layout style paint` và `will-change: transform, opacity`), đồng thời tạm dừng các keyframe nền khi `body.modal-locked` đang bật.
+   - CSS loại bỏ hoàn toàn `backdrop-filter: blur()` trên lớp phủ toàn màn hình (thay bằng nền đặc `rgba(5, 9, 18, 0.93)` kết hợp `contain: layout style paint` và `will-change: transform, opacity`), đồng thời tạm dừng các keyframe nền khi `body.modal-locked` đang bật.
    - Khi mới mở trang, `isModalBlocking` được gán `true` ngay trước `renderPlayerState()` để ngăn các `setTimeout` cuộn trang / di chuyển chuột của Bước 1 chạy ngầm phía sau Pop-up. Chỉ khi khách tích ô xác nhận và bấm nút đóng Pop-up, `setScene(0)` mới kích hoạt ở `requestAnimationFrame` kế tiếp.
-   - `syncLiveConfig()` so sánh JSON từ `/api/config` với `window.SITE_CONFIG` hiện tại; nếu dữ liệu trùng khớp thì bỏ qua việc dựng lại DOM để tránh giật khung hình ngay lúc khách đang đọc Pop-up.
+   - Tích hợp **WCAG Focus Trap** khóa phím `Tab` bên trong Pop-up khi đang mở, kèm viền `:focus-visible` rõ nét và tự động preload bộ ảnh mô phỏng sau khi đóng Pop-up.
+7. **Bảo mật, Khả năng Tiếp cận & Tương tác Nâng cao (`escapeHtml`, `syncLiveConfig`, Contextual CTA & Swipe/Keyboard)**:
+   - Mọi dữ liệu văn bản động từ `config` / `/api/config` đều đi qua `escapeHtml()` để chặn hoàn toàn Stored XSS.
+   - `api/config.js` cập nhật đồng thời cả `data.json` và `config.js` trong 1 commit nguyên tử qua GitHub Git Data API (có fallback Contents API) để loại bỏ hoàn toàn hiện tượng nháy giá cũ.
+   - `syncLiveConfig()` dùng `AbortController` (`4000ms`), chỉ cập nhật bảng giá & cột lưu ý mà không làm gián đoạn cảnh mô phỏng khách đang xem, kết hợp `document.visibilitychange` tự đóng băng timer khi khách ẩn tab.
+   - Trình phát hỗ trợ điều hướng bằng phím `←` / `→` / `Space` trên máy tính, vuốt ngang (`touchstart`/`touchend`) trên điện thoại, và tự động hiển thị thanh nút đôi **Mở Zalo / Mở Facebook gửi mã ngay** (`#stage-contextual-cta`) khi chạy tới bước cuối cùng.
 
 ---
 

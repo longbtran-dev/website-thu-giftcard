@@ -5,6 +5,11 @@ const crypto = require("crypto");
 const DEFAULT_REPO = "longbtran-dev/website-thu-giftcard";
 const DEFAULT_BRANCH = "main";
 const DATA_FILE_PATH = "data.json";
+const CONFIG_JS_PATH = "config.js";
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function safeComparePassword(input, expected) {
   if (typeof input !== "string" || typeof expected !== "string" || !expected) {
@@ -16,52 +21,124 @@ function safeComparePassword(input, expected) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+function buildConfigJsContent(data) {
+  return [
+    "// Cấu hình đồng bộ tự động với data.json (chỉnh sửa trực tiếp tại trang /admin)",
+    "window.SITE_CONFIG = " + JSON.stringify(data, null, 2) + ";",
+    ""
+  ].join("\n");
+}
+
 function readLocalDataFile() {
   const localPath = path.join(process.cwd(), DATA_FILE_PATH);
   const raw = fs.readFileSync(localPath, "utf8");
   return JSON.parse(raw);
 }
 
-async function fetchGithubData(token, repo, branch) {
-  const url = `https://api.github.com/repos/${repo}/contents/${DATA_FILE_PATH}?ref=${encodeURIComponent(branch)}`;
+function githubHeaders(token, hasJsonBody) {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "website-thu-giftcard-vercel"
+  };
+  if (hasJsonBody) {
+    headers["Content-Type"] = "application/json";
+  }
+  return headers;
+}
+
+async function fetchGithubFile(token, repo, branch, filePath) {
+  const url = `https://api.github.com/repos/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`;
   const resp = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "website-thu-giftcard-vercel"
-    },
+    headers: githubHeaders(token, false),
     cache: "no-store"
   });
 
   if (!resp.ok) {
-    throw new Error(`GitHub GET failed with status ${resp.status}`);
+    throw new Error(`GitHub GET ${filePath} failed with status ${resp.status}`);
   }
 
   const json = await resp.json();
   const decoded = Buffer.from(json.content, "base64").toString("utf8");
   return {
     sha: json.sha,
-    data: JSON.parse(decoded)
+    raw: decoded
   };
 }
 
-async function saveGithubData(token, repo, branch, newData) {
-  const current = await fetchGithubData(token, repo, branch);
-  const url = `https://api.github.com/repos/${repo}/contents/${DATA_FILE_PATH}`;
-  const encodedContent = Buffer.from(JSON.stringify(newData, null, 2) + "\n", "utf8").toString("base64");
+async function fetchGithubData(token, repo, branch) {
+  const file = await fetchGithubFile(token, repo, branch, DATA_FILE_PATH);
+  return {
+    sha: file.sha,
+    data: JSON.parse(file.raw)
+  };
+}
+
+// Ưu tiên lưu đồng thời cả data.json và config.js trong 1 commit duy nhất qua Git Data API
+async function saveGithubAtomicCommit(token, repo, branch, jsonText, configJsText) {
+  const baseUrl = `https://api.github.com/repos/${repo}`;
+
+  const refResp = await fetch(`${baseUrl}/git/ref/heads/${encodeURIComponent(branch)}`, {
+    headers: githubHeaders(token, false),
+    cache: "no-store"
+  });
+  if (!refResp.ok) throw new Error(`Git ref lookup failed (${refResp.status})`);
+  const refData = await refResp.json();
+  const latestCommitSha = refData.object.sha;
+
+  const commitResp = await fetch(`${baseUrl}/git/commits/${latestCommitSha}`, {
+    headers: githubHeaders(token, false),
+    cache: "no-store"
+  });
+  if (!commitResp.ok) throw new Error(`Git commit lookup failed (${commitResp.status})`);
+  const commitData = await commitResp.json();
+  const baseTreeSha = commitData.tree.sha;
+
+  const treeResp = await fetch(`${baseUrl}/git/trees`, {
+    method: "POST",
+    headers: githubHeaders(token, true),
+    body: JSON.stringify({
+      base_tree: baseTreeSha,
+      tree: [
+        { path: DATA_FILE_PATH, mode: "100644", type: "blob", content: jsonText },
+        { path: CONFIG_JS_PATH, mode: "100644", type: "blob", content: configJsText }
+      ]
+    })
+  });
+  if (!treeResp.ok) throw new Error(`Git tree create failed (${treeResp.status})`);
+  const treeData = await treeResp.json();
+
+  const newCommitResp = await fetch(`${baseUrl}/git/commits`, {
+    method: "POST",
+    headers: githubHeaders(token, true),
+    body: JSON.stringify({
+      message: "Chore(admin): Cap nhat dong bo data.json va config.js qua trang Admin",
+      tree: treeData.sha,
+      parents: [latestCommitSha]
+    })
+  });
+  if (!newCommitResp.ok) throw new Error(`Git commit create failed (${newCommitResp.status})`);
+  const newCommitData = await newCommitResp.json();
+
+  const updateRefResp = await fetch(`${baseUrl}/git/refs/heads/${encodeURIComponent(branch)}`, {
+    method: "PATCH",
+    headers: githubHeaders(token, true),
+    body: JSON.stringify({ sha: newCommitData.sha })
+  });
+  if (!updateRefResp.ok) throw new Error(`Git ref update failed (${updateRefResp.status})`);
+}
+
+async function putSingleGithubFile(token, repo, branch, filePath, contentText, message) {
+  const current = await fetchGithubFile(token, repo, branch, filePath);
+  const url = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+  const encodedContent = Buffer.from(contentText, "utf8").toString("base64");
 
   const putResp = await fetch(url, {
     method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "website-thu-giftcard-vercel"
-    },
+    headers: githubHeaders(token, true),
     body: JSON.stringify({
-      message: "Chore(admin): Cap nhat bang gia va thong bao qua trang Admin",
+      message,
       content: encodedContent,
       sha: current.sha,
       branch
@@ -70,7 +147,34 @@ async function saveGithubData(token, repo, branch, newData) {
 
   if (!putResp.ok) {
     const errText = await putResp.text();
-    throw new Error(`GitHub PUT failed (${putResp.status}): ${errText}`);
+    throw new Error(`GitHub PUT ${filePath} failed (${putResp.status}): ${errText}`);
+  }
+}
+
+async function saveGithubData(token, repo, branch, newData) {
+  const jsonText = JSON.stringify(newData, null, 2) + "\n";
+  const configJsText = buildConfigJsContent(newData);
+
+  try {
+    await saveGithubAtomicCommit(token, repo, branch, jsonText, configJsText);
+  } catch (_) {
+    // Fallback an toàn qua Contents API nếu môi trường hạn chế Git Data API
+    await putSingleGithubFile(
+      token,
+      repo,
+      branch,
+      DATA_FILE_PATH,
+      jsonText,
+      "Chore(admin): Cap nhat bang gia va thong bao (data.json)"
+    );
+    await putSingleGithubFile(
+      token,
+      repo,
+      branch,
+      CONFIG_JS_PATH,
+      configJsText,
+      "Chore(admin): Dong bo config.js voi data.json"
+    );
   }
 }
 
@@ -82,8 +186,21 @@ function validateSiteData(data) {
   if (!Array.isArray(data.cards) || data.cards.length === 0) {
     return "Danh sách thẻ (cards) không hợp lệ.";
   }
+  for (const card of data.cards) {
+    if (!card || !Array.isArray(card.tiers) || card.tiers.length === 0) {
+      return `Thẻ "${(card && card.name) || "Không tên"}" phải có ít nhất 1 mệnh giá.`;
+    }
+    for (const tier of card.tiers) {
+      if (!tier || !String(tier.label || "").trim() || !String(tier.buyPrice || "").trim()) {
+        return `Vui lòng điền đầy đủ Tên mệnh giá và Giá thu cho thẻ "${card.name}".`;
+      }
+    }
+  }
   if (!data.popupNotice || typeof data.popupNotice !== "object") {
     return "Thiếu cấu hình thông báo Pop-up (popupNotice).";
+  }
+  if (!String(data.popupNotice.checkboxLabel || "").trim() || !String(data.popupNotice.confirmButtonText || "").trim()) {
+    return "Không được để trống nội dung ô tích hoặc chữ trên nút xác nhận Pop-up.";
   }
   return null;
 }
@@ -99,13 +216,12 @@ module.exports = async function handler(req, res) {
   const adminPassword = process.env.ADMIN_PASSWORD || (isVercelProd ? "" : "admin123");
 
   try {
-    // GET: Trả về cấu hình mới nhất (ưu tiên đọc trực tiếp từ GitHub API để không bị trễ khi vừa bấm Lưu)
     if (req.method === "GET") {
       if (githubToken) {
         try {
           const { data } = await fetchGithubData(githubToken, githubRepo, githubBranch);
           return res.status(200).json({ ok: true, source: "github", data });
-        } catch (ghErr) {
+        } catch (_) {
           const fallback = readLocalDataFile();
           return res.status(200).json({ ok: true, source: "local-fallback", data: fallback });
         }
@@ -114,7 +230,6 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, source: "local", data: localData });
     }
 
-    // POST: Kiểm tra mật khẩu Admin hoặc Lưu cấu hình mới
     if (req.method === "POST") {
       let body = req.body;
       if (typeof body === "string") {
@@ -129,6 +244,8 @@ module.exports = async function handler(req, res) {
       }
 
       if (!safeComparePassword(body && body.password, adminPassword)) {
+        // Chống dò mật khẩu tự động (Brute-force throttling)
+        await sleep(450);
         return res.status(401).json({
           ok: false,
           error: "Mật khẩu Admin không chính xác!"
@@ -152,7 +269,7 @@ module.exports = async function handler(req, res) {
           await saveGithubData(githubToken, githubRepo, githubBranch, body.data);
           return res.status(200).json({
             ok: true,
-            message: "Đã lưu bảng giá & thông báo mới lên hệ thống thành công!"
+            message: "Đã lưu đồng bộ bảng giá & thông báo mới lên hệ thống thành công!"
           });
         }
 
@@ -163,12 +280,14 @@ module.exports = async function handler(req, res) {
           });
         }
 
-        // Chế độ chạy thử trên máy cá nhân (Localhost): ghi trực tiếp vào data.json
-        const localPath = path.join(process.cwd(), DATA_FILE_PATH);
-        fs.writeFileSync(localPath, JSON.stringify(body.data, null, 2) + "\n", "utf8");
+        // Chế độ chạy thử trên máy cá nhân (Localhost): ghi đồng bộ cả data.json và config.js
+        const localDataPath = path.join(process.cwd(), DATA_FILE_PATH);
+        const localConfigJsPath = path.join(process.cwd(), CONFIG_JS_PATH);
+        fs.writeFileSync(localDataPath, JSON.stringify(body.data, null, 2) + "\n", "utf8");
+        fs.writeFileSync(localConfigJsPath, buildConfigJsContent(body.data), "utf8");
         return res.status(200).json({
           ok: true,
-          message: "Đã lưu trực tiếp vào file data.json trên máy thành công!"
+          message: "Đã lưu đồng bộ vào data.json và config.js trên máy thành công!"
         });
       }
 
