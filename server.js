@@ -58,9 +58,20 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (cleanUrl.length > 1 && cleanUrl.endsWith("/") && cleanUrl !== "/admin/") {
+    const trimmed = cleanUrl.replace(/\/+$/, "");
+    if (/^\/[^/.]+$/.test(trimmed)) {
+      const rawQuery = (req.url || "").includes("?") ? "?" + req.url.split("?").slice(1).join("?") : "";
+      res.writeHead(307, { Location: trimmed + rawQuery });
+      res.end();
+      return;
+    }
+  }
+
   let relPath = cleanUrl;
   if (relPath === "/") relPath = "/index.html";
-  if (relPath === "/admin" || relPath === "/admin/") relPath = "/admin.html";
+  else if (relPath === "/admin" || relPath === "/admin/") relPath = "/admin.html";
+  else if (/^\/[^/.]+$/.test(relPath)) relPath = "/index.html";
 
   const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, "");
   const fullPath = path.join(process.cwd(), safePath);

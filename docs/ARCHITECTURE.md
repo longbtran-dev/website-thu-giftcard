@@ -12,9 +12,9 @@ e:\Website thu Giftcard\
 ├── app.js                  # Engine trình phát mô phỏng bằng code + Pop-up đầu trang + đồng bộ live /api/config
 ├── api/
 │   └── config.js           # Vercel Serverless Function: GET dữ liệu mới nhất & POST xác thực ADMIN_PASSWORD lưu vào GitHub
-├── vercel.json             # Cấu hình rewrite đường dẫn sạch /admin -> /admin.html trên Vercel
-├── server.js               # Server Node.js chạy thử local (hỗ trợ đầy đủ /api/config và /admin tại localhost:3000)
-├── assets/                 # Ảnh thẻ, logo & bộ font Quicksand (.woff2) tự host trực tiếp
+├── vercel.json             # Cấu hình rewrite /admin -> /admin.html và đường dẫn chia sẻ /:slug -> /index.html
+├── server.js               # Server Node.js chạy thử local (hỗ trợ /api/config, /admin và /:slug tại localhost:3000)
+├── assets/                 # Bộ logo thương hiệu (logo-*.png), ảnh thẻ mô phỏng gốc & bộ font Quicksand (.woff2)
 ├── tests/                  # Kiểm thử luồng đọc và lưu cấu hình bằng node --test
 ├── AGENTS.md               # Hướng dẫn bắt buộc cho mọi AI Agent làm việc trên repo
 ├── README.md               # Tổng quan dự án & hướng dẫn cài biến môi trường Vercel
@@ -59,6 +59,10 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
      - **Đọc Layout trước khi ghi DOM & GPU Compositor Animations:** Đọc kích thước `offsetWidth`/`offsetLeft` của tab đích trước khi sửa `innerHTML` sân khấu để triệt tiêu hoàn toàn hiện tượng Forced Synchronous Reflow; dùng `Element.animate()` (Web Animations API) thuần `opacity` + `translate3d` (tự hủy animation cũ khi bấm liên tiếp, không dùng `document.startViewTransition()` hay `filter: blur()` gây nghẽn khung hình); tiết lưu `bindSpotlight()` qua `requestAnimationFrame`; thu hẹp biến `--active-brand` vào `#player-section`; và xoay viền `.card-border-beam::before` bằng GPU `transform: rotate(360deg)` (tạm dừng trên các thẻ không chọn). Trước khi JS hydrate (và khi tải cấu hình trên `/admin`), lưới thẻ hiển thị khung `Skeleton Shimmer` mượt mà.
    - `renderSendChecklist()` dùng dòng đầu của `mustSend` cho link hoặc mã thẻ và dòng thứ hai cho bằng chứng Roblox. Mục này thêm yêu cầu SĐT và QR theo chế độ khách đang chọn. Bước mô phỏng cuối minh họa giao dịch lần đầu và có đường dẫn đến danh sách cần gửi.
    - Văn bản cấu hình đưa vào HTML động đi qua `escapeHtml()`. Trình phát tiếp tục hỗ trợ phím `←` / `→` / `Space` và vuốt ngang.
+   - **Định tuyến Link Hướng Dẫn Riêng (`vercel.json`, `server.js`, `app.js`, `admin.js`):**
+     - `vercel.json` và `server.js` chuyển hướng dấu gạch chéo cuối (`/:slug/` → `/:slug`) và rewrite các đường dẫn đơn cấp không có phần mở rộng (`/:slug([^/.]+)`, trừ `/admin`) về `/index.html`.
+     - Khi khởi tạo, `resolveRequestedCard()` đọc tham số `?card=` / `?guide=`, đường dẫn `/<id>` hoặc `#<id>` để chọn sẵn đúng thẻ ngay phía sau Pop-up nội quy (nếu slug lạ không tồn tại thì tự trả về `/` và chọn thẻ đầu tiên). Ngay sau khi khách tích xác nhận đóng `#entry-notice-modal`, nếu vào từ link hướng dẫn riêng (`shouldAutoScrollToGuide === true`), trang tự động `scrollIntoView` xuống `#player-section` và đặt tiêu điểm vào nút điều khiển trình phát.
+     - Nút `#copy-guide-link-btn` trên thanh đầu trình phát và nút `[data-copy-guide]` trong `/admin` tạo link sạch `${origin}/${card.id}` để chủ shop sao chép 1 chạm.
 8. **Hạn chế phím F12 trên trang chủ (`app.js`)**
    - `app.js` đăng ký sự kiện `keydown` ở pha capture trên `document` ngay khi tải và chỉ gọi `preventDefault()` với `F12`. Trình duyệt quyết định sự kiện nào có thể hủy. Trang `/admin` dùng `admin.js` riêng.
 9. **Lưu bảng giá và mốc cập nhật (`api/config.js`, `admin.js`)**
@@ -75,7 +79,7 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
 ---
 
 ## 4. Hướng dẫn Thêm một Loại Voucher / Giftcard Mới (Dành cho AI hoặc Dev)
-1. Thêm ảnh thẻ vào `assets/<ten-the>.png`.
-2. Thêm thẻ vào `cards` của `data.json` và bản dự phòng `config.js`, gồm `id`, `name`, `shortName`, `image`, `accentColor`, `badgeText`, `status`, `tiers`, `mustSend` và `doNotSend`. Dòng đầu của `mustSend` mô tả link hoặc mã cần gửi. `app.js` thêm các mục dùng chung cho khách mới và khách cũ.
+1. Thêm logo thương hiệu vuông vào `assets/logo-<ten-the>.png` (cho thẻ bảng giá / tab / `/admin`) và ảnh thẻ thực tế vào `assets/<ten-the>.png` (cho các bước mô phỏng trình duyệt).
+2. Thêm thẻ vào `cards` của `data.json` và bản dự phòng `config.js`, gồm `id`, `name`, `shortName`, `image` (`assets/logo-<ten-the>.png`), `accentColor`, `badgeText`, `status`, `tiers`, `mustSend` và `doNotSend`. Dòng đầu của `mustSend` mô tả link hoặc mã cần gửi. Đường dẫn chia sẻ `/<id>` sẽ tự động hoạt động cho thẻ mới mà không cần sửa `vercel.json`.
 3. Mở `app.js`, bổ sung nhánh `if (card.id === "<ten-the>")` trong `getScenesForCard(card)` trả về mảng các bước `{ shortLabel, duration, caption, render, play }`. Bước cuối luôn dùng hàm `buildDirectChatSendScene(...)` để mô phỏng khung chat 3 tin nhắn chuẩn (`Link/Mã` → `09xxxxxxxx` → `QR BANK CỦA BẠN`, không có tin nhắn shop reply).
 4. Cập nhật `docs/PROJECT_CONTEXT.md`, `docs/ARCHITECTURE.md` và `docs/CHANGELOG.md`.

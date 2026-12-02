@@ -114,6 +114,7 @@
   });
   const playerQuickTabs = document.getElementById("player-quick-tabs");
   const playerCurrentCardTitle = document.getElementById("player-current-card-title");
+  const copyGuideLinkBtn = document.getElementById("copy-guide-link-btn");
   const sceneTabsContainer = document.getElementById("scene-tabs");
   const prevSceneBtn = document.getElementById("prev-scene-btn");
   const togglePlayBtn = document.getElementById("toggle-play-btn");
@@ -157,9 +158,90 @@
   let quickTabEls = [];
   let sceneTabEls = [];
   let renderedSceneCardKey = "";
+  const defaultDocumentTitle = document.title;
+  let isGuideRouteActive = false;
+  let shouldAutoScrollToGuide = false;
+  let hasUserManuallySwitchedCard = false;
+  let initialRequestedCardId = "";
   const activeEnterAnimations = typeof WeakMap === "function" ? new WeakMap() : null;
   const prefersReducedMotionQuery =
     typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  function normalizeCardSlug(raw) {
+    return String(raw || "")
+      .trim()
+      .toLowerCase()
+      .replace(/^\/+|\/+$/g, "");
+  }
+
+  function extractRequestedCardSlug() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      const querySlug = normalizeCardSlug(params.get("card") || params.get("guide"));
+      if (querySlug) return querySlug;
+    } catch (_) {}
+
+    const pathSlug = normalizeCardSlug(decodeURIComponent(window.location.pathname || ""));
+    if (pathSlug && pathSlug !== "index.html" && pathSlug !== "admin" && pathSlug !== "admin.html" && !pathSlug.includes("/")) {
+      return pathSlug;
+    }
+
+    const rawHash = String(window.location.hash || "").replace(/^#+/, "");
+    if (/^(card|guide)=/i.test(rawHash)) {
+      return normalizeCardSlug(rawHash.split("=").slice(1).join("="));
+    }
+    const hashSlug = normalizeCardSlug(rawHash);
+    if (hashSlug && hashSlug !== "send-checklist" && hashSlug !== "player-section") {
+      return hashSlug;
+    }
+    return "";
+  }
+
+  function resolveRequestedCard(cards) {
+    const safeCards = Array.isArray(cards) ? cards : [];
+    const slug = extractRequestedCardSlug();
+    if (!slug || !safeCards.length) {
+      return { index: 0, matched: false, hadUnknownSlug: Boolean(slug), cardId: safeCards[0]?.id || "" };
+    }
+    const idx = safeCards.findIndex((c) => normalizeCardSlug(c && c.id) === slug);
+    if (idx >= 0) {
+      return { index: idx, matched: true, hadUnknownSlug: false, cardId: safeCards[idx].id || "" };
+    }
+    return { index: 0, matched: false, hadUnknownSlug: true, cardId: safeCards[0]?.id || "" };
+  }
+
+  function buildShareGuideUrl(cardId) {
+    const safeId = encodeURIComponent(String(cardId || "").trim());
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      return `${window.location.origin}/${safeId}`;
+    }
+    const cleanBase = window.location.href.split("?")[0].split("#")[0];
+    return `${cleanBase}?card=${safeId}`;
+  }
+
+  function syncActiveGuideShareMeta(updateHistoryPath) {
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    const card = cards[activeCardIndex] || cards[0];
+    if (!card || !card.id) return;
+    const shareUrl = buildShareGuideUrl(card.id);
+    if (copyGuideLinkBtn) {
+      copyGuideLinkBtn.title = `Sao chép link hướng dẫn ${card.name} (${shareUrl})`;
+      copyGuideLinkBtn.setAttribute("aria-label", `Sao chép link hướng dẫn ${card.name}`);
+    }
+    if (isGuideRouteActive) {
+      document.title = `Hướng dẫn ${card.name} — ${defaultDocumentTitle}`;
+      if (
+        updateHistoryPath &&
+        typeof window.history?.replaceState === "function" &&
+        (window.location.protocol === "http:" || window.location.protocol === "https:")
+      ) {
+        const nextPath = `/${encodeURIComponent(card.id)}`;
+        if (window.location.pathname !== nextPath || window.location.search) {
+          window.history.replaceState(null, "", nextPath);
+        }
+      }
+    }
+  }
 
   function hexToRgba(hex, alpha) {
     const clean = String(hex || "").replace("#", "").trim();
@@ -2138,7 +2220,7 @@
         <div>
           <div class="price-card-top">
             <div class="card-title-group">
-              <img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.name)}" width="46" height="30" decoding="async" class="card-brand-thumb" />
+              <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="${escapeHtml(card.name)}" width="38" height="38" decoding="async" class="card-brand-thumb" />
               <div>
                 <div class="card-name">${escapeHtml(card.name)}</div>
                 <div class="card-source-tag">${escapeHtml(card.badgeText)}</div>
@@ -2182,7 +2264,7 @@
       qTab.type = "button";
       qTab.className = `quick-tab-btn ${isActive ? "active" : ""}`;
       qTab.innerHTML = `
-        <img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.shortName)}" width="20" height="13" decoding="async" class="quick-tab-thumb" />
+        <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="${escapeHtml(card.shortName)}" width="18" height="18" decoding="async" class="quick-tab-thumb" />
         <span>${escapeHtml(card.shortName)}</span>
       `;
       qTab.addEventListener("click", () => selectCard(index, false));
@@ -2372,6 +2454,7 @@
         ? { w: targetQuickBtn.offsetWidth, x: targetQuickBtn.offsetLeft }
         : null;
 
+    hasUserManuallySwitchedCard = true;
     activeCardIndex = nextIdx;
     activeSceneIndex = 0;
     progressPercent = 0;
@@ -2381,6 +2464,8 @@
     } else {
       renderPricingCards();
     }
+
+    syncActiveGuideShareMeta(true);
 
     if (changedCard) {
       renderGuideDetails(cards[activeCardIndex]);
@@ -2447,6 +2532,30 @@
 
   function initPlayerControls() {
     syncPlayButtonUI();
+
+    if (copyGuideLinkBtn) {
+      copyGuideLinkBtn.addEventListener("click", () => {
+        const cards = Array.isArray(config.cards) ? config.cards : [];
+        const card = cards[activeCardIndex] || cards[0];
+        if (!card || !card.id) return;
+        const shareUrl = buildShareGuideUrl(card.id);
+        copyText(shareUrl, `Đã sao chép link hướng dẫn ${card.name}: ${shareUrl}`);
+      });
+    }
+
+    window.addEventListener("popstate", () => {
+      const cards = Array.isArray(config.cards) ? config.cards : [];
+      const resolved = resolveRequestedCard(cards);
+      isGuideRouteActive = resolved.matched;
+      if (!resolved.matched) {
+        document.title = defaultDocumentTitle;
+      }
+      if (resolved.index !== activeCardIndex) {
+        selectCard(resolved.index, false);
+      } else {
+        syncActiveGuideShareMeta(false);
+      }
+    });
 
     if (prevSceneBtn) {
       prevSceneBtn.addEventListener("click", () => {
@@ -2697,8 +2806,16 @@
       preloadSimulationImages();
       requestAnimationFrame(() => {
         setScene(0);
-        const activeCardBtn = pricingGrid && pricingGrid.querySelector(".price-card.active");
-        if (activeCardBtn) activeCardBtn.focus({ preventScroll: true });
+        if (shouldAutoScrollToGuide && playerSectionEl) {
+          shouldAutoScrollToGuide = false;
+          playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (togglePlayBtn) {
+            togglePlayBtn.focus({ preventScroll: true });
+          }
+        } else {
+          const activeCardBtn = pricingGrid && pricingGrid.querySelector(".price-card.active");
+          if (activeCardBtn) activeCardBtn.focus({ preventScroll: true });
+        }
       });
     });
   }
@@ -2722,13 +2839,20 @@
         }
         config = payload.data;
         window.SITE_CONFIG = config;
+        const cards = Array.isArray(config.cards) ? config.cards : [];
+        if (!hasUserManuallySwitchedCard && initialRequestedCardId) {
+          const pinnedIdx = cards.findIndex((c) => normalizeCardSlug(c && c.id) === normalizeCardSlug(initialRequestedCardId));
+          if (pinnedIdx >= 0) {
+            activeCardIndex = pinnedIdx;
+          }
+        }
         initGlobalInfo(true);
         renderPricingCards();
-        const cards = Array.isArray(config.cards) ? config.cards : [];
         const activeCard = cards[activeCardIndex] || cards[0];
         if (activeCard) {
           if (playerCurrentCardTitle) playerCurrentCardTitle.textContent = activeCard.name || "";
           renderGuideDetails(activeCard);
+          syncActiveGuideShareMeta(false);
         }
         if (!hasDismissedPopupThisLoad) {
           renderPopupNoticeContent();
@@ -2742,13 +2866,27 @@
     }
   }
 
-  // Khởi chạy (khóa nền ngay từ đầu nếu bật Pop-up để không chạy animation thừa phía sau gây giật lag)
+  // Khởi chạy: đọc link hướng dẫn riêng (VD: /roblox hoặc ?card=roblox) trước khi render
+  const initialRoute = resolveRequestedCard(config.cards || []);
+  activeCardIndex = initialRoute.index;
+  isGuideRouteActive = initialRoute.matched;
+  shouldAutoScrollToGuide = initialRoute.matched;
+  initialRequestedCardId = initialRoute.matched ? initialRoute.cardId : "";
+  if (
+    initialRoute.hadUnknownSlug &&
+    typeof window.history?.replaceState === "function" &&
+    (window.location.protocol === "http:" || window.location.protocol === "https:")
+  ) {
+    window.history.replaceState(null, "", "/");
+  }
+
   isModalBlocking = Boolean(config.popupNotice && config.popupNotice.enabled !== false);
   initEntryPopupEvents();
   renderPopupNoticeContent();
   initGlobalInfo(false);
   renderPricingCards();
   renderGuideDetails(config.cards?.[activeCardIndex]);
+  syncActiveGuideShareMeta(false);
   sendCustomerMode.addEventListener("change", () => {
     syncCustomerModePill();
     const card = config.cards?.[activeCardIndex];
@@ -2758,6 +2896,14 @@
   renderPlayerState();
   initPlayerControls();
   startAutoLoop();
-  if (!isModalBlocking) preloadSimulationImages();
+  if (!isModalBlocking) {
+    preloadSimulationImages();
+    if (shouldAutoScrollToGuide && playerSectionEl) {
+      shouldAutoScrollToGuide = false;
+      requestAnimationFrame(() => {
+        playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
   syncLiveConfig();
 })();

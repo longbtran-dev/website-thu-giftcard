@@ -124,13 +124,19 @@
       box.innerHTML = `
         <div class="card-editor-head">
           <div class="card-editor-brand">
-            <img src="${escapeAttr(card.image)}" alt="${escapeAttr(card.name)}" width="48" height="30" decoding="async" />
+            <img src="${escapeAttr(card.image)}" data-card="${escapeAttr(card.id)}" alt="${escapeAttr(card.name)}" width="38" height="38" decoding="async" />
             <span>${escapeAttr(card.name)}</span>
           </div>
-          <select class="select-input card-status-sel" data-card="${cIdx}" aria-label="Trạng thái thu ${escapeAttr(card.name)}" style="width:auto; padding:6px 10px; font-size:13px;">
-            <option value="buying" ${card.status === "buying" ? "selected" : ""}>● ĐANG THU</option>
-            <option value="paused" ${card.status !== "buying" ? "selected" : ""}>⏸ TẠM NGƯNG</option>
-          </select>
+          <div class="card-editor-actions">
+            <button type="button" class="copy-guide-admin-btn" data-copy-guide="${escapeAttr(card.id)}" data-copy-name="${escapeAttr(card.name)}" title="Sao chép link mở thẳng hướng dẫn ${escapeAttr(card.name)}">
+              <svg class="ui-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>/${escapeAttr(card.id)}</span>
+            </button>
+            <select class="select-input card-status-sel" data-card="${cIdx}" aria-label="Trạng thái thu ${escapeAttr(card.name)}" style="width:auto; padding:6px 10px; font-size:13px;">
+              <option value="buying" ${card.status === "buying" ? "selected" : ""}>● ĐANG THU</option>
+              <option value="paused" ${card.status !== "buying" ? "selected" : ""}>⏸ TẠM NGƯNG</option>
+            </select>
+          </div>
         </div>
 
         <div>
@@ -198,6 +204,28 @@
         siteData.cards[cIdx].tiers.push({ label: "Mệnh giá mới", buyPrice: "100.000đ", note: "Thu nhanh" });
         setDirtyState(true);
         renderCardsEditor();
+      });
+    });
+
+    cardsEditorGrid.querySelectorAll("[data-copy-guide]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cardId = btn.getAttribute("data-copy-guide") || "";
+        const cardName = btn.getAttribute("data-copy-name") || cardId;
+        if (!cardId) return;
+        const shareUrl = `${window.location.origin}/${encodeURIComponent(cardId)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(() => {
+            showToast(`Đã sao chép link ${cardName}: ${shareUrl}`);
+          });
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(`Đã sao chép link ${cardName}: ${shareUrl}`);
+        }
       });
     });
 

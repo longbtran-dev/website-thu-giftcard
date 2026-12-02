@@ -1,5 +1,13 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Bổ Sung Link Chia Sẻ Riêng Cho Từng Hướng Dẫn & Bộ Logo Thương Hiệu Mới
+- **Link chia sẻ mở thẳng hướng dẫn từng loại thẻ (`vercel.json`, `server.js`, `app.js`, `index.html`, `admin.js`, `admin.html`):**
+  - Hỗ trợ đường dẫn riêng cho từng hướng dẫn (`/jollibee`, `/grabmart`, `/overwatch`, `/roblox` cũng như `?card=<id>`); tự động chuẩn hóa dấu `/` cuối và quay về trang chủ an toàn nếu nhập tên thẻ không tồn tại.
+  - Khi khách mở link hướng dẫn riêng (ví dụ `/roblox`), trang chọn sẵn đúng thẻ đó ngay từ đầu, vẫn hiển thị Pop-up nội quy bắt buộc, và ngay sau khi khách tích xác nhận đóng Pop-up sẽ tự động cuộn mượt thẳng xuống khung mô phỏng hướng dẫn (`#player-section`) ở Bước 1.
+  - Bổ sung nút **Sao chép link** 1 chạm (`#copy-guide-link-btn`) ngay trên thanh đầu trình phát và nút sao chép `/<id>` trên từng thẻ trong trang quản trị `/admin`.
+- **Cập nhật bộ Logo thương hiệu mới tách biệt với ảnh mô phỏng (`assets/logo-*.png`, `data.json`, `config.js`, `styles.css`, `app.js`, `admin.html`):**
+  - Thêm bộ 4 logo vuông sắc nét `assets/logo-jollibee.png`, `assets/logo-grabmart.png`, `assets/logo-overwatch.png`, `assets/logo-roblox.png` cho tiêu đề thẻ bảng giá, thanh tab chuyển nhanh và trang `/admin`, đồng thời giữ nguyên 100% ảnh thẻ gốc (`jollibee.png`, `grabmart.jpg`, `grabmart-logo.png`, `overwatch.png`, `roblox.png`) bên trong các bước hướng dẫn thao tác.
+
 ## [2026-12-02] — Tối Ưu Hiệu Năng Chuyển Mục & Bước Mô Phỏng Mượt Tức Thì (Zero-Lag 120fps)
 - **Triệt tiêu dựng lại DOM & Forced Reflow khi đổi mục (`app.js`):**
   - Tách riêng `updateActiveCardSelectionUI()` khỏi `renderPricingCards()` và lưu đệm danh sách nút bước `sceneTabEls` theo từng thẻ trong `renderSceneTabs()`, giúp thao tác bấm chuyển qua lại giữa 4 loại thẻ và các bước `B1..B8` chỉ đổi class/ARIA tại chỗ (`< 0.2ms`), không xóa/tạo lại thẻ ảnh hay hủy phần tử `#quick-tab-pill`.
