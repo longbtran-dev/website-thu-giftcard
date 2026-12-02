@@ -72,7 +72,7 @@ window.SITE_CONFIG = {
       "image": "assets/grabmart.jpg",
       "accentColor": "#22c55e",
       "badgeText": "Microsoft Rewards • 5,460 pts",
-      "status": "paused",
+      "status": "buying",
       "requirementSummary": "Link kích hoạt wogi.gifts",
       "tiers": [
         {
