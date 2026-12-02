@@ -1,5 +1,8 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Hạn chế phím F12 trên trang chủ
+- `app.js` hủy thao tác mặc định của `F12` khi trình duyệt cho phép, kể cả trong lúc pop-up nội quy đang mở.
+
 ## [2026-12-02] — Kiểm Toán Toàn Diện (Comprehensive Audit Fixes) & Nâng Cấp Trải Nghiệm Tương Tác Trình Phát
 - **Bảo mật, Logic & Đồng bộ Dữ liệu (`app.js`, `admin.js`, `api/config.js`):**
   - Bổ sung `escapeHtml()` cho toàn bộ dữ liệu động render qua `innerHTML` trên trang chủ & Pop-up để triệt tiêu nguy cơ Stored XSS và lỗi vỡ DOM.
