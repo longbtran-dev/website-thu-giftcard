@@ -71,7 +71,7 @@
       "image": "assets/grabmart.jpg",
       "accentColor": "#22c55e",
       "badgeText": "Microsoft Rewards • 5,460 pts",
-      "status": "buying",
+      "status": "paused",
       "requirementSummary": "Link kích hoạt wogi.gifts",
       "tiers": [
         {
