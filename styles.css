@@ -578,7 +578,7 @@ body {
   border: 1px solid var(--border-color);
   box-shadow: var(--specular-top);
   border-radius: 12px;
-  padding: 15px;
+  padding: 14px 13px;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -692,7 +692,7 @@ body {
 .card-title-group {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
   flex: 1;
 }
@@ -705,7 +705,7 @@ body {
 }
 
 .card-name {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.25;
   color: var(--text-primary);
