@@ -4,20 +4,22 @@
    AGENTSHOP247 EDITORIAL NEO-BRUTALIST DESIGN SYSTEM
    ============================================================================ */
 :root {
-  --ink: #1a1814;
-  --paper: #faf9f6;
-  --paper-soft: #fafaf7;
-  --paper-warm: #fff7ed;
-  --border-warm: #eadfcb;
-  --accent: #c2410c;
-  --accent-bright: #f06e00;
-  --accent-deep: #9a3412;
-  --accent-text: #b94700;
-  --text-sub: #3b342b;
-  --text-muted: #5b5043;
-  --green: #3f6b3a;
+  --ink: #0f172a;
+  --paper: #f4f7fb;
+  --paper-soft: #f4f7fb;
+  --paper-warm: #eff6ff;
+  --border-warm: #dbe4f0;
+  --accent: #0067b8;
+  --accent-bright: #0078d4;
+  --accent-deep: #005294;
+  --accent-text: #005a9e;
+  --gold-text: #92400e;
+  --gold-bg: #fef3c7;
+  --text-sub: #334155;
+  --text-muted: #475569;
+  --green: #15803d;
   --green-bright: #16a34a;
-  --green-bg: rgba(63, 107, 58, 0.1);
+  --green-bg: rgba(21, 128, 61, 0.1);
   --red: #b91c1c;
   --red-bg: rgba(185, 28, 28, 0.08);
   --zalo-blue: #0058db;
@@ -523,16 +525,16 @@ body {
   top: -13px;
   right: 16px;
   padding: 5px 12px;
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--gold-bg);
+  color: var(--gold-text);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   border: 1px solid var(--ink);
   box-shadow: 3px 3px 0 0 var(--ink);
-  transform: rotate(4deg);
+  transform: rotate(3deg);
 }
 
 .ledger-header {
@@ -1431,8 +1433,8 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 8px;
-  background: rgba(240, 110, 0, 0.08);
-  color: var(--accent);
+  background: rgba(0, 103, 184, 0.1);
+  color: var(--accent-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;

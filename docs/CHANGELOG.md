@@ -1,5 +1,8 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Đổi Tông Màu Sang Bing Blue & Rewards Gold (Phương án 1)
+- Cập nhật bảng màu trong `styles.css` và `admin.html` theo nhận diện **Microsoft / Bing Rewards**: nền `#FFFFFF` / `#F4F7FB`, mực & viền `#0F172A`, nhấn chính **Bing Blue `#0067B8`** (hover `#005294`), thẻ nổi bật `#EFF6FF`, tem **Rewards Gold `#FEF3C7` / `#92400E`**.
+
 ## [2026-12-02] — Giản lược Hero, Topbar & Tiêu đề Section theo `taste-skill`
 - Sửa lỗi lặp chữ *"Microsoft Rewards"* trên Hero H1 (bỏ `id="shop-title"` ghi đè từ `config.shopName`) và rút gọn Hero còn 2 dòng tiêu đề, 1 câu mô tả, bỏ dãy badge/thống kê phụ và đoạn trích dẫn trong Ledger Card.
 - Cân đối lại Topbar (3 nhóm đều nhau) và rút gọn `#global-status-text` trên pill navbar thành `"Đang mở thu 24/7"` / `"Tạm ngưng thu"`.

@@ -48,7 +48,7 @@ Chủ shop yêu cầu hướng dẫn khách gửi cực kỳ ngắn gọn, đi t
 
 ## 5. Phong cách Giao diện & Ngôn ngữ Truyền đạt (UI / Copywriting Preferences)
 - **Giọng văn chuyên nghiệp, lịch sự, dứt khoát:** Mọi thông báo (từ Pop-up đầu trang, thanh trạng thái, bảng giá cho đến chú thích từng bước mô phỏng) đều dùng ngôn ngữ rõ ràng, tự nhiên và tôn trọng người bán (*"Hệ thống đang mở thu"*, *"Đường dẫn chuẩn cần sao chép"*, *"Ảnh xác thực nguồn gốc"*, *"Cam kết minh bạch tỷ giá"*), tránh câu chữ cộc lốc hoặc khẩu ngữ lủng củng.
-- **Phong cách UI/UX (AgentShop247 Editorial Neo-Brutalist):** Giao diện sáng (`#FFFFFF` / `#FAF9F6`), đường viền đen `#1A1814`, bóng cứng `brutal-card`, điểm nhấn cam `#F06E00`, kết hợp Hero 2 cột (kèm bảng giá nhanh bên phải) và hiệu ứng ScrollReveal mượt mà.
+- **Phong cách UI/UX (AgentShop247 Editorial Neo-Brutalist × Bing Rewards Palette):** Giao diện sáng (`#FFFFFF` / `#F4F7FB` / `#EFF6FF`), đường viền navy `#0F172A`, bóng cứng `brutal-card`, điểm nhấn **Bing Blue `#0067B8`** kết hợp tem **Rewards Gold `#FEF3C7`/`#92400E`**, kết hợp Hero 2 cột (kèm bảng giá nhanh bên phải) và hiệu ứng ScrollReveal mượt mà.
 - **Hiệu năng Pop-up mượt tuyệt đối (Zero-lag Modal):** Pop-up đầu trang dùng lớp nền đặc độ tương phản cao (`rgba(26, 24, 20, 0.88)`, không dùng `backdrop-filter: blur` toàn màn hình gây tụt FPS) và khóa toàn bộ hiệu ứng động phía sau cho tới khi khách bấm xác nhận.
 - **Font chữ:** Bộ font **`Be Vietnam Pro`** (sans), **`Fraunces`** (editorial serif nghiêng) và **`IBM Plex Mono`** (nhãn/số liệu), hỗ trợ đầy đủ tiếng Việt & Latin.
 - **Icons & Hình ảnh:**
