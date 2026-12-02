@@ -1,6 +1,6 @@
 {
   "shopName": "Thu Mua Voucher & Giftcard Microsoft Rewards",
-  "lastUpdated": "Cập nhật theo thời gian thực",
+  "lastUpdatedAt": "2026-12-01T18:52:53.000Z",
   "shopStatus": {
     "isBuying": true,
     "onlineText": "HỆ THỐNG ĐANG MỞ THU — TIẾP NHẬN MÃ & THANH TOÁN NHANH QUA ZALO / FACEBOOK",
@@ -39,7 +39,7 @@
       "accentColor": "#ef4444",
       "badgeText": "Microsoft Rewards • 5,460 pts",
       "status": "buying",
-      "requirementSummary": "Link UrBox (hoặc mã UB100...) + SĐT + QR ngân hàng",
+      "requirementSummary": "Link UrBox hoặc mã UB100…",
       "tiers": [
         {
           "label": "Voucher 100.000đ",
@@ -72,7 +72,7 @@
       "accentColor": "#22c55e",
       "badgeText": "Microsoft Rewards • 5,460 pts",
       "status": "buying",
-      "requirementSummary": "Link Active (wogi.gifts) + SĐT + QR ngân hàng",
+      "requirementSummary": "Link kích hoạt wogi.gifts",
       "tiers": [
         {
           "label": "Voucher 100.000đ",
@@ -100,7 +100,7 @@
       "accentColor": "#f97316",
       "badgeText": "Microsoft Rewards • 10,000 pts",
       "status": "buying",
-      "requirementSummary": "Mã Code dạng chữ + SĐT + QR ngân hàng",
+      "requirementSummary": "Mã Code dạng chữ",
       "tiers": [
         {
           "label": "1000 Overwatch Coins",
@@ -128,7 +128,7 @@
       "accentColor": "#3b82f6",
       "badgeText": "Microsoft Rewards • 13,400 pts",
       "status": "buying",
-      "requirementSummary": "Mã PIN + 2 Ảnh xác thực MS + SĐT + QR ngân hàng",
+      "requirementSummary": "Mã PIN + 2 ảnh xác thực Microsoft",
       "tiers": [
         {
           "label": "840 Robux",

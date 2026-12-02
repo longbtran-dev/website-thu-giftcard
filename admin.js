@@ -1,7 +1,10 @@
 (function () {
   let adminPassword = "";
   let siteData = null;
+  let configRevision = null;
+  let saveDisabledReason = "";
   let isDirty = false;
+  let editVersion = 0;
   let toastTimerId = null;
 
   const loginScreen = document.getElementById("login-screen");
@@ -36,15 +39,21 @@
     localhostHint.style.display = "block";
   }
 
+  function setSaveHint(message, color) {
+    if (!saveStatusHint) return;
+    if (saveStatusHint.textContent !== message) saveStatusHint.textContent = message;
+    saveStatusHint.style.color = color;
+  }
+
   function setDirtyState(dirty) {
     isDirty = Boolean(dirty);
-    if (!saveStatusHint) return;
-    if (isDirty) {
-      saveStatusHint.textContent = "● Bạn đang có thay đổi chưa lưu — Nhấn nút bên phải để áp dụng lên trang chủ.";
-      saveStatusHint.style.color = "#facc15";
+    if (isDirty) editVersion++;
+    if (saveDisabledReason) {
+      setSaveHint(saveDisabledReason, "#facc15");
+    } else if (isDirty) {
+      setSaveHint("Bạn có thay đổi chưa lưu.", "#facc15");
     } else {
-      saveStatusHint.textContent = "✓ Mọi thay đổi hiện tại đã được lưu đồng bộ.";
-      saveStatusHint.style.color = "#cbd5e1";
+      setSaveHint("Mọi thay đổi hiện tại đã được lưu đồng bộ.", "#cbd5e1");
     }
   }
 
@@ -67,12 +76,16 @@
   }
 
   async function loadLatestConfig() {
+    configRevision = null;
     try {
       const resp = await fetch("/api/config", { cache: "no-store" });
       if (resp.ok) {
         const json = await resp.json();
         if (json && json.ok && json.data) {
           siteData = json.data;
+          if (typeof json.revision === "string" && json.source !== "local-fallback") {
+            configRevision = json.revision;
+          }
           return;
         }
       }
@@ -310,11 +323,13 @@
       }
 
       adminPassword = pwd;
-      if (json.mode === "missing-github-token") {
-        missingTokenWarning.style.display = "block";
-      }
-
       await loadLatestConfig();
+      const missingToken = json.mode === "missing-github-token";
+      missingTokenWarning.style.display = missingToken ? "block" : "none";
+      saveDisabledReason = missingToken
+        ? "Cần cấu hình GITHUB_TOKEN trên Vercel để lưu."
+        : configRevision ? "" : "Chưa tải được cấu hình mới nhất. Hãy tải lại trang quản trị trước khi sửa.";
+      saveAllBtn.disabled = Boolean(saveDisabledReason);
       populateFormFromData();
       loginScreen.style.display = "none";
       dashboard.style.display = "block";
@@ -338,6 +353,7 @@
   });
 
   saveAllBtn.addEventListener("click", async () => {
+    if (saveDisabledReason) return;
     collectFormIntoData();
     const clientErr = validateClientData();
     if (clientErr) {
@@ -346,6 +362,8 @@
     }
 
     saveAllBtn.disabled = true;
+    logoutBtn.disabled = true;
+    const savedEditVersion = editVersion;
     const originalHtml = saveAllBtn.innerHTML;
     saveAllBtn.textContent = "Đang lưu cập nhật...";
 
@@ -356,20 +374,28 @@
         body: JSON.stringify({
           action: "save",
           password: adminPassword,
+          revision: configRevision,
           data: siteData
         })
       });
       const json = await resp.json();
       if (!resp.ok || !json.ok) {
-        showToast(json.error || "Lỗi khi lưu cấu hình!", true);
+        const message = json.error || "Lỗi khi lưu cấu hình!";
+        setSaveHint(message, "#fca5a5");
+        showToast(message, true);
       } else {
-        setDirtyState(false);
+        configRevision = json.revision;
+        if (json.lastUpdatedAt) siteData.lastUpdatedAt = json.lastUpdatedAt;
+        else delete siteData.lastUpdatedAt;
+        if (editVersion === savedEditVersion) setDirtyState(false);
         showToast(json.message || "Đã lưu thành công!", false);
       }
     } catch (_) {
+      setSaveHint("Lỗi kết nối khi lưu cấu hình. Các chỉnh sửa vẫn ở trên trang.", "#fca5a5");
       showToast("Lỗi kết nối khi lưu cấu hình!", true);
     } finally {
       saveAllBtn.disabled = false;
+      logoutBtn.disabled = false;
       saveAllBtn.innerHTML = originalHtml;
     }
   });

@@ -22,6 +22,8 @@ Khi deploy lên Vercel, để đăng nhập vào `https://<ten-mien-cua-ban>.ver
    - Bấm **Redeploy** 1 lần để Vercel nhận biến môi trường.
 3. Từ đó về sau, mở `/admin` trên điện thoại hoặc máy tính → nhập mật khẩu → sửa giá / trạng thái thu / nội dung Pop-up → bấm **Lưu** là toàn bộ khách vào web thấy giá mới ngay lập tức!
 
+Nếu nhánh đích được bảo vệ, tài khoản sở hữu `GITHUB_TOKEN` cần được phép cập nhật trực tiếp nhánh theo ruleset GitHub. Nhánh đích mặc định là `main`, có thể cấu hình bằng `GITHUB_BRANCH`. Khi GitHub từ chối lưu hoặc một phiên khác đã sửa cấu hình, `/admin` hiển thị lỗi và giữ bản nháp đang sửa trên trang.
+
 *(Ngoài ra bạn vẫn có thể sửa trực tiếp file [`data.json`](data.json) / [`config.js`](config.js) trong code nếu muốn).*
 
 ---
