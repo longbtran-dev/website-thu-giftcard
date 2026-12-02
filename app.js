@@ -1790,10 +1790,12 @@
     if (topStatusBar && globalStatusText) {
       if (status.isBuying !== false) {
         topStatusBar.classList.remove("is-paused");
-        globalStatusText.textContent = status.onlineText || "";
+        globalStatusText.textContent = "Đang mở thu 24/7";
+        topStatusBar.title = status.onlineText || "";
       } else {
         topStatusBar.classList.add("is-paused");
-        globalStatusText.textContent = status.pausedText || "";
+        globalStatusText.textContent = "Tạm ngưng thu";
+        topStatusBar.title = status.pausedText || "";
       }
     }
 

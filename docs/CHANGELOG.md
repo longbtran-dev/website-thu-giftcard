@@ -1,5 +1,10 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Giản lược Hero, Topbar & Tiêu đề Section theo `taste-skill`
+- Sửa lỗi lặp chữ *"Microsoft Rewards"* trên Hero H1 (bỏ `id="shop-title"` ghi đè từ `config.shopName`) và rút gọn Hero còn 2 dòng tiêu đề, 1 câu mô tả, bỏ dãy badge/thống kê phụ và đoạn trích dẫn trong Ledger Card.
+- Cân đối lại Topbar (3 nhóm đều nhau) và rút gọn `#global-status-text` trên pill navbar thành `"Đang mở thu 24/7"` / `"Tạm ngưng thu"`.
+- Bỏ các nhãn kicker nhỏ dư thừa phía trên tiêu đề các section.
+
 ## [2026-12-02] — Tái Thiết Kế Toàn Bộ UI/UX Theo Phong Cách AgentShop247 (Nhánh `michael`)
 - **Giao diện & Hệ thống Thiết kế (`index.html`, `styles.css`, `sim-browser.css`, `admin.html`):**
   - Chuyển đổi toàn bộ giao diện trang chủ, Pop-up nội quy bắt buộc và `/admin` sang phong cách editorial neo-brutalist sáng từ `agent47shop` (`#FFFFFF` / `#FAF9F6`, mực `#1A1814`, cam `#F06E00`, thẻ `brutal-card` viền đen bóng cứng).
