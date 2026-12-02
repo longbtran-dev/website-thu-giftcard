@@ -134,7 +134,6 @@
   const stageFinalZalo = document.getElementById("stage-final-zalo");
   const stageFinalFb = document.getElementById("stage-final-fb");
   const playerSectionEl = document.getElementById("player-section");
-  const playerBodyGrid = document.getElementById("player-body-grid");
 
   const shopEmptyState = document.getElementById("shop-empty-state");
   const pausedCardBanner = document.getElementById("stage-paused-card-banner");
@@ -154,6 +153,13 @@
   const toastEl = document.getElementById("toast-notification");
   let toastTimerId = null;
   let isConfigSyncing = false;
+  let priceCardEls = [];
+  let quickTabEls = [];
+  let sceneTabEls = [];
+  let renderedSceneCardKey = "";
+  const activeEnterAnimations = typeof WeakMap === "function" ? new WeakMap() : null;
+  const prefersReducedMotionQuery =
+    typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   function hexToRgba(hex, alpha) {
     const clean = String(hex || "").replace("#", "").trim();
@@ -169,24 +175,92 @@
   function bindSpotlight(el) {
     if (!el || el.dataset.spotlightBound === "1") return;
     el.dataset.spotlightBound = "1";
+    let rafId = 0;
+    let lastClientX = 0;
+    let lastClientY = 0;
+    let cachedRect = null;
+
+    el.addEventListener(
+      "pointerenter",
+      () => {
+        cachedRect = el.getBoundingClientRect();
+      },
+      { passive: true }
+    );
+
+    el.addEventListener(
+      "pointerleave",
+      () => {
+        cachedRect = null;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { passive: true }
+    );
+
     el.addEventListener(
       "pointermove",
       (e) => {
-        const rect = el.getBoundingClientRect();
-        el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-        el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          const rect = cachedRect || el.getBoundingClientRect();
+          cachedRect = rect;
+          el.style.setProperty("--mx", `${lastClientX - rect.left}px`);
+          el.style.setProperty("--my", `${lastClientY - rect.top}px`);
+        });
       },
       { passive: true }
     );
   }
 
-  function syncQuickTabPill() {
+  function syncQuickTabPill(preReadMetrics) {
     if (!playerQuickTabs) return;
     const pill = document.getElementById("quick-tab-pill");
-    const activeBtn = playerQuickTabs.querySelector(".quick-tab-btn.active");
-    if (!pill || !activeBtn) return;
+    if (!pill) return;
+    if (preReadMetrics) {
+      pill.style.setProperty("--pill-w", `${preReadMetrics.w}px`);
+      pill.style.setProperty("--pill-x", `${preReadMetrics.x}px`);
+      return;
+    }
+    const activeBtn = quickTabEls[activeCardIndex] || playerQuickTabs.querySelector(".quick-tab-btn.active");
+    if (!activeBtn || activeBtn.offsetWidth === 0) return;
     pill.style.setProperty("--pill-w", `${activeBtn.offsetWidth}px`);
     pill.style.setProperty("--pill-x", `${activeBtn.offsetLeft}px`);
+  }
+
+  function syncSceneTabPill(immediate, preReadMetrics) {
+    if (!sceneTabsContainer) return;
+    const pill = document.getElementById("scene-tab-pill");
+    if (!pill) return;
+    let metrics = preReadMetrics;
+    if (!metrics) {
+      const activeTab = sceneTabEls[activeSceneIndex] || sceneTabsContainer.querySelector(".scene-tab.active");
+      if (!activeTab || activeTab.offsetWidth === 0) return;
+      metrics = {
+        w: activeTab.offsetWidth,
+        h: activeTab.offsetHeight,
+        x: activeTab.offsetLeft,
+        y: activeTab.offsetTop
+      };
+    }
+    if (immediate) {
+      pill.classList.add("no-transition");
+    }
+    pill.style.setProperty("--pill-w", `${metrics.w}px`);
+    pill.style.setProperty("--pill-h", `${metrics.h}px`);
+    pill.style.setProperty("--pill-x", `${metrics.x}px`);
+    pill.style.setProperty("--pill-y", `${metrics.y}px`);
+    sceneTabsContainer.classList.add("has-pill");
+    if (immediate) {
+      requestAnimationFrame(() => {
+        pill.classList.remove("no-transition");
+      });
+    }
   }
 
   function syncCustomerModePill() {
@@ -199,11 +273,28 @@
     customerModePill.style.setProperty("--pill-x", `${activeLabel.offsetLeft}px`);
   }
 
-  function triggerSmoothEnter(el) {
+  function triggerSmoothEnter(el, distancePx = 4) {
     if (!el || isModalBlocking) return;
-    el.classList.remove("is-stage-entering");
-    void el.offsetWidth;
-    el.classList.add("is-stage-entering");
+    if (prefersReducedMotionQuery && prefersReducedMotionQuery.matches) return;
+    if (typeof el.animate !== "function") return;
+    if (activeEnterAnimations) {
+      const prev = activeEnterAnimations.get(el);
+      if (prev) prev.cancel();
+    }
+    const anim = el.animate(
+      [
+        { opacity: 0.6, transform: `translate3d(0, ${distancePx}px, 0)` },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" }
+      ],
+      {
+        duration: 145,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "none"
+      }
+    );
+    if (activeEnterAnimations) {
+      activeEnterAnimations.set(el, anim);
+    }
   }
 
   function escapeHtml(value) {
@@ -1943,11 +2034,17 @@
         });
       }
       document.querySelectorAll(".why-card").forEach(bindSpotlight);
+      let resizeRafId = 0;
       window.addEventListener(
         "resize",
         () => {
-          syncQuickTabPill();
-          syncCustomerModePill();
+          if (resizeRafId) return;
+          resizeRafId = requestAnimationFrame(() => {
+            resizeRafId = 0;
+            syncQuickTabPill();
+            syncSceneTabPill(true);
+            syncCustomerModePill();
+          });
         },
         { passive: true }
       );
@@ -1956,14 +2053,40 @@
 
   function applyActiveBrandTheme(card) {
     const accent = (card && card.accentColor) || "#ef4444";
-    document.documentElement.style.setProperty("--active-brand", accent);
-    document.documentElement.style.setProperty("--active-brand-glow", hexToRgba(accent, 0.12));
+    if (playerSectionEl) {
+      playerSectionEl.style.setProperty("--active-brand", accent);
+    }
+  }
+
+  function updateActiveCardSelectionUI(preReadQuickMetrics) {
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    if (!cards.length) return;
+    applyActiveBrandTheme(cards[activeCardIndex]);
+
+    priceCardEls.forEach((entry, idx) => {
+      const isActive = idx === activeCardIndex;
+      const wasActive = entry.btn.classList.contains("active");
+      if (wasActive === isActive) return;
+      entry.btn.classList.toggle("active", isActive);
+      entry.btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      entry.btn.setAttribute("tabindex", isActive ? "0" : "-1");
+      if (entry.iconEl) entry.iconEl.innerHTML = isActive ? UI_ICONS.play : UI_ICONS.arrowRight;
+      if (entry.labelEl) entry.labelEl.textContent = isActive ? "Đang xem" : "Hướng dẫn";
+    });
+
+    quickTabEls.forEach((qBtn, idx) => {
+      qBtn.classList.toggle("active", idx === activeCardIndex);
+    });
+
+    syncQuickTabPill(preReadQuickMetrics);
   }
 
   function renderPricingCards() {
     if (!pricingGrid || !playerQuickTabs) return;
     pricingGrid.innerHTML = "";
     playerQuickTabs.innerHTML = `<span class="sliding-tab-pill" id="quick-tab-pill" aria-hidden="true"></span>`;
+    priceCardEls = [];
+    quickTabEls = [];
 
     const cards = Array.isArray(config.cards) ? config.cards : [];
     if (!cards.length) {
@@ -2011,6 +2134,7 @@
       const watchIcon = isActive ? UI_ICONS.play : UI_ICONS.arrowRight;
 
       btn.innerHTML = `
+        <span class="card-border-beam" aria-hidden="true"></span>
         <div>
           <div class="price-card-top">
             <div class="card-title-group">
@@ -2029,8 +2153,8 @@
         <div class="card-req-footer">
           <span>${escapeHtml(card.requirementSummary)}</span>
           <span class="watch-guide-pill" style="display:inline-flex; align-items:center; gap:4px;">
-            ${watchIcon}
-            <span>${isActive ? "Đang xem" : "Hướng dẫn"}</span>
+            <span class="watch-guide-icon" style="display:inline-flex; align-items:center;">${watchIcon}</span>
+            <span class="watch-guide-text">${isActive ? "Đang xem" : "Hướng dẫn"}</span>
           </span>
         </div>
       `;
@@ -2043,10 +2167,16 @@
         const dir = e.key === "ArrowRight" ? 1 : -1;
         const nextIdx = ((index + dir) % cards.length + cards.length) % cards.length;
         selectCard(nextIdx, false);
-        const allTabBtns = pricingGrid.querySelectorAll(".price-card");
-        if (allTabBtns[nextIdx]) allTabBtns[nextIdx].focus();
+        if (priceCardEls[nextIdx] && priceCardEls[nextIdx].btn) {
+          priceCardEls[nextIdx].btn.focus();
+        }
       });
       pricingGrid.appendChild(btn);
+      priceCardEls.push({
+        btn,
+        iconEl: btn.querySelector(".watch-guide-icon"),
+        labelEl: btn.querySelector(".watch-guide-text")
+      });
 
       const qTab = document.createElement("button");
       qTab.type = "button";
@@ -2057,6 +2187,7 @@
       `;
       qTab.addEventListener("click", () => selectCard(index, false));
       playerQuickTabs.appendChild(qTab);
+      quickTabEls.push(qTab);
     });
 
     requestAnimationFrame(() => {
@@ -2065,27 +2196,55 @@
     });
   }
 
-  function renderSceneTabs(scenes) {
+  function renderSceneTabs(card, scenes, preReadSceneMetrics) {
     if (!sceneTabsContainer) return;
-    sceneTabsContainer.innerHTML = "";
-    scenes.forEach((sc, idx) => {
+    const nextKey = `${card && card.id ? card.id : activeCardIndex}:${scenes.map((s) => s.shortLabel).join("|")}`;
+    const shouldRebuild = nextKey !== renderedSceneCardKey || sceneTabEls.length !== scenes.length;
+
+    if (shouldRebuild) {
+      renderedSceneCardKey = nextKey;
+      sceneTabsContainer.classList.remove("has-pill");
+      sceneTabsContainer.innerHTML = `<span class="sliding-scene-pill" id="scene-tab-pill" aria-hidden="true"></span>`;
+      sceneTabEls = [];
+
+      scenes.forEach((sc, idx) => {
+        const isCurrent = idx === activeSceneIndex;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `scene-tab ${isCurrent ? "active" : ""} ${idx < activeSceneIndex ? "done" : ""}`;
+        if (isCurrent) {
+          btn.setAttribute("aria-current", "step");
+        }
+        btn.innerHTML = `
+          <span class="scene-num">B${idx + 1}</span>
+          <span class="scene-name">${escapeHtml(sc.shortLabel)}</span>
+        `;
+        btn.addEventListener("click", () => setScene(idx, true));
+        sceneTabsContainer.appendChild(btn);
+        sceneTabEls.push(btn);
+      });
+
+      requestAnimationFrame(() => {
+        syncSceneTabPill(true);
+      });
+      return;
+    }
+
+    sceneTabEls.forEach((btn, idx) => {
       const isCurrent = idx === activeSceneIndex;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `scene-tab ${isCurrent ? "active" : ""} ${idx < activeSceneIndex ? "done" : ""}`;
+      btn.classList.toggle("active", isCurrent);
+      btn.classList.toggle("done", idx < activeSceneIndex);
       if (isCurrent) {
         btn.setAttribute("aria-current", "step");
+      } else {
+        btn.removeAttribute("aria-current");
       }
-      btn.innerHTML = `
-        <span class="scene-num">B${idx + 1}</span>
-        <span class="scene-name">${escapeHtml(sc.shortLabel)}</span>
-      `;
-      btn.addEventListener("click", () => setScene(idx, true));
-      sceneTabsContainer.appendChild(btn);
     });
+
+    syncSceneTabPill(false, preReadSceneMetrics);
   }
 
-  function renderSendChecklist(card) {
+  function renderSendChecklist(card, shouldSyncPill) {
     const requirements = Array.isArray(card.mustSend) ? card.mustSend : [];
     const code = requirements[0] || "Gửi link hoặc mã theo hướng dẫn của thẻ";
     const proof = card.id === "roblox" ? requirements[1] : "";
@@ -2094,7 +2253,9 @@
       ? "<li>Chỉ gửi lại ảnh QR ngân hàng khi đổi tài khoản nhận tiền.</li>"
       : "<li>Gửi số điện thoại theo mẫu <strong>09xxxxxxxx</strong>.</li><li>Gửi ảnh QR ngân hàng nhận tiền.</li>";
     sendChecklistItems.innerHTML = codeItem + customerItems;
-    requestAnimationFrame(syncCustomerModePill);
+    if (shouldSyncPill) {
+      requestAnimationFrame(syncCustomerModePill);
+    }
   }
 
   function renderGuideDetails(card) {
@@ -2117,7 +2278,7 @@
       }
     }
 
-    renderSendChecklist(card);
+    renderSendChecklist(card, false);
 
     const doNotSend = Array.isArray(card.doNotSend) ? card.doNotSend : [];
     if (dontSendList) {
@@ -2135,7 +2296,7 @@
     return scene.duration || 5600;
   }
 
-  function renderPlayerState(animateEnter) {
+  function renderPlayerState(animateEnter, preReadSceneMetrics) {
     clearSceneTimeouts();
     sceneRunId += 1;
     const currentRunId = sceneRunId;
@@ -2162,15 +2323,16 @@
     if (stageStepBadge) stageStepBadge.textContent = `BƯỚC ${activeSceneIndex + 1}/${scenes.length}`;
     if (stageWindowTitle) stageWindowTitle.innerHTML = scene.caption;
 
-    renderSceneTabs(scenes);
+    renderSceneTabs(card, scenes, preReadSceneMetrics);
 
     if (animatedStageContent) {
       animatedStageContent.innerHTML = scene.render();
       if (animateEnter) {
-        triggerSmoothEnter(animatedStageContent);
+        triggerSmoothEnter(animatedStageContent, 4);
       }
       if (!isModalBlocking) {
         requestAnimationFrame(() => {
+          if (currentRunId !== sceneRunId || isModalBlocking) return;
           if (scene.play) scene.play(currentRunId);
         });
       }
@@ -2190,43 +2352,42 @@
     if (stageGestureHint) stageGestureHint.hidden = isFinalScene;
   }
 
-  function runWithViewTransition(mutator) {
-    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!isModalBlocking && !prefersReduced && typeof document.startViewTransition === "function" && playerBodyGrid) {
-      playerBodyGrid.style.viewTransitionName = "player-stage-card";
-      const vt = document.startViewTransition(() => {
-        mutator();
-      });
-      vt.finished.finally(() => {
-        playerBodyGrid.style.viewTransitionName = "";
-      });
-    } else {
-      mutator();
-    }
-  }
-
   function selectCard(cardIdx, scrollToPlayer) {
     const cards = Array.isArray(config.cards) ? config.cards : [];
     if (!cards.length) return;
     const nextIdx = ((cardIdx % cards.length) + cards.length) % cards.length;
     const changedCard = nextIdx !== activeCardIndex;
 
-    const applyUpdate = () => {
-      activeCardIndex = nextIdx;
-      activeSceneIndex = 0;
-      progressPercent = 0;
+    if (!changedCard && activeSceneIndex === 0) {
+      if (scrollToPlayer && window.innerWidth < 900 && playerSectionEl) {
+        playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+
+    // Đọc kích thước tab đích trước khi ghi DOM để tránh ép trình duyệt reflow đồng bộ
+    const targetQuickBtn = quickTabEls[nextIdx];
+    const preReadQuickMetrics =
+      targetQuickBtn && targetQuickBtn.offsetWidth > 0
+        ? { w: targetQuickBtn.offsetWidth, x: targetQuickBtn.offsetLeft }
+        : null;
+
+    activeCardIndex = nextIdx;
+    activeSceneIndex = 0;
+    progressPercent = 0;
+
+    if (priceCardEls.length === cards.length) {
+      updateActiveCardSelectionUI(preReadQuickMetrics);
+    } else {
       renderPricingCards();
-      renderGuideDetails(cards[activeCardIndex]);
-      renderPlayerState(true);
-      if (sendChecklistEl) triggerSmoothEnter(sendChecklistEl);
-      updateProgressBar();
-    };
+    }
 
     if (changedCard) {
-      runWithViewTransition(applyUpdate);
-    } else {
-      applyUpdate();
+      renderGuideDetails(cards[activeCardIndex]);
+      if (sendChecklistItems) triggerSmoothEnter(sendChecklistItems, 3);
     }
+    renderPlayerState(true);
+    updateProgressBar();
 
     if (scrollToPlayer && window.innerWidth < 900 && playerSectionEl) {
       playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2239,9 +2400,23 @@
     if (!card) return;
     const scenes = getScenesForCard(card);
     if (!scenes.length) return;
-    activeSceneIndex = ((sceneIdx % scenes.length) + scenes.length) % scenes.length;
+    const nextSceneIdx = ((sceneIdx % scenes.length) + scenes.length) % scenes.length;
+
+    // Đọc vị trí bước đích trước khi thay đổi DOM sân khấu
+    const targetSceneBtn = sceneTabEls[nextSceneIdx];
+    const preReadSceneMetrics =
+      targetSceneBtn && targetSceneBtn.offsetWidth > 0
+        ? {
+            w: targetSceneBtn.offsetWidth,
+            h: targetSceneBtn.offsetHeight,
+            x: targetSceneBtn.offsetLeft,
+            y: targetSceneBtn.offsetTop
+          }
+        : null;
+
+    activeSceneIndex = nextSceneIdx;
     progressPercent = 0;
-    renderPlayerState(Boolean(animateManual));
+    renderPlayerState(Boolean(animateManual), preReadSceneMetrics);
     updateProgressBar();
   }
 
@@ -2575,9 +2750,10 @@
   renderPricingCards();
   renderGuideDetails(config.cards?.[activeCardIndex]);
   sendCustomerMode.addEventListener("change", () => {
+    syncCustomerModePill();
     const card = config.cards?.[activeCardIndex];
-    if (card) renderSendChecklist(card);
-    if (sendChecklistItems) triggerSmoothEnter(sendChecklistItems);
+    if (card) renderSendChecklist(card, false);
+    if (sendChecklistItems) triggerSmoothEnter(sendChecklistItems, 3);
   });
   renderPlayerState();
   initPlayerControls();

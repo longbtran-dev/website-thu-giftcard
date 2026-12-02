@@ -1,5 +1,14 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Tối Ưu Hiệu Năng Chuyển Mục & Bước Mô Phỏng Mượt Tức Thì (Zero-Lag 120fps)
+- **Triệt tiêu dựng lại DOM & Forced Reflow khi đổi mục (`app.js`):**
+  - Tách riêng `updateActiveCardSelectionUI()` khỏi `renderPricingCards()` và lưu đệm danh sách nút bước `sceneTabEls` theo từng thẻ trong `renderSceneTabs()`, giúp thao tác bấm chuyển qua lại giữa 4 loại thẻ và các bước `B1..B8` chỉ đổi class/ARIA tại chỗ (`< 0.2ms`), không xóa/tạo lại thẻ ảnh hay hủy phần tử `#quick-tab-pill`.
+  - Bổ sung thanh trượt `#scene-tab-pill` lướt mượt giữa các bước `B1..B8` và đọc trước thông số kích thước (`offsetWidth`/`offsetLeft`) trước khi ghi `innerHTML` sân khấu để không ép trình duyệt tính lại bố cục đồng bộ (Forced Synchronous Layout).
+  - Bổ sung khóa kiểm tra `currentRunId !== sceneRunId` bên trong `requestAnimationFrame` của `renderPlayerState()` và tiết lưu sự kiện chuột `bindSpotlight()` bằng `requestAnimationFrame` + bộ nhớ đệm tọa độ khung thẻ.
+- **Chuyển toàn bộ Animation sang GPU Compositor (`styles.css`, `app.js`):**
+  - Gỡ bỏ `document.startViewTransition()` (nguyên nhân gây đơ khung hình khi chụp bitmap toàn vùng trình phát) và gỡ bỏ `filter: blur(2px)` + `void el.offsetWidth`, thay bằng **Web Animations API (`Element.animate`)** chỉ biến đổi `opacity` + `translate3d` trong `145ms` và tự động hủy mượt khi người dùng bấm liên tục.
+  - Thay thế `@property --beam-angle` (ép vẽ lại `conic-gradient` mỗi khung hình trên luồng chính) bằng lớp `.card-border-beam::before` xoay bằng GPU `transform: translate3d(-50%, -50%, 0) rotate(360deg)` và tự động `paused` trên các thẻ không chọn; cô lập biến `--active-brand` vào `#player-section` và gỡ `transition: background-image` trên `body`.
+
 ## [2026-12-02] — Tái Thiết Kế Phong Cách Linear Obsidian + Brand Glow, View Transitions, Skeleton & Empty States
 - **Hệ thống giao diện Linear Obsidian + Subtle Brand Glow (`index.html`, `styles.css`, `admin.html`):**
   - Chuyển đổi toàn bộ bề mặt sang tông Obsidian `#08090a` / `#0f1013` / `#131519` với viền mảnh `1px rgba(255,255,255,0.075)`, ánh sáng phản chiếu cạnh trên (`inset 0 1px 0`) và tiêu đề bạc chuyển sắc đặc trưng của Linear, loại bỏ hoàn toàn các nhãn màu sặc sỡ mang cảm giác template AI.

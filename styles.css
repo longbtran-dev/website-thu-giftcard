@@ -47,7 +47,6 @@
   --accent-red-bg: rgba(239, 68, 68, 0.1);
   --accent-yellow: #f8fafc;
   --active-brand: #ef4444;
-  --active-brand-glow: rgba(239, 68, 68, 0.16);
   --zalo-blue: #0068ff;
   --fb-blue: #1877f2;
   --radius-lg: 14px;
@@ -55,14 +54,9 @@
   --radius-sm: 7px;
 }
 
-@property --beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes spinBorderBeam {
-  to { --beam-angle: 360deg; }
+@keyframes spinBorderBeamGpu {
+  from { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+  to { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
 }
 
 @keyframes linearShimmer {
@@ -72,14 +66,12 @@
 
 @keyframes stageEnterSmooth {
   from {
-    opacity: 0.32;
-    transform: translate3d(0, 5px, 0) scale(0.995);
-    filter: blur(2px);
+    opacity: 0.6;
+    transform: translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -104,11 +96,10 @@ body {
   background-color: var(--bg-dark);
   background-image:
     radial-gradient(ellipse 78% 40% at 50% -8%, rgba(120, 119, 198, 0.12), transparent 68%),
-    radial-gradient(ellipse 45% 28% at 85% 6%, var(--active-brand-glow), transparent 72%);
+    radial-gradient(ellipse 45% 28% at 85% 6%, rgba(255, 255, 255, 0.035), transparent 72%);
   color: var(--text-primary);
   line-height: 1.55;
   min-height: 100vh;
-  transition: background-image 0.4s ease;
 }
 
 .container {
@@ -626,25 +617,47 @@ body {
     0 14px 34px -10px var(--card-glow, rgba(255, 255, 255, 0.15));
 }
 
-/* Option A: Conic Brand Border Beam on Selected Card */
-.price-card.active::after {
-  content: "";
+/* Option A: GPU-Composited Brand Border Beam on Selected Card */
+.card-border-beam {
   position: absolute;
   inset: 0;
   border-radius: 12px;
   padding: 1px;
-  background: conic-gradient(
-    from var(--beam-angle),
-    transparent 70%,
-    var(--card-accent, #f8fafc) 90%,
-    transparent 100%
-  );
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.18s ease;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: spinBorderBeam 4.4s linear infinite;
-  pointer-events: none;
-  z-index: 2;
+}
+
+.card-border-beam::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 72%,
+    var(--card-accent, #f8fafc) 92%,
+    transparent 100%
+  );
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  will-change: transform;
+  animation: spinBorderBeamGpu 4.6s linear infinite;
+  animation-play-state: paused;
+}
+
+.price-card.active .card-border-beam {
+  opacity: 1;
+}
+
+.price-card.active .card-border-beam::before {
+  animation-play-state: running;
 }
 
 .price-card-top {
@@ -800,9 +813,10 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.45);
   border-radius: 7px;
+  will-change: transform, width;
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: 0;
 }
@@ -934,12 +948,44 @@ body {
 }
 
 .scene-tabs {
+  position: relative;
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
 }
 
+.sliding-scene-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pill-w, 0px);
+  height: var(--pill-h, 0px);
+  transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
+  background: #1d2028;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.35);
+  border-radius: 7px;
+  will-change: transform, width, height;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+
+.scene-tabs.has-pill .sliding-scene-pill {
+  opacity: 1;
+}
+
+.sliding-scene-pill.no-transition {
+  transition: none !important;
+}
+
 .scene-tab {
+  position: relative;
+  z-index: 1;
   background: transparent;
   color: var(--text-muted);
   border: 1px solid transparent;
@@ -952,18 +998,21 @@ body {
   align-items: center;
   gap: 6px;
   font-family: inherit;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.16s ease, background-color 0.16s ease;
   white-space: nowrap;
 }
 
-.scene-tab:hover {
+.scene-tab:hover:not(.active) {
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.04);
 }
 
 .scene-tab.active {
-  background: #1d2028;
   color: #ffffff;
+}
+
+.scene-tabs:not(.has-pill) .scene-tab.active {
+  background: #1d2028;
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.35);
 }
@@ -1056,13 +1105,7 @@ body {
 }
 
 .is-stage-entering {
-  animation: stageEnterSmooth 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(player-stage-card),
-::view-transition-new(player-stage-card) {
-  animation-duration: 0.18s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation: stageEnterSmooth 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ANIMATED STAGE CONTAINER */
@@ -3537,7 +3580,7 @@ body.modal-locked {
 
 body.modal-locked .pulse-dot,
 body.modal-locked .mouse-wheel-icon::after,
-body.modal-locked .price-card.active::after {
+body.modal-locked .card-border-beam::before {
   animation: none !important;
 }
 
@@ -3856,13 +3899,14 @@ body.modal-locked .price-card.active::after {
 @media (prefers-reduced-motion: reduce) {
   .sim-shutter-flash.snap,
   .pulse-dot,
-  .price-card.active::after,
+  .card-border-beam::before,
   .sk-shimmer {
     animation: none !important;
   }
   .sim-cursor,
   .ms-page-scroll,
   .sliding-tab-pill,
+  .sliding-scene-pill,
   .is-stage-entering {
     transition-duration: 0.05s !important;
     animation-duration: 0.05s !important;
