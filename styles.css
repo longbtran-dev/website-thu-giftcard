@@ -166,6 +166,49 @@ body {
   flex-shrink: 0;
 }
 
+.btn-brand-badge-zalo {
+  background: #ffffff;
+  padding: 2.5px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.btn-brand-badge-fb {
+  background: transparent;
+  padding: 0;
+}
+
+.btn-brand-icon {
+  display: block;
+  object-fit: contain;
+}
+
+.btn-inline-logo-zalo {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: #ffffff;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+.btn-inline-logo-zalo.btn-inline-logo-lg {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.btn-inline-logo-zalo img,
+.btn-inline-logo-fb {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .card-brand-thumb {
   width: 38px;
   height: 38px;
@@ -384,11 +427,6 @@ body {
   color: var(--text-primary);
   border-color: var(--border-strong);
   box-shadow: var(--specular-top);
-}
-
-.btn-fb .btn-svg-badge {
-  background: rgba(24, 119, 242, 0.2);
-  color: #60a5fa;
 }
 
 .btn-fb:hover {
@@ -683,7 +721,7 @@ body {
 .price-card-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   min-height: 38px;
   gap: 6px;
   margin-bottom: 12px;
@@ -729,7 +767,6 @@ body {
   font-size: 10.5px;
   font-weight: 600;
   padding: 2px 7.5px;
-  margin-top: 2px;
   border-radius: 99px;
   white-space: nowrap;
   flex-shrink: 0;

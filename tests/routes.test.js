@@ -23,8 +23,12 @@ test("data.json and config.js stay synchronized and use dedicated brand logos wi
 
   for (const card of dataJson.cards) {
     assert.equal(card.image, expectedLogos[card.id]);
-    assert.ok(!/\bpts\b/i.test(card.badgeText || ""), `Unexpected pts text in ${card.id} badgeText`);
+    assert.equal(card.badgeText, "");
     assert.ok(fs.existsSync(path.join(rootDir, card.image)), `Missing brand logo ${card.image}`);
+  }
+
+  for (const contactLogo of ["assets/logo-zalo.png", "assets/logo-facebook.png"]) {
+    assert.ok(fs.existsSync(path.join(rootDir, contactLogo)), `Missing contact logo ${contactLogo}`);
   }
 
   // Đảm bảo bộ ảnh gốc trong các bước mô phỏng thao tác vẫn còn nguyên vẹn

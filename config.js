@@ -38,7 +38,7 @@ window.SITE_CONFIG = {
       "shortName": "Jollibee",
       "image": "assets/logo-jollibee.png",
       "accentColor": "#ef4444",
-      "badgeText": "Microsoft Rewards",
+      "badgeText": "",
       "status": "buying",
       "requirementSummary": "Link UrBox hoặc mã UB100…",
       "tiers": [
@@ -71,7 +71,7 @@ window.SITE_CONFIG = {
       "shortName": "GrabMart",
       "image": "assets/logo-grabmart.png",
       "accentColor": "#22c55e",
-      "badgeText": "Microsoft Rewards",
+      "badgeText": "",
       "status": "buying",
       "requirementSummary": "Link kích hoạt wogi.gifts",
       "tiers": [
@@ -99,7 +99,7 @@ window.SITE_CONFIG = {
       "shortName": "Overwatch",
       "image": "assets/logo-overwatch.png",
       "accentColor": "#f97316",
-      "badgeText": "Microsoft Rewards",
+      "badgeText": "",
       "status": "buying",
       "requirementSummary": "Mã Code dạng chữ",
       "tiers": [
@@ -127,7 +127,7 @@ window.SITE_CONFIG = {
       "shortName": "Roblox",
       "image": "assets/logo-roblox.png",
       "accentColor": "#3b82f6",
-      "badgeText": "Microsoft Rewards",
+      "badgeText": "",
       "status": "buying",
       "requirementSummary": "Mã PIN + 2 ảnh xác thực Microsoft",
       "tiers": [

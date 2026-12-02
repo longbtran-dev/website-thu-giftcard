@@ -2223,7 +2223,7 @@
               <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="${escapeHtml(card.name)}" width="38" height="38" decoding="async" class="card-brand-thumb" />
               <div>
                 <div class="card-name">${escapeHtml(card.name)}</div>
-                <div class="card-source-tag">${escapeHtml(card.badgeText)}</div>
+                ${card.badgeText ? `<div class="card-source-tag">${escapeHtml(card.badgeText)}</div>` : ""}
               </div>
             </div>
             ${statusLabel}

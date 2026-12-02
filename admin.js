@@ -140,11 +140,6 @@
         </div>
 
         <div>
-          <label class="field-label">Dòng phụ đề nguồn thẻ</label>
-          <input type="text" class="text-input card-badge-in" data-card="${cIdx}" value="${escapeAttr(card.badgeText)}" />
-        </div>
-
-        <div>
           <label class="field-label">Các mệnh giá & Giá thu hiện tại</label>
           <div>${tiersHtml}</div>
           <button type="button" class="add-tier-btn" data-add-card="${cIdx}">+ Thêm dòng mệnh giá</button>
@@ -159,16 +154,6 @@
         const cIdx = Number(el.getAttribute("data-card"));
         if (siteData.cards[cIdx]) {
           siteData.cards[cIdx].status = el.value;
-          setDirtyState(true);
-        }
-      });
-    });
-
-    cardsEditorGrid.querySelectorAll(".card-badge-in").forEach((el) => {
-      el.addEventListener("input", () => {
-        const cIdx = Number(el.getAttribute("data-card"));
-        if (siteData.cards[cIdx]) {
-          siteData.cards[cIdx].badgeText = el.value;
           setDirtyState(true);
         }
       });
