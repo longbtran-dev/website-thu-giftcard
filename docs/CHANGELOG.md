@@ -1,5 +1,14 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Tái Thiết Kế Phong Cách Linear Obsidian + Brand Glow, View Transitions, Skeleton & Empty States
+- **Hệ thống giao diện Linear Obsidian + Subtle Brand Glow (`index.html`, `styles.css`, `admin.html`):**
+  - Chuyển đổi toàn bộ bề mặt sang tông Obsidian `#08090a` / `#0f1013` / `#131519` với viền mảnh `1px rgba(255,255,255,0.075)`, ánh sáng phản chiếu cạnh trên (`inset 0 1px 0`) và tiêu đề bạc chuyển sắc đặc trưng của Linear, loại bỏ hoàn toàn các nhãn màu sặc sỡ mang cảm giác template AI.
+  - Bổ sung hiệu ứng **Mouse Spotlight** bám theo chuột trên các thẻ và **Conic Border Beam** chạy dọc viền thẻ đang chọn kèm sắc sáng nhẹ theo thương hiệu từng thẻ (`Phương án A`).
+- **Chuyển cảnh mượt mà & Trạng thái Skeleton / Empty State (`app.js`, `admin.js`, `index.html`, `styles.css`):**
+  - Tích hợp **Sliding Pill** trượt lò xo (`cubic-bezier(0.22, 1, 0.36, 1)`) trên thanh chuyển nhanh 4 loại thẻ và bộ chọn chế độ khách (*Lần đầu* / *Đã từng giao dịch*).
+  - Áp dụng **View Transitions API (`document.startViewTransition`)** kết hợp hiệu ứng `stageEnterSmooth` (Blur + Slide) khi chuyển loại thẻ hoặc đổi bước mô phỏng.
+  - Bổ sung **Skeleton Shimmer** trên lưới bảng giá trước khi hydrate và trên trang `/admin` khi đang tải cấu hình từ API; bổ sung **Empty State** toàn shop (`#shop-empty-state`) và thanh thông báo thẻ tạm ngưng (`#stage-paused-card-banner` có nút chuyển nhanh sang thẻ đang thu).
+
 ## [2026-12-02] — Đồng bộ trạng thái thu, giờ cập nhật giá và danh sách gửi mã
 - Thêm dải chéo hổ phách **TẠM NGỪNG** trên thẻ, đồng bộ trạng thái ở khu vực liên hệ và tải lại dữ liệu khi khách quay lại tab.
 - Hiển thị mốc thay đổi giá hoặc mệnh giá theo giờ Việt Nam. Mốc ban đầu dựa trên commit thêm Jollibee 200.000đ.

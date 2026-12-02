@@ -323,6 +323,20 @@
       }
 
       adminPassword = pwd;
+      loginScreen.style.display = "none";
+      dashboard.style.display = "block";
+      cardsEditorGrid.innerHTML = Array.from({ length: 4 })
+        .map(
+          () => `
+          <div class="card-editor-box" aria-hidden="true">
+            <div class="admin-sk-line" style="width:55%; height:18px;"></div>
+            <div class="admin-sk-line" style="width:80%;"></div>
+            <div class="admin-sk-line" style="width:100%; height:38px;"></div>
+          </div>
+        `
+        )
+        .join("");
+
       await loadLatestConfig();
       const missingToken = json.mode === "missing-github-token";
       missingTokenWarning.style.display = missingToken ? "block" : "none";
@@ -331,8 +345,6 @@
         : configRevision ? "" : "Chưa tải được cấu hình mới nhất. Hãy tải lại trang quản trị trước khi sửa.";
       saveAllBtn.disabled = Boolean(saveDisabledReason);
       populateFormFromData();
-      loginScreen.style.display = "none";
-      dashboard.style.display = "block";
     } catch (_) {
       loginError.textContent = "Không kết nối được API (/api/config). Hãy chạy qua server hoặc Vercel.";
       loginError.style.display = "block";

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Thanh thông báo trạng thái hoạt động trên cùng -->
+  <!-- Thanh thông báo trạng thái hoạt động mảnh kiểu Linear -->
   <div id="top-status-bar" class="top-status-bar">
     <div class="container top-status-inner">
       <div class="status-indicator">
@@ -18,35 +18,35 @@
         <span id="global-status-text">HỆ THỐNG ĐANG MỞ THU — TIẾP NHẬN MÃ & THANH TOÁN NHANH QUA ZALO / FACEBOOK</span>
       </div>
       <div class="top-quick-rule">
-        <svg class="ui-icon ui-icon-sm text-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>Bảng giá công khai • Gửi thẳng theo hướng dẫn, không cần nhắn hỏi trước</span>
+        <span>Tỷ giá niêm yết công khai • Gửi thẳng theo hướng dẫn, không cần nhắn hỏi trước</span>
       </div>
     </div>
   </div>
 
-  <!-- Header chính -->
+  <!-- Header chính phong cách Linear Obsidian -->
   <header class="hero-header">
     <div class="container">
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-            <span>BẢNG GIÁ CÔNG KHAI & HƯỚNG DẪN TỰ ĐỘNG</span>
+            <span class="eyebrow-dot"></span>
+            <span>Microsoft Rewards Exchange • Bảng giá thời gian thực</span>
           </div>
           <h1 id="shop-title">Thu Mua Voucher & Giftcard Microsoft Rewards</h1>
           <p class="hero-subtitle">
-            Tra cứu giá thu và xem cách lấy đúng link hoặc mã cho từng loại thẻ. Khi thẻ hiển thị <strong>Đang thu</strong>, xem mục <strong>Cần gửi gì?</strong> rồi gửi thẳng qua Zalo hoặc Facebook.
+            Tra cứu tỷ giá thu mua và xem mô phỏng thao tác lấy đúng đường dẫn hoặc mã thẻ. Khi hạng mục hiển thị <strong>Đang thu</strong>, đối chiếu mục <strong>Cần gửi gì?</strong> rồi gửi thẳng qua Zalo hoặc Facebook.
           </p>
         </div>
+
         <div class="hero-contact-box">
           <div class="contact-box-title">
-            <svg class="ui-icon ui-icon-sm text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-            <span>KÊNH TIẾP NHẬN GIAO DỊCH CHÍNH THỨC</span>
+            <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            <span>Kênh tiếp nhận chính thức</span>
           </div>
           <div class="contact-buttons" data-buying-only>
             <a id="header-zalo-btn" href="https://zalo.me/0985194873" target="_blank" rel="noopener noreferrer" class="btn btn-zalo">
               <span class="btn-svg-badge">
-                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
               </span>
               <span class="btn-text">
                 <strong>Giao dịch qua Zalo</strong>
@@ -55,7 +55,7 @@
             </a>
             <a id="header-fb-btn" href="https://www.facebook.com/trnblng" target="_blank" rel="noopener noreferrer" class="btn btn-fb">
               <span class="btn-svg-badge">
-                <svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.5V21h2.8Z"/></svg>
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.5V21h2.8Z"/></svg>
               </span>
               <span class="btn-text">
                 <strong>Giao dịch qua Facebook</strong>
@@ -64,57 +64,102 @@
             </a>
           </div>
           <div class="contact-helper" data-buying-only>
-            <span>Số điện thoại Zalo: <strong id="copy-phone-label">0985194873</strong></span>
+            <span>Zalo hỗ trợ: <strong id="copy-phone-label">0985194873</strong></span>
             <button id="copy-zalo-btn" type="button" class="mini-copy-btn">
-              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
               <span>Sao chép SĐT</span>
             </button>
           </div>
-          <p class="shop-paused-note" data-shop-paused hidden>Hiện chưa có thẻ đang thu. Hãy xem lại bảng giá trước khi gửi mã.</p>
+          <p class="shop-paused-note" data-shop-paused hidden>Hiện tất cả hạng mục đang tạm ngưng tiếp nhận. Vui lòng kiểm tra lại sau ít phút.</p>
         </div>
       </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <!-- BƯỚC 1: BẢNG GIÁ & CHỌN LOẠI THẺ -->
+    <!-- MỤC 01: BẢNG GIÁ & CHỌN LOẠI THẺ -->
     <section class="section-block">
       <div class="section-header">
         <div>
-          <span class="step-pill">BƯỚC 1</span>
+          <span class="section-kicker">01 / Danh mục & Tỷ giá</span>
           <h2>Bảng giá thu mua hiện tại</h2>
-          <p id="price-update-note" class="price-update-note" hidden>Cập nhật giá lúc <time id="price-update-time"></time></p>
+          <p id="price-update-note" class="price-update-note" hidden>Cập nhật lần cuối lúc <time id="price-update-time"></time></p>
         </div>
         <p class="section-hint">
-          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
-          <span>Chọn loại thẻ cần bán để xem mô phỏng thao tác chi tiết bên dưới</span>
+          <span>Chọn loại thẻ bên dưới để chuyển nhanh mô phỏng hướng dẫn</span>
         </p>
       </div>
 
+      <!-- Empty State toàn shop khi tất cả hạng mục tạm ngưng -->
+      <div id="shop-empty-state" class="linear-empty-state" hidden>
+        <div class="empty-state-icon">
+          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+        </div>
+        <h3>Tạm ngưng tiếp nhận giao dịch mới</h3>
+        <p>Hệ thống đang tạm dừng nhận mã để đối soát và cập nhật lại hạn mức thu mua. Bạn có thể xem trước quy trình thao tác bên dưới và quay lại khi trạng thái chuyển sang Đang thu.</p>
+      </div>
+
       <div id="pricing-cards-grid" class="pricing-grid" role="tablist" aria-label="Danh sách loại voucher và giftcard">
-        <!-- Render động từ config.js / data.json -->
+        <!-- Skeleton Shimmer mặc định trước khi JS hydrate dữ liệu -->
+        <div class="price-card is-skeleton" aria-hidden="true">
+          <div class="sk-row"><div class="sk-thumb sk-shimmer"></div><div class="sk-col"><div class="sk-line w-70 sk-shimmer"></div><div class="sk-line w-45 sk-shimmer"></div></div></div>
+          <div class="sk-block sk-shimmer"></div>
+          <div class="sk-line w-85 sk-shimmer"></div>
+        </div>
+        <div class="price-card is-skeleton" aria-hidden="true">
+          <div class="sk-row"><div class="sk-thumb sk-shimmer"></div><div class="sk-col"><div class="sk-line w-65 sk-shimmer"></div><div class="sk-line w-50 sk-shimmer"></div></div></div>
+          <div class="sk-block sk-shimmer"></div>
+          <div class="sk-line w-80 sk-shimmer"></div>
+        </div>
+        <div class="price-card is-skeleton" aria-hidden="true">
+          <div class="sk-row"><div class="sk-thumb sk-shimmer"></div><div class="sk-col"><div class="sk-line w-75 sk-shimmer"></div><div class="sk-line w-40 sk-shimmer"></div></div></div>
+          <div class="sk-block sk-shimmer"></div>
+          <div class="sk-line w-75 sk-shimmer"></div>
+        </div>
+        <div class="price-card is-skeleton" aria-hidden="true">
+          <div class="sk-row"><div class="sk-thumb sk-shimmer"></div><div class="sk-col"><div class="sk-line w-60 sk-shimmer"></div><div class="sk-line w-50 sk-shimmer"></div></div></div>
+          <div class="sk-block sk-shimmer"></div>
+          <div class="sk-line w-85 sk-shimmer"></div>
+        </div>
       </div>
     </section>
 
-    <!-- BƯỚC 2: TRÌNH PHÁT VIDEO MÔ PHỎNG BẰNG CODE -->
+    <!-- MỤC 02: TRÌNH PHÁT MÔ PHỎNG BẰNG CODE -->
     <section id="player-section" class="section-block">
       <div class="section-header">
         <div>
-          <span class="step-pill step-pill-red">BƯỚC 2 • MÔ PHỎNG TRỰC QUAN</span>
-          <h2 id="player-section-title">Hướng dẫn thao tác lấy mã & gửi thông tin</h2>
+          <span class="section-kicker">02 / Mô phỏng trực quan</span>
+          <h2 id="player-section-title">Hướng dẫn lấy mã & gửi thông tin</h2>
         </div>
         <div class="player-card-switcher" id="player-quick-tabs">
-          <!-- Nút chuyển nhanh 4 loại thẻ -->
+          <!-- Sliding pill + Nút chuyển nhanh 4 loại thẻ -->
         </div>
       </div>
 
       <div class="code-player-wrapper">
+        <!-- Banner Empty/Paused State tinh tế khi riêng thẻ đang chọn tạm ngưng thu -->
+        <div id="stage-paused-card-banner" class="paused-card-banner" hidden>
+          <div class="paused-card-banner-left">
+            <span class="paused-banner-icon">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+            </span>
+            <div>
+              <strong id="paused-card-banner-title">Hạng mục này hiện đang tạm ngưng thu mua</strong>
+              <p id="paused-card-banner-desc">Bạn vẫn có thể xem trước thao tác lấy mã bên dưới hoặc chuyển nhanh sang thẻ đang mở thu.</p>
+            </div>
+          </div>
+          <button type="button" id="jump-buying-card-btn" class="control-btn paused-jump-btn">
+            <span>Xem thẻ đang thu</span>
+            <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+
         <!-- Thanh Topbar của Trình phát -->
         <div class="player-topbar">
           <div class="player-topbar-left">
             <span class="live-demo-badge">
-              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-              <span>HƯỚNG DẪN TỰ ĐỘNG</span>
+              <span class="live-demo-dot"></span>
+              <span>Interactive</span>
             </span>
             <strong id="player-current-card-title">Voucher Jollibee</strong>
             <span id="stage-scene-indicator" class="scene-indicator-pill">Bước 1 / 8</span>
@@ -122,18 +167,18 @@
 
           <div class="player-controls">
             <button type="button" id="prev-scene-btn" class="control-btn" title="Quay lại bước trước">
-              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg>
-              <span>Bước trước</span>
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg>
+              <span>Trước</span>
             </button>
             <button type="button" id="toggle-play-btn" class="control-btn control-btn-primary" title="Tạm dừng hoặc Tiếp tục chạy tự động">
               <!-- Icon cập nhật qua app.js -->
             </button>
             <button type="button" id="next-scene-btn" class="control-btn" title="Chuyển sang bước tiếp theo">
-              <span>Bước tiếp</span>
-              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg>
+              <span>Tiếp</span>
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg>
             </button>
             <button type="button" id="restart-scene-btn" class="control-btn" title="Xem lại từ Bước 1">
-              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
               <span>Xem lại</span>
             </button>
           </div>
@@ -151,8 +196,8 @@
           <div id="player-progress-bar" class="player-progress-bar"></div>
         </div>
 
-        <!-- Sân khấu chính -->
-        <div class="player-body-grid">
+        <!-- Sân khấu chính + Cột Checklist -->
+        <div class="player-body-grid" id="player-body-grid">
           <section id="send-checklist" class="send-checklist" aria-labelledby="send-checklist-title" tabindex="-1">
             <div class="send-checklist-heading">
               <h3 id="send-checklist-title">Cần gửi gì?</h3>
@@ -160,7 +205,8 @@
             </div>
             <fieldset id="send-customer-mode" class="send-customer-mode">
               <legend>Bạn đã từng giao dịch với shop?</legend>
-              <div class="send-customer-options">
+              <div class="send-customer-options" id="send-customer-options">
+                <span class="sliding-tab-pill" id="customer-mode-pill" aria-hidden="true"></span>
                 <label>
                   <input type="radio" name="send-customer" value="first" checked />
                   <span>Lần đầu</span>
@@ -175,7 +221,7 @@
             <p id="send-unavailable" class="shop-paused-note" role="status" hidden></p>
             <div id="send-contact-links" class="send-contact-links" hidden>
               <a id="stage-cta-zalo" href="https://zalo.me/0985194873" target="_blank" rel="noopener noreferrer" class="btn btn-zalo">
-                <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
+                <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
                 <span>Mở Zalo</span>
               </a>
               <a id="stage-cta-fb" href="https://www.facebook.com/trnblng" target="_blank" rel="noopener noreferrer" class="btn btn-fb">
@@ -205,12 +251,29 @@
               </span>
             </div>
 
-            <a id="stage-checklist-jump" class="stage-checklist-jump" href="#send-checklist" hidden>Xem thông tin cần gửi</a>
+            <!-- Thanh hành động ngữ cảnh ngay dưới sân khấu ở bước cuối -->
+            <div id="stage-contextual-cta" class="stage-contextual-cta" hidden>
+              <div class="stage-cta-label">
+                <span class="eyebrow-dot"></span>
+                <span id="stage-cta-label-text">Đã nắm rõ thao tác? Mở kênh chat và gửi thẳng ngay:</span>
+              </div>
+              <div class="stage-cta-buttons" id="stage-final-cta-btns">
+                <a id="stage-final-zalo" href="https://zalo.me/0985194873" target="_blank" rel="noopener noreferrer" class="btn btn-zalo stage-cta-btn">
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
+                  <span>Mở Zalo gửi ngay</span>
+                </a>
+                <a id="stage-final-fb" href="https://www.facebook.com/trnblng" target="_blank" rel="noopener noreferrer" class="btn btn-fb stage-cta-btn">
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.5V21h2.8Z"/></svg>
+                  <span>Mở Facebook</span>
+                </a>
+                <a id="stage-checklist-jump" class="stage-checklist-jump" href="#send-checklist">Đối chiếu mục gửi</a>
+              </div>
+            </div>
           </div>
 
           <aside class="rule-card rule-card-dont">
             <div class="rule-card-header">
-              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" x2="19.07" y1="4.93" y2="19.07"/></svg>
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" x2="19.07" y1="4.93" y2="19.07"/></svg>
               <h3>Lưu ý cần tránh</h3>
             </div>
             <ul id="dont-send-list" class="rule-list"></ul>
@@ -219,27 +282,27 @@
       </div>
     </section>
 
-    <!-- BƯỚC 3: QUY TRÌNH GIAO DỊCH -->
+    <!-- MỤC 03: QUY TRÌNH GIAO DỊCH -->
     <section class="section-block">
       <div class="section-header">
         <div>
-          <span class="step-pill step-pill-green">BƯỚC 3 • CAM KẾT & QUY TRÌNH</span>
-          <h2>Quy trình 3 bước giao dịch minh bạch, nhanh gọn</h2>
+          <span class="section-kicker">03 / Quy tắc & Cam kết</span>
+          <h2>Giao dịch minh bạch, tinh gọn trong 3 nguyên tắc</h2>
         </div>
       </div>
 
       <div class="why-grid">
         <div class="why-card">
-          <div class="why-icon-box icon-box-amber">
-            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <div class="why-icon-box">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           </div>
           <h3>1. Tỷ giá công khai & chủ động</h3>
-          <p>Bảng giá và trạng thái thu luôn hiển thị trực tiếp trên website. Trường hợp tỷ giá có điều chỉnh tại thời điểm bạn gửi mã, mình sẽ <strong>chủ động thông báo trước khi thanh toán</strong>.</p>
+          <p>Bảng giá và trạng thái thu hiển thị trực tiếp theo thời gian thực. Nếu tỷ giá có điều chỉnh tại thời điểm bạn gửi mã, mình luôn <strong>chủ động thông báo trước khi thanh toán</strong>.</p>
         </div>
 
         <div class="why-card">
-          <div class="why-icon-box icon-box-blue">
-            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <div class="why-icon-box">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           </div>
           <h3>2. Gửi đúng định dạng từng loại thẻ</h3>
           <p>
@@ -251,8 +314,8 @@
         </div>
 
         <div class="why-card">
-          <div class="why-icon-box icon-box-green">
-            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div class="why-icon-box">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
           </div>
           <h3>3. Thuận tiện cho khách giao dịch lại</h3>
           <p><strong>Giao dịch lần đầu:</strong> Gửi kèm <strong>SĐT (09xxxxxxxx)</strong> và <strong>Ảnh QR ngân hàng</strong>.<br><strong>Từ lần thứ 2:</strong> <strong>Không cần</strong> gửi lại SĐT — chỉ gửi lại mã QR khi bạn thay đổi tài khoản nhận tiền.</p>
@@ -264,11 +327,11 @@
         <div class="bottom-cta-text">
           <h3 id="bottom-cta-title">Sẵn sàng gửi mã giao dịch?</h3>
           <p data-buying-only>Chọn kênh liên hệ bên dưới và gửi thẳng thông tin theo đúng hướng dẫn để được xử lý nhanh nhất.</p>
-          <p data-shop-paused hidden>Hãy xem lại trạng thái thu trước khi gửi mã.</p>
+          <p data-shop-paused hidden>Hãy xem lại trạng thái thu trên bảng giá trước khi gửi mã.</p>
         </div>
         <div class="bottom-cta-actions" data-buying-only>
           <a id="footer-zalo-btn" href="https://zalo.me/0985194873" target="_blank" rel="noopener noreferrer" class="btn btn-zalo btn-lg">
-            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>
             <span id="footer-zalo-label">Giao dịch qua Zalo (0985.194.873)</span>
           </a>
           <a id="footer-fb-btn" href="https://www.facebook.com/trnblng" target="_blank" rel="noopener noreferrer" class="btn btn-fb btn-lg">
@@ -292,7 +355,7 @@
     <div class="entry-modal-card">
       <div class="entry-modal-header">
         <span class="entry-modal-badge">
-          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+          <span class="eyebrow-dot eyebrow-dot-amber"></span>
           <span id="popup-notice-badge">LƯU Ý QUAN TRỌNG TRƯỚC KHI GIAO DỊCH</span>
         </span>
         <h2 id="popup-notice-title">Vui lòng đọc kỹ quy định để giao dịch diễn ra nhanh chóng</h2>
@@ -301,7 +364,7 @@
       <div id="popup-scroll-area" class="entry-modal-scroll">
         <div id="popup-forbidden-wrap" class="popup-forbidden-box">
           <div class="popup-forbidden-title">
-            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" x2="19.07" y1="4.93" y2="19.07"/></svg>
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" x2="19.07" y1="4.93" y2="19.07"/></svg>
             <span>Để tiết kiệm thời gian cho cả hai bên, vui lòng không nhắn hỏi trước các câu:</span>
           </div>
           <div id="popup-forbidden-chips" class="popup-forbidden-chips">
