@@ -1,5 +1,11 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Đồng bộ trạng thái thu, giờ cập nhật giá và danh sách gửi mã
+- Thêm dải chéo hổ phách **TẠM NGỪNG** trên thẻ, đồng bộ trạng thái ở khu vực liên hệ và tải lại dữ liệu khi khách quay lại tab.
+- Hiển thị mốc thay đổi giá hoặc mệnh giá theo giờ Việt Nam. Mốc ban đầu dựa trên commit thêm Jollibee 200.000đ.
+- Thêm mục **Cần gửi gì?** với hai chế độ khách cạnh nút Zalo/Facebook. Roblox luôn cần mã PIN và hai ảnh bằng chứng. Các bước mô phỏng cuối ghi rõ ví dụ dành cho giao dịch lần đầu.
+- Thêm kiểm tra phiên bản cấu hình khi lưu và báo lỗi quyền ghi khi GitHub chặn nhánh. Giữ bản nháp ở `/admin` và cập nhật hai tệp cấu hình trong cùng một commit.
+
 ## [2026-12-02] — Hạn chế phím F12 trên trang chủ
 - `app.js` hủy thao tác mặc định của `F12` khi trình duyệt cho phép, kể cả trong lúc pop-up nội quy đang mở.
 

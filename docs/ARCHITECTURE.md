@@ -15,6 +15,7 @@ e:\Website thu Giftcard\
 ├── vercel.json             # Cấu hình rewrite đường dẫn sạch /admin -> /admin.html trên Vercel
 ├── server.js               # Server Node.js chạy thử local (hỗ trợ đầy đủ /api/config và /admin tại localhost:3000)
 ├── assets/                 # Ảnh thẻ, logo & bộ font Quicksand (.woff2) tự host trực tiếp
+├── tests/                  # Kiểm thử luồng đọc và lưu cấu hình bằng node --test
 ├── AGENTS.md               # Hướng dẫn bắt buộc cho mọi AI Agent làm việc trên repo
 ├── README.md               # Tổng quan dự án & hướng dẫn cài biến môi trường Vercel
 └── docs/
@@ -50,13 +51,17 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
    - CSS loại bỏ hoàn toàn `backdrop-filter: blur()` trên lớp phủ toàn màn hình (thay bằng nền đặc `rgba(5, 9, 18, 0.93)` kết hợp `contain: layout style paint` và `will-change: transform, opacity`), đồng thời tạm dừng các keyframe nền khi `body.modal-locked` đang bật.
    - Khi mới mở trang, `isModalBlocking` được gán `true` ngay trước `renderPlayerState()` để ngăn các `setTimeout` cuộn trang / di chuyển chuột của Bước 1 chạy ngầm phía sau Pop-up. Chỉ khi khách tích ô xác nhận và bấm nút đóng Pop-up, `setScene(0)` mới kích hoạt ở `requestAnimationFrame` kế tiếp.
    - Tích hợp **WCAG Focus Trap** khóa phím `Tab` bên trong Pop-up khi đang mở, kèm viền `:focus-visible` rõ nét và tự động preload bộ ảnh mô phỏng sau khi đóng Pop-up.
-7. **Bảo mật, Khả năng Tiếp cận & Tương tác Nâng cao (`escapeHtml`, `syncLiveConfig`, Contextual CTA & Swipe/Keyboard)**:
-   - Mọi dữ liệu văn bản động từ `config` / `/api/config` đều đi qua `escapeHtml()` để chặn hoàn toàn Stored XSS.
-   - `api/config.js` cập nhật đồng thời cả `data.json` và `config.js` trong 1 commit nguyên tử qua GitHub Git Data API (có fallback Contents API) để loại bỏ hoàn toàn hiện tượng nháy giá cũ.
-   - `syncLiveConfig()` dùng `AbortController` (`4000ms`), chỉ cập nhật bảng giá & cột lưu ý mà không làm gián đoạn cảnh mô phỏng khách đang xem, kết hợp `document.visibilitychange` tự đóng băng timer khi khách ẩn tab.
-   - Trình phát hỗ trợ điều hướng bằng phím `←` / `→` / `Space` trên máy tính, vuốt ngang (`touchstart`/`touchend`) trên điện thoại, và tự động hiển thị thanh nút đôi **Mở Zalo / Mở Facebook gửi mã ngay** (`#stage-contextual-cta`) khi chạy tới bước cuối cùng.
+7. **Đồng bộ bảng giá, trạng thái và hướng dẫn gửi**
+   - `syncLiveConfig()` dùng `AbortController` với thời hạn 4 giây khi mở trang và khi quay lại tab. Nếu API trả `local-fallback`, giao diện giữ dữ liệu hiện có để bảng giá và trạng thái đã tải từ GitHub không bị lùi về bản triển khai cũ.
+   - `isCardBuying()` kết hợp trạng thái toàn shop và trạng thái từng thẻ. CSS hiển thị dải chéo `.price-card-ribbon` cho thẻ đang tạm ngừng. Khu vực `#send-checklist` hiển thị cùng trạng thái và chỉ mở lối sang Zalo hoặc Facebook cho thẻ đang thu.
+   - `renderSendChecklist()` dùng dòng đầu của `mustSend` cho link hoặc mã thẻ và dòng thứ hai cho bằng chứng Roblox. Mục này thêm yêu cầu SĐT và QR theo chế độ khách đang chọn. Bước mô phỏng cuối minh họa giao dịch lần đầu và có đường dẫn đến danh sách cần gửi.
+   - Văn bản cấu hình đưa vào HTML động đi qua `escapeHtml()`. Trình phát tiếp tục hỗ trợ phím `←` / `→` / `Space` và vuốt ngang.
 8. **Hạn chế phím F12 trên trang chủ (`app.js`)**
    - `app.js` đăng ký sự kiện `keydown` ở pha capture trên `document` ngay khi tải và chỉ gọi `preventDefault()` với `F12`. Trình duyệt quyết định sự kiện nào có thể hủy. Trang `/admin` dùng `admin.js` riêng.
+9. **Lưu bảng giá và mốc cập nhật (`api/config.js`, `admin.js`)**
+   - `GET /api/config` trả về `revision` khi đọc được cấu hình có thể chỉnh sửa. `POST` yêu cầu đúng `revision` để tránh ghi đè bản đã thay đổi kể từ lúc mở trang quản trị.
+   - Trên Vercel, Git Data API ghi `data.json` và `config.js` trong cùng một commit rồi cập nhật ref của nhánh. Khi GitHub chặn ghi, API trả thông báo để kiểm tra quyền của `GITHUB_TOKEN` hoặc quy tắc nhánh. Trang quản trị giữ bản nháp khi lỗi lưu.
+   - `lastUpdatedAt` dùng ISO UTC và chỉ đổi khi bảng giá hoặc mệnh giá đổi. Trang khách hiển thị theo `Asia/Ho_Chi_Minh`. Mốc ban đầu lấy từ commit `5b11556`, lần thêm mệnh giá Jollibee 200.000đ.
 
 ---
 
@@ -68,6 +73,6 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
 
 ## 4. Hướng dẫn Thêm một Loại Voucher / Giftcard Mới (Dành cho AI hoặc Dev)
 1. Thêm ảnh thẻ vào `assets/<ten-the>.png`.
-2. Mở `config.js`, thêm 1 object mới vào mảng `window.SITE_CONFIG.cards` (gồm `id`, `name`, `shortName`, `image`, `accentColor`, `badgeText`, `status`, `tiers`, `mustSend`, `doNotSend`, `sendOrderPreview`).
+2. Thêm thẻ vào `cards` của `data.json` và bản dự phòng `config.js`, gồm `id`, `name`, `shortName`, `image`, `accentColor`, `badgeText`, `status`, `tiers`, `mustSend` và `doNotSend`. Dòng đầu của `mustSend` mô tả link hoặc mã cần gửi. `app.js` thêm các mục dùng chung cho khách mới và khách cũ.
 3. Mở `app.js`, bổ sung nhánh `if (card.id === "<ten-the>")` trong `getScenesForCard(card)` trả về mảng các bước `{ shortLabel, duration, caption, render, play }`. Bước cuối luôn dùng hàm `buildDirectChatSendScene(...)` để mô phỏng khung chat 3 tin nhắn chuẩn (`Link/Mã` → `09xxxxxxxx` → `QR BANK CỦA BẠN`, không có tin nhắn shop reply).
-4. Cập nhật ngay `docs/PROJECT_CONTEXT.md` và `docs/CHANGELOG.md`.
+4. Cập nhật `docs/PROJECT_CONTEXT.md`, `docs/ARCHITECTURE.md` và `docs/CHANGELOG.md`.

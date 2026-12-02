@@ -96,8 +96,22 @@
   const footerZaloBtn = document.getElementById("footer-zalo-btn");
   const footerZaloLabel = document.getElementById("footer-zalo-label");
   const footerFbBtn = document.getElementById("footer-fb-btn");
+  const bottomCtaTitle = document.getElementById("bottom-cta-title");
+  const shopContactActions = document.querySelectorAll("[data-buying-only]");
+  const shopPausedNotes = document.querySelectorAll("[data-shop-paused]");
 
   const pricingGrid = document.getElementById("pricing-cards-grid");
+  const priceUpdateNote = document.getElementById("price-update-note");
+  const priceUpdateTime = document.getElementById("price-update-time");
+  const priceDateFormatter = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hourCycle: "h23"
+  });
   const playerQuickTabs = document.getElementById("player-quick-tabs");
   const playerCurrentCardTitle = document.getElementById("player-current-card-title");
   const sceneTabsContainer = document.getElementById("scene-tabs");
@@ -112,16 +126,21 @@
   const stageSceneIndicator = document.getElementById("stage-scene-indicator");
   const animatedStageContent = document.getElementById("animated-stage-content");
   const stageGestureHint = document.getElementById("stage-gesture-hint");
-  const stageContextualCta = document.getElementById("stage-contextual-cta");
+  const stageChecklistJump = document.getElementById("stage-checklist-jump");
   const stageCtaZalo = document.getElementById("stage-cta-zalo");
   const stageCtaFb = document.getElementById("stage-cta-fb");
   const playerSectionEl = document.getElementById("player-section");
 
-  const mustSendList = document.getElementById("must-send-list");
+  const sendCardName = document.getElementById("send-card-name");
+  const sendCustomerMode = document.getElementById("send-customer-mode");
+  const sendCustomerReturning = document.getElementById("send-customer-returning");
+  const sendChecklistItems = document.getElementById("send-checklist-items");
+  const sendContactLinks = document.getElementById("send-contact-links");
+  const sendUnavailable = document.getElementById("send-unavailable");
   const dontSendList = document.getElementById("dont-send-list");
-  const chatTemplatePreview = document.getElementById("chat-template-preview");
   const toastEl = document.getElementById("toast-notification");
   let toastTimerId = null;
+  let isConfigSyncing = false;
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -1105,7 +1124,7 @@
         },
         buildDirectChatSendScene({
           shortLabel: "Gửi Link + SĐT + QR",
-          caption: "Gửi thẳng qua Zalo / Facebook (không cần nhắn hỏi trước): <strong>Link UrBox</strong> (hoặc mã UB100...) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
+          caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: <strong>Link UrBox</strong> (hoặc mã UB100...) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
           firstBubbleHtml: `https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html`,
           firstDraftText: "https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html"
         })
@@ -1411,7 +1430,7 @@
         },
         buildDirectChatSendScene({
           shortLabel: "Gửi Link + SĐT + QR",
-          caption: "Gửi thẳng qua Zalo / Facebook (không cần nhắn hỏi trước): <strong>Link Active (wogi.gifts/.../activate)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
+          caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: <strong>Link Active (wogi.gifts/.../activate)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
           firstBubbleHtml: `https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4LHLRHWuJATfcQe6Tzsj_4ufKMKzSBmXzZDn9FykoM/activate`,
           firstDraftText: "https://wogi.gifts/redeem/mSwxLSvomCpPJMzmQQYu93n4.../activate"
         })
@@ -1535,7 +1554,7 @@
         },
         buildDirectChatSendScene({
           shortLabel: "Gửi Mã + SĐT + QR",
-          caption: "Gửi thẳng qua Zalo / Facebook (không cần nhắn hỏi trước): <strong>NDWW-8LLF-P8P9G-L8QW-85XR</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
+          caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: <strong>NDWW-8LLF-P8P9G-L8QW-85XR</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
           firstBubbleHtml: `NDWW-8LLF-P8P9G-L8QW-85XR`,
           firstDraftText: "NDWW-8LLF-P8P9G-L8QW-85XR"
         })
@@ -1749,7 +1768,7 @@
       },
       buildDirectChatSendScene({
         shortLabel: "Gửi PIN + Ảnh + SĐT + QR",
-        caption: "Gửi thẳng qua Zalo / Facebook: <strong>Mã PIN</strong> → <strong>2 Ảnh xác thực (Web MS + Email MS)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
+        caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: <strong>Mã PIN + 2 ảnh xác thực (Web MS và email Microsoft)</strong> → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
         firstBubbleHtml: `NKLH2-BPRER-88W8N`,
         extraDemoPhotosHtml: renderRobloxDemoProofImages(),
         firstDraftText: "NKLH2-BPRER-88W8N"
@@ -1781,21 +1800,46 @@
     });
   }
 
+  function isShopBuying() {
+    return config.shopStatus?.isBuying !== false;
+  }
+
+  function isCardBuying(card) {
+    return isShopBuying() && card.status === "buying";
+  }
+
+  function renderPriceUpdateTime() {
+    const date = new Date(config.lastUpdatedAt || "");
+    const hasDate = Number.isFinite(date.getTime());
+    priceUpdateNote.hidden = !hasDate;
+    if (hasDate) {
+      priceUpdateTime.dateTime = date.toISOString();
+      priceUpdateTime.textContent = priceDateFormatter.format(date);
+    }
+  }
+
   function initGlobalInfo(skipListeners) {
     const shopName = config.shopName || "Thu Mua Voucher & Giftcard Microsoft Rewards";
     if (shopTitleEl) shopTitleEl.textContent = shopName;
     if (footerShopName) footerShopName.textContent = shopName;
 
-    const status = config.shopStatus || { isBuying: true, onlineText: "", pausedText: "" };
+    const status = config.shopStatus || {};
+    const shopIsBuying = isShopBuying();
+    const isBuying = Array.isArray(config.cards) && config.cards.some(isCardBuying);
     if (topStatusBar && globalStatusText) {
-      if (status.isBuying !== false) {
-        topStatusBar.classList.remove("is-paused");
-        globalStatusText.textContent = status.onlineText || "";
+      topStatusBar.classList.toggle("is-paused", !isBuying);
+      if (!shopIsBuying) {
+        globalStatusText.textContent = status.pausedText || "SHOP ĐANG TẠM NGỪNG NHẬN MÃ";
       } else {
-        topStatusBar.classList.add("is-paused");
-        globalStatusText.textContent = status.pausedText || "";
+        globalStatusText.textContent = isBuying
+          ? status.onlineText || "HỆ THỐNG ĐANG MỞ THU"
+          : "HIỆN CHƯA CÓ THẺ ĐANG THU";
       }
     }
+    shopContactActions.forEach((element) => { element.hidden = !isBuying; });
+    shopPausedNotes.forEach((element) => { element.hidden = isBuying; });
+    bottomCtaTitle.textContent = isBuying ? "Sẵn sàng gửi mã giao dịch?" : "Hiện chưa có thẻ đang thu";
+    renderPriceUpdateTime();
 
     const contact = config.contact || {};
     if (headerZaloBtn && contact.zaloUrl) headerZaloBtn.href = contact.zaloUrl;
@@ -1833,12 +1877,14 @@
     }
 
     cards.forEach((card, index) => {
-      const isBuying = card.status === "buying";
+      const isBuying = isCardBuying(card);
       const isActive = index === activeCardIndex;
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `price-card ${isActive ? "active" : ""}`;
+      btn.className = "price-card";
+      btn.classList.toggle("active", isActive);
+      btn.classList.toggle("is-paused", !isBuying);
       btn.style.setProperty("--card-accent", card.accentColor || "#38bdf8");
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", isActive ? "true" : "false");
@@ -1857,7 +1903,9 @@
         )
         .join("");
 
-      const statusIcon = isBuying ? UI_ICONS.check : UI_ICONS.pause;
+      const statusLabel = isBuying
+        ? `<span class="status-badge buying">${UI_ICONS.check} ĐANG THU</span>`
+        : `<span class="price-card-ribbon">TẠM NGỪNG</span>`;
       const watchIcon = isActive ? UI_ICONS.play : UI_ICONS.arrowRight;
 
       btn.innerHTML = `
@@ -1870,10 +1918,7 @@
                 <div class="card-source-tag">${escapeHtml(card.badgeText)}</div>
               </div>
             </div>
-            <span class="status-badge ${isBuying ? "buying" : "paused"}" style="display:inline-flex; align-items:center; gap:4px;">
-              ${statusIcon}
-              <span>${isBuying ? "ĐANG THU" : "TẠM NGƯNG"}</span>
-            </span>
+            ${statusLabel}
           </div>
           <div class="tiers-list">
             ${tiersHtml}
@@ -1932,18 +1977,31 @@
     });
   }
 
-  function renderSidebarRules(card) {
+  function renderSendChecklist(card) {
+    const requirements = Array.isArray(card.mustSend) ? card.mustSend : [];
+    const code = requirements[0] || "Gửi link hoặc mã theo hướng dẫn của thẻ";
+    const proof = card.id === "roblox" ? requirements[1] : "";
+    const codeItem = `<li>${escapeHtml(code)}${proof ? `<span class="send-card-proof">${escapeHtml(proof)}</span>` : ""}</li>`;
+    const customerItems = sendCustomerReturning.checked
+      ? "<li>Chỉ gửi lại ảnh QR ngân hàng khi đổi tài khoản nhận tiền.</li>"
+      : "<li>Gửi số điện thoại theo mẫu <strong>09xxxxxxxx</strong>.</li><li>Gửi ảnh QR ngân hàng nhận tiền.</li>";
+    sendChecklistItems.innerHTML = codeItem + customerItems;
+  }
+
+  function renderGuideDetails(card) {
     if (!card) return;
-    const mustSend = Array.isArray(card.mustSend) ? card.mustSend : [];
+    const canSend = isCardBuying(card);
+    sendCardName.textContent = card.name || "";
+    sendContactLinks.hidden = !canSend;
+    sendUnavailable.hidden = canSend;
+    sendUnavailable.textContent = canSend
+      ? ""
+      : isShopBuying() ? `${card.name || "Thẻ này"} đang tạm ngừng thu.` : "Shop đang tạm ngừng nhận mã.";
+    renderSendChecklist(card);
+
     const doNotSend = Array.isArray(card.doNotSend) ? card.doNotSend : [];
-    if (mustSendList) {
-      mustSendList.innerHTML = mustSend.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-    }
     if (dontSendList) {
       dontSendList.innerHTML = doNotSend.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-    }
-    if (chatTemplatePreview) {
-      chatTemplatePreview.textContent = card.sendOrderPreview || "";
     }
   }
 
@@ -1994,12 +2052,8 @@
       }
     }
 
-    if (stageContextualCta && stageGestureHint) {
-      stageContextualCta.style.display = isFinalScene ? "flex" : "none";
-      stageGestureHint.style.display = isFinalScene ? "none" : "flex";
-    }
-
-    renderSidebarRules(card);
+    if (stageChecklistJump) stageChecklistJump.hidden = !isFinalScene;
+    if (stageGestureHint) stageGestureHint.hidden = isFinalScene;
   }
 
   function selectCard(cardIdx, scrollToPlayer) {
@@ -2009,6 +2063,7 @@
     activeSceneIndex = 0;
     progressPercent = 0;
     renderPricingCards();
+    renderGuideDetails(cards[activeCardIndex]);
     renderPlayerState();
     updateProgressBar();
 
@@ -2157,7 +2212,10 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         clearSceneTimeouts();
-      } else if (isPlaying && !isModalBlocking) {
+        return;
+      }
+      syncLiveConfig();
+      if (isPlaying && !isModalBlocking) {
         setScene(activeSceneIndex);
       }
     });
@@ -2311,6 +2369,8 @@
 
   // Đồng bộ cấu hình mới nhất từ /api/config (có AbortController 4s, không reset tiến trình bước khách đang xem)
   async function syncLiveConfig() {
+    if (isConfigSyncing) return;
+    isConfigSyncing = true;
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const abortTimer = controller ? setTimeout(() => controller.abort(), 4000) : null;
     try {
@@ -2320,7 +2380,7 @@
       });
       if (!resp.ok) return;
       const payload = await resp.json();
-      if (payload && payload.ok && payload.data) {
+      if (payload && payload.ok && payload.data && payload.source !== "local-fallback") {
         if (JSON.stringify(payload.data) === JSON.stringify(config)) {
           return;
         }
@@ -2332,7 +2392,7 @@
         const activeCard = cards[activeCardIndex] || cards[0];
         if (activeCard) {
           if (playerCurrentCardTitle) playerCurrentCardTitle.textContent = activeCard.name || "";
-          renderSidebarRules(activeCard);
+          renderGuideDetails(activeCard);
         }
         if (!hasDismissedPopupThisLoad) {
           renderPopupNoticeContent();
@@ -2342,6 +2402,7 @@
       // Nếu chạy file tĩnh trực tiếp hoặc mạng chậm quá 4s thì giữ nguyên window.SITE_CONFIG
     } finally {
       if (abortTimer) clearTimeout(abortTimer);
+      isConfigSyncing = false;
     }
   }
 
@@ -2351,6 +2412,11 @@
   renderPopupNoticeContent();
   initGlobalInfo(false);
   renderPricingCards();
+  renderGuideDetails(config.cards?.[activeCardIndex]);
+  sendCustomerMode.addEventListener("change", () => {
+    const card = config.cards?.[activeCardIndex];
+    if (card) renderSendChecklist(card);
+  });
   renderPlayerState();
   initPlayerControls();
   startAutoLoop();
