@@ -23,6 +23,7 @@ test("data.json and config.js stay synchronized and use dedicated brand logos wi
 
   for (const card of dataJson.cards) {
     assert.equal(card.image, expectedLogos[card.id]);
+    assert.ok(!/\bpts\b/i.test(card.badgeText || ""), `Unexpected pts text in ${card.id} badgeText`);
     assert.ok(fs.existsSync(path.join(rootDir, card.image)), `Missing brand logo ${card.image}`);
   }
 

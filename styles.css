@@ -175,11 +175,14 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   flex-shrink: 0;
+  align-self: flex-start;
 }
 
 .card-brand-thumb[data-card="overwatch"] {
   object-fit: contain;
-  padding: 4px;
+  background: #222632;
+  border-color: rgba(255, 255, 255, 0.16);
+  padding: 5px;
 }
 
 .quick-tab-thumb {
@@ -193,7 +196,8 @@ body {
 
 .quick-tab-thumb[data-card="overwatch"] {
   object-fit: contain;
-  padding: 1.5px;
+  background: #222632;
+  padding: 2px;
 }
 
 .why-icon-box {
@@ -680,7 +684,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
+  min-height: 38px;
+  gap: 6px;
   margin-bottom: 12px;
 }
 
@@ -689,28 +694,42 @@ body {
   align-items: center;
   gap: 9px;
   min-width: 0;
+  flex: 1;
+}
+
+.card-title-group > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .card-name {
-  font-size: 14.8px;
+  font-size: 14px;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--text-primary);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .card-source-tag {
   font-size: 11px;
+  line-height: 1.3;
   color: var(--text-muted);
-  margin-top: 1px;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: 4.5px;
+  font-size: 10.5px;
   font-weight: 600;
-  padding: 2.5px 8px;
+  padding: 2px 7.5px;
+  margin-top: 2px;
   border-radius: 99px;
   white-space: nowrap;
   flex-shrink: 0;

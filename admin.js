@@ -140,7 +140,7 @@
         </div>
 
         <div>
-          <label class="field-label">Dòng phụ đề / Điểm đổi MS Rewards</label>
+          <label class="field-label">Dòng phụ đề nguồn thẻ</label>
           <input type="text" class="text-input card-badge-in" data-card="${cIdx}" value="${escapeAttr(card.badgeText)}" />
         </div>
 

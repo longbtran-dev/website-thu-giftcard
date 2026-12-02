@@ -7,6 +7,7 @@
   - Bổ sung nút **Sao chép link** 1 chạm (`#copy-guide-link-btn`) ngay trên thanh đầu trình phát và nút sao chép `/<id>` trên từng thẻ trong trang quản trị `/admin`.
 - **Cập nhật bộ Logo thương hiệu mới tách biệt với ảnh mô phỏng (`assets/logo-*.png`, `data.json`, `config.js`, `styles.css`, `app.js`, `admin.html`):**
   - Thêm bộ 4 logo vuông sắc nét `assets/logo-jollibee.png`, `assets/logo-grabmart.png`, `assets/logo-overwatch.png`, `assets/logo-roblox.png` cho tiêu đề thẻ bảng giá, thanh tab chuyển nhanh và trang `/admin`, đồng thời giữ nguyên 100% ảnh thẻ gốc (`jollibee.png`, `grabmart.jpg`, `grabmart-logo.png`, `overwatch.png`, `roblox.png`) bên trong các bước hướng dẫn thao tác.
+  - Căn thẳng hàng tuyệt đối trục ngang của cả 4 logo tiêu đề trên lưới bảng giá (`align-self: flex-start` + đồng bộ chiều cao hàng đầu thẻ) và lược bỏ toàn bộ phần điểm `pts` khỏi dòng phụ đề thẻ (`badgeText` gọn thành `Microsoft Rewards`).
 
 ## [2026-12-02] — Tối Ưu Hiệu Năng Chuyển Mục & Bước Mô Phỏng Mượt Tức Thì (Zero-Lag 120fps)
 - **Triệt tiêu dựng lại DOM & Forced Reflow khi đổi mục (`app.js`):**

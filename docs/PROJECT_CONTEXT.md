@@ -25,12 +25,12 @@ Chủ shop thu mua các loại Voucher & Giftcard đổi từ **Microsoft Reward
 
 ## 3. Danh mục 4 Sản phẩm, Bảng Giá & Yêu cầu Gửi riêng biệt
 
-| Sản phẩm | Mệnh giá & Điểm đổi MS Rewards | Giá thu hiện tại | Thứ khách cần gửi từ Microsoft Rewards | Lỗi sai cần cảnh báo tránh |
+| Sản phẩm | Mệnh giá & Phụ đề thẻ | Giá thu hiện tại | Thứ khách cần gửi từ Microsoft Rewards | Lỗi sai cần cảnh báo tránh |
 |---|---|---|---|---|
-| **Voucher Jollibee** (`jollibee`) | Voucher `100.000đ` & `200.000đ` (`5,460 pts`) | `100k` → **`72.000đ`**<br>`200k` → **`144.000đ`** | Đường link UrBox cuối cùng (`https://urbox.vn/nhan-qua/....html`) **HOẶC** copy mã `UB100xxxxx` gửi trực tiếp đều được | Không gửi link `rewards.bing.com/...` hoặc link trung gian `gift.shopmygiftcards.com/...` chưa mở khóa |
-| **Voucher GrabMart** (`grabmart`) | Voucher `100.000đ` (`5,460 pts`) | **`70.000đ`** | Giải Captcha & ấn `Reveal Gift Card Code` trên MERIT để qua trang `wogi.gifts`, sau đó copy đường **Link Active** (`https://wogi.gifts/redeem/.../activate`) | Không gửi link `rewards.bing.com/...`, không gửi link trung gian `gift.shopmygiftcards.com/...`, không bấm *"Đánh dấu đã sử dụng"* |
-| **Overwatch Coins** (`overwatch`) | `1000 Coins` (`10,000 pts`) | **`140.000đ`** | Ấn nút Copy lấy trực tiếp **Mã Code** (ví dụ `NDWW-8LLF-P8P9G-L8QW-85XR`) trong bảng `Order detail` | Không gửi link web thay cho mã code, không gửi ảnh mờ không copy mã chữ |
-| **Giftcard Roblox** (`roblox`) | `840 Robux` / `1050 Robux` (Hiển thị trên MS Rewards: `Roblox Digital Card` — `13,400 pts`, **không** để chữ `400 Robux`) | `840 R$` → **`185.000đ`**<br>`1050 R$` → **`230.000đ`** | Bộ 3: **Mã PIN** (`NKLH2-BPRER-88W8N`) + **Ảnh chụp màn hình bảng `Order detail` trên web MS Rewards** + **Ảnh chụp màn hình Email từ Microsoft gửi về trên Gmail** | Không gửi mỗi mã PIN thiếu 2 ảnh bằng chứng (Web MS + Mail Microsoft) |
+| **Voucher Jollibee** (`jollibee`) | Voucher `100.000đ` & `200.000đ` (`Microsoft Rewards`) | `100k` → **`72.000đ`**<br>`200k` → **`144.000đ`** | Đường link UrBox cuối cùng (`https://urbox.vn/nhan-qua/....html`) **HOẶC** copy mã `UB100xxxxx` gửi trực tiếp đều được | Không gửi link `rewards.bing.com/...` hoặc link trung gian `gift.shopmygiftcards.com/...` chưa mở khóa |
+| **Voucher GrabMart** (`grabmart`) | Voucher `100.000đ` (`Microsoft Rewards`) | **`70.000đ`** | Giải Captcha & ấn `Reveal Gift Card Code` trên MERIT để qua trang `wogi.gifts`, sau đó copy đường **Link Active** (`https://wogi.gifts/redeem/.../activate`) | Không gửi link `rewards.bing.com/...`, không gửi link trung gian `gift.shopmygiftcards.com/...`, không bấm *"Đánh dấu đã sử dụng"* |
+| **Overwatch Coins** (`overwatch`) | `1000 Coins` (`Microsoft Rewards`) | **`140.000đ`** | Ấn nút Copy lấy trực tiếp **Mã Code** (ví dụ `NDWW-8LLF-P8P9G-L8QW-85XR`) trong bảng `Order detail` | Không gửi link web thay cho mã code, không gửi ảnh mờ không copy mã chữ |
+| **Giftcard Roblox** (`roblox`) | `840 Robux` / `1050 Robux` (`Microsoft Rewards`; trong mô phỏng MS Rewards hiển thị `Roblox Digital Card`, **không** để chữ `400 Robux`) | `840 R$` → **`185.000đ`**<br>`1050 R$` → **`230.000đ`** | Bộ 3: **Mã PIN** (`NKLH2-BPRER-88W8N`) + **Ảnh chụp màn hình bảng `Order detail` trên web MS Rewards** + **Ảnh chụp màn hình Email từ Microsoft gửi về trên Gmail** | Không gửi mỗi mã PIN thiếu 2 ảnh bằng chứng (Web MS + Mail Microsoft) |
 
 ---
 
