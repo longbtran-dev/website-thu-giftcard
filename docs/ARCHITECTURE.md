@@ -55,6 +55,8 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
    - `api/config.js` cập nhật đồng thời cả `data.json` và `config.js` trong 1 commit nguyên tử qua GitHub Git Data API (có fallback Contents API) để loại bỏ hoàn toàn hiện tượng nháy giá cũ.
    - `syncLiveConfig()` dùng `AbortController` (`4000ms`), chỉ cập nhật bảng giá & cột lưu ý mà không làm gián đoạn cảnh mô phỏng khách đang xem, kết hợp `document.visibilitychange` tự đóng băng timer khi khách ẩn tab.
    - Trình phát hỗ trợ điều hướng bằng phím `←` / `→` / `Space` trên máy tính, vuốt ngang (`touchstart`/`touchend`) trên điện thoại, và tự động hiển thị thanh nút đôi **Mở Zalo / Mở Facebook gửi mã ngay** (`#stage-contextual-cta`) khi chạy tới bước cuối cùng.
+8. **Hạn chế phím F12 trên trang chủ (`app.js`)**
+   - `app.js` đăng ký sự kiện `keydown` ở pha capture trên `document` ngay khi tải và chỉ gọi `preventDefault()` với `F12`. Trình duyệt quyết định sự kiện nào có thể hủy. Trang `/admin` dùng `admin.js` riêng.
 
 ---
 

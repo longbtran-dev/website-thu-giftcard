@@ -1,4 +1,8 @@
 (function () {
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "F12") e.preventDefault();
+  }, { capture: true });
+
   // Trạng thái trình phát mô phỏng & Pop-up bắt buộc đầu trang
   let config = window.SITE_CONFIG;
   if (!config) return;

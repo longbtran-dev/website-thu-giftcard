@@ -11,6 +11,7 @@ Chủ shop thu mua các loại Voucher & Giftcard đổi từ **Microsoft Reward
 - **Pop-up Thông báo Bắt buộc mỗi lần vào web:** Hiện ngay khi mở trang, không cho tắt ngang; khách phải đọc hết nội dung (không hỏi *"Có/còn online không?"*, *"Còn thu hay không?"*, *"Giá bao nhiêu?"*, vì mọi thứ đều công khai và nếu có đổi giá shop sẽ chủ động báo trước khi thanh toán) rồi **tích xác nhận đã đọc & hiểu rõ** mới vào được web. Mỗi lần mở/tải lại trang đều yêu cầu tích lại để khách ghi nhớ.
 - **Trang Quản trị `/admin` dành riêng cho chủ shop:** Đăng nhập bằng mật khẩu (`ADMIN_PASSWORD` trên Vercel, có chống dò mật khẩu tự động) để chỉnh giá thu, bật/tắt trạng thái thu và sửa nội dung Pop-up trực tiếp trên web; khi bấm Lưu sẽ cập nhật đồng bộ cả `data.json` và `config.js` trong cùng 1 commit GitHub (kèm cảnh báo khi có thay đổi chưa lưu).
 - Sử dụng **Trình Phát Video Bằng Code (Interactive Animated Browser Player)** mô phỏng trực tiếp giao diện Microsoft Rewards → Order history → cách lấy đúng Link/Mã → cách gửi tin nhắn qua Zalo/Facebook (hỗ trợ phím tắt `←` / `→` / `Space` trên PC, vuốt ngang cảm ứng trên điện thoại và thanh CTA mở nhanh Zalo/Facebook ngay tại bước cuối).
+- **Hạn chế phím F12 trên trang khách:** Trang chủ chặn thao tác mặc định của `F12` khi trình duyệt cho phép, kể cả lúc pop-up nội quy đang mở. Mã giao diện vẫn được tải xuống trình duyệt.
 
 ---
 
