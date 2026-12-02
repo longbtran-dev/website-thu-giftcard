@@ -1821,6 +1821,26 @@
     }
   }
 
+  function renderHeroLedgerRates(cards) {
+    const ledgerRatesEl = document.getElementById("hero-ledger-rates");
+    if (!ledgerRatesEl) return;
+    ledgerRatesEl.innerHTML = cards
+      .map((card) => {
+        const isBuying = card.status === "buying";
+        const safeTiers = Array.isArray(card.tiers) ? card.tiers : [];
+        const priceSummary = isBuying
+          ? safeTiers.map((t) => escapeHtml(t && t.buyPrice)).join(" / ")
+          : "Tạm ngưng";
+        return `
+          <div class="ledger-rate-row">
+            <span class="ledger-rate-name">${escapeHtml(card.shortName || card.name)}</span>
+            <span class="ledger-rate-val ${isBuying ? "" : "is-paused"}">${priceSummary}</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
   function renderPricingCards() {
     if (!pricingGrid || !playerQuickTabs) return;
     pricingGrid.innerHTML = "";
@@ -1832,13 +1852,15 @@
       activeCardIndex = 0;
     }
 
+    renderHeroLedgerRates(cards);
+
     cards.forEach((card, index) => {
       const isBuying = card.status === "buying";
       const isActive = index === activeCardIndex;
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `price-card ${isActive ? "active" : ""}`;
+      btn.className = `price-card ${isActive ? "active" : ""} ${isBuying ? "" : "is-paused"}`;
       btn.style.setProperty("--card-accent", card.accentColor || "#38bdf8");
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", isActive ? "true" : "false");
@@ -2345,6 +2367,27 @@
     }
   }
 
+  function initScrollReveal() {
+    const targets = document.querySelectorAll(".reveal-on-scroll");
+    if (!targets.length) return;
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+    targets.forEach((el) => observer.observe(el));
+  }
+
   // Khởi chạy (khóa nền ngay từ đầu nếu bật Pop-up để không chạy animation thừa phía sau gây giật lag)
   isModalBlocking = Boolean(config.popupNotice && config.popupNotice.enabled !== false);
   initEntryPopupEvents();
@@ -2353,6 +2396,7 @@
   renderPricingCards();
   renderPlayerState();
   initPlayerControls();
+  initScrollReveal();
   startAutoLoop();
   if (!isModalBlocking) preloadSimulationImages();
   syncLiveConfig();

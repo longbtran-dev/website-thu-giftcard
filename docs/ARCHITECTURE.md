@@ -4,9 +4,10 @@
 ```text
 e:\Website thu Giftcard\
 ├── index.html              # Giao diện trang chủ + Pop-up thông báo bắt buộc đọc & tích xác nhận
-├── admin.html              # Giao diện trang Quản trị (/admin) chỉnh giá, trạng thái thu & nội dung Pop-up
+├── admin.html              # Giao diện trang Quản trị (/admin) đồng bộ theme sáng neo-brutalist
 ├── admin.js                # Logic đăng nhập & chỉnh sửa dữ liệu của trang Quản trị (/admin)
-├── styles.css              # Toàn bộ CSS: Dark Mode, font Quicksand, Pop-up bắt buộc, SVG icons, và trình duyệt giả lập
+├── styles.css              # Design system editorial neo-brutalist (agent47shop), animations, Pop-up & layout
+├── sim-browser.css         # Toàn bộ CSS riêng cho Trình duyệt giả lập (Edge/Chrome, MS Rewards, MERIT, UrBox, wogi.gifts, Gmail, Zalo)
 ├── data.json               # Nguồn dữ liệu JSON động chính thức (được đọc/ghi bởi /api/config)
 ├── config.js               # Bản fallback đồng bộ tức thì cho trình duyệt khi mới tải trang
 ├── app.js                  # Engine trình phát mô phỏng bằng code + Pop-up đầu trang + đồng bộ live /api/config

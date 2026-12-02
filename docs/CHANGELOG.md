@@ -1,5 +1,11 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-02] — Tái Thiết Kế Toàn Bộ UI/UX Theo Phong Cách AgentShop247 (Nhánh `michael`)
+- **Giao diện & Hệ thống Thiết kế (`index.html`, `styles.css`, `sim-browser.css`, `admin.html`):**
+  - Chuyển đổi toàn bộ giao diện trang chủ, Pop-up nội quy bắt buộc và `/admin` sang phong cách editorial neo-brutalist sáng từ `agent47shop` (`#FFFFFF` / `#FAF9F6`, mực `#1A1814`, cam `#F06E00`, thẻ `brutal-card` viền đen bóng cứng).
+  - Áp dụng bộ 3 font **`Be Vietnam Pro`** + **`Fraunces`** + **`IBM Plex Mono`** cùng các hoạt ảnh CSS (`hb-masthead-in`, `hb-headline-line`, `hb-fade-up`, `hb-ledger-rise`, `hb-stamp-dot`) và `IntersectionObserver` ScrollReveal (`initScrollReveal()` trong `app.js`).
+  - Bố cục mới gồm: Sticky Navbar kèm trạng thái thu trực tiếp, Hero 2 cột (bên phải là Ledger Card hiển thị bảng giá nhanh `#hero-ledger-rates` đồng bộ từ `config` + nút Zalo/Facebook), Lưới 4 thẻ giá chi tiết, Trình phát mô phỏng hướng dẫn (tách CSS trình duyệt giả lập sang `sim-browser.css` để giữ nguyên 100% độ chân thực), Quy trình 4 bước, Cam kết minh bạch và Footer.
+
 ## [2026-12-02] — Hạn chế phím F12 trên trang chủ
 - `app.js` hủy thao tác mặc định của `F12` khi trình duyệt cho phép, kể cả trong lúc pop-up nội quy đang mở.
 
