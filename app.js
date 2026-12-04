@@ -176,9 +176,11 @@
   const tourPrevBtn = document.getElementById("tour-prev-btn");
   const tourNextBtn = document.getElementById("tour-next-btn");
   const tourSkipBtn = document.getElementById("tour-skip-btn");
-  const TOUR_STORAGE_KEY = "giftcard_ui_tour_seen_v1";
+  const TOUR_STORAGE_KEY = "giftcard_ui_tour_seen_v2";
   let isTourActive = false;
   let activeTourStepIndex = 0;
+  let wasCalcAutoOpenedByTour = false;
+  let tourCalcExpandTimer = null;
   const sendContactLinks = document.getElementById("send-contact-links");
   const sendUnavailable = document.getElementById("send-unavailable");
   const dontSendList = document.getElementById("dont-send-list");
@@ -2521,18 +2523,25 @@
     updatePayoutSummaryUI();
   }
 
+  function setPayoutCalcExpanded(expanded) {
+    if (!payoutCalcToggle || !payoutCalcBody) return;
+    const wantOpen = Boolean(expanded);
+    if (payoutCalcBody.hidden !== !wantOpen) {
+      payoutCalcBody.hidden = !wantOpen;
+      payoutCalcToggle.setAttribute("aria-expanded", wantOpen ? "true" : "false");
+      if (payoutCalcToggleLabel) {
+        payoutCalcToggleLabel.textContent = wantOpen ? "Thu gọn" : "Mở bảng tính";
+      }
+      if (wantOpen) {
+        triggerSmoothEnter(payoutCalcBody, 3);
+      }
+    }
+  }
+
   function initPayoutCalculatorEvents() {
     if (payoutCalcToggle && payoutCalcBody) {
       payoutCalcToggle.addEventListener("click", () => {
-        const nextOpen = payoutCalcBody.hidden;
-        payoutCalcBody.hidden = !nextOpen;
-        payoutCalcToggle.setAttribute("aria-expanded", nextOpen ? "true" : "false");
-        if (payoutCalcToggleLabel) {
-          payoutCalcToggleLabel.textContent = nextOpen ? "Thu gọn" : "Mở bảng tính";
-        }
-        if (nextOpen) {
-          triggerSmoothEnter(payoutCalcBody, 3);
-        }
+        setPayoutCalcExpanded(payoutCalcBody.hidden);
       });
     }
     if (payoutCalcReset) {
@@ -3141,22 +3150,28 @@
   }
 
   // ============================================================================
-  // SPOTLIGHT TUTORIAL 4 BƯỚC CHO NGƯỜI MỚI TRUY CẬP (KHÔNG CHẶN KHÁCH QUEN)
+  // SPOTLIGHT TUTORIAL 5 BƯỚC CHO NGƯỜI MỚI TRUY CẬP (CÓ MỞ MẪU BẢNG TÍNH)
   // ============================================================================
   const TOUR_STEPS = [
     {
-      getTarget: () => document.getElementById("pricing-section") || pricingGrid,
-      title: "1. Bảng giá & Tính nhanh tổng tiền",
-      desc: "Xem trạng thái Đang thu và tỷ giá từng thẻ. Nhấn vào thẻ bạn muốn bán để lướt thẳng xuống hướng dẫn của thẻ đó (nếu bán nhiều mã cùng lúc, mở thanh Tính nhanh tổng tiền ngay bên dưới)."
+      getTarget: () => pricingGrid || document.getElementById("pricing-section"),
+      title: "1. Xem tỷ giá & Chọn loại thẻ",
+      desc: "Kiểm tra trạng thái Đang thu và mức giá thu của từng loại thẻ. Nhấn vào thẻ bạn muốn bán để lướt thẳng xuống xem hướng dẫn lấy mã của thẻ đó."
+    },
+    {
+      getTarget: () => document.getElementById("payout-calc-wrapper"),
+      title: "2. Mở bảng tính nhanh tổng tiền",
+      desc: "Nếu bạn gom bán nhiều thẻ cùng lúc, nhấn vào thanh 'Mở bảng tính' (vừa được bung mở mẫu như trên) rồi bấm dấu [+] ở từng mệnh giá để xem ngay tổng số tiền VNĐ nhận về.",
+      autoExpandCalc: true
     },
     {
       getTarget: () => document.getElementById("stage-container-box") || playerSectionEl,
-      title: "2. Màn hình mô phỏng từng bước",
+      title: "3. Màn hình mô phỏng từng bước",
       desc: "Khung trình duyệt này làm mẫu tự động cách lấy đúng Mã thẻ hoặc Đường dẫn nhận quà từ Microsoft Rewards. Bạn có thể bấm từng nút B1, B2... trên thanh ngang để xem kỹ từng thao tác."
     },
     {
       getTarget: () => sendChecklistEl,
-      title: "3. Đối chiếu Cần gửi gì? & Kiểm tra mã",
+      title: "4. Đối chiếu Cần gửi gì? & Kiểm tra mã",
       desc: "Chọn chế độ Lần đầu hoặc Đã từng giao dịch để biết chính xác thông tin cần gửi. Trước khi nhắn cho shop, bạn có thể dán thử Link/Mã vừa chép vào ô kiểm tra để web báo đúng hay sai ngay tại chỗ."
     },
     {
@@ -3164,7 +3179,7 @@
         sendContactLinks && !sendContactLinks.hidden
           ? sendContactLinks
           : document.querySelector(".hero-contact-box"),
-      title: "4. Mở Zalo / Facebook gửi thẳng ngay",
+      title: "5. Mở Zalo / Facebook gửi thẳng ngay",
       desc: "Khi đã lấy đúng Link/Mã, bấm Mở Zalo hoặc Mở Facebook và gửi thẳng theo thứ tự hướng dẫn — không cần nhắn hỏi trước hay chờ phản hồi mới gửi mã."
     }
   ];
@@ -3235,17 +3250,39 @@
     });
   }
 
+  function cleanupTourCalcPreview() {
+    if (tourCalcExpandTimer) {
+      clearTimeout(tourCalcExpandTimer);
+      tourCalcExpandTimer = null;
+    }
+    if (wasCalcAutoOpenedByTour) {
+      wasCalcAutoOpenedByTour = false;
+      if (calcQuantities.size === 0) {
+        setPayoutCalcExpanded(false);
+      }
+    }
+  }
+
   function renderTourStep(stepIdx) {
     if (!tourRoot || !TOUR_STEPS.length) return;
-    activeTourStepIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, stepIdx));
-    const step = TOUR_STEPS[activeTourStepIndex];
+    const nextIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, stepIdx));
+    const nextStep = TOUR_STEPS[nextIdx];
+
+    if (!nextStep.autoExpandCalc) {
+      cleanupTourCalcPreview();
+    } else if (tourCalcExpandTimer) {
+      clearTimeout(tourCalcExpandTimer);
+      tourCalcExpandTimer = null;
+    }
+
+    activeTourStepIndex = nextIdx;
     const isLast = activeTourStepIndex === TOUR_STEPS.length - 1;
 
     if (tourStepCounter) {
       tourStepCounter.textContent = `Khu vực ${activeTourStepIndex + 1} / ${TOUR_STEPS.length}`;
     }
-    if (tourStepTitle) tourStepTitle.textContent = step.title;
-    if (tourStepDesc) tourStepDesc.textContent = step.desc;
+    if (tourStepTitle) tourStepTitle.textContent = nextStep.title;
+    if (tourStepDesc) tourStepDesc.textContent = nextStep.desc;
     if (tourPrevBtn) tourPrevBtn.hidden = activeTourStepIndex === 0;
     if (tourNextBtn) tourNextBtn.textContent = isLast ? "Hoàn tất ✓" : "Tiếp theo →";
 
@@ -3255,7 +3292,18 @@
       ).join("");
     }
 
-    const target = step.getTarget ? step.getTarget() : null;
+    if (nextStep.autoExpandCalc && payoutCalcBody && payoutCalcBody.hidden) {
+      wasCalcAutoOpenedByTour = true;
+      tourCalcExpandTimer = setTimeout(() => {
+        tourCalcExpandTimer = null;
+        if (!isTourActive || TOUR_STEPS[activeTourStepIndex] !== nextStep) return;
+        setPayoutCalcExpanded(true);
+        updateTourGeometry();
+        setTimeout(scheduleTourGeometrySync, 220);
+      }, 320);
+    }
+
+    const target = nextStep.getTarget ? nextStep.getTarget() : null;
     if (target) {
       const rect = target.getBoundingClientRect();
       const tallTarget = rect.height > window.innerHeight * 0.68;
@@ -3281,6 +3329,7 @@
 
   function closeOnboardingTour() {
     if (!tourRoot || !isTourActive) return;
+    cleanupTourCalcPreview();
     isTourActive = false;
     tourRoot.hidden = true;
     markOnboardingTourSeen();

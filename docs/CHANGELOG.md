@@ -5,8 +5,8 @@
   - Chuyển bố cục `#payout-calc-rows` sang lưới 4 cột đồng bộ ngay dưới 4 thẻ bảng giá; các thẻ có nhiều mệnh giá (như Jollibee `100.000đ` & `200.000đ`, Roblox `840` & `1050`) hiển thị thành các hàng cộng trừ riêng ngay bên trong cùng 1 ô thương hiệu thay vì tách sang ô rời.
 - **Tự động lướt mượt xuống khu vực Hướng dẫn (`app.js`):**
   - Bấm chọn bất kỳ thẻ nào trên Bảng giá (kể cả trên máy tính) sẽ tự động cuộn mượt thẳng xuống khung **02 / Mô phỏng trực quan**; bấm chuyển các bước `B1..B8` hoặc `Trước` / `Tiếp` / `Xem lại` khi màn hình mô phỏng đang khuất cũng tự căn mượt khung hướng dẫn vào tầm nhìn.
-- **Tính năng Hướng dẫn dùng web — Spotlight Tutorial 4 bước (`index.html`, `styles.css`, `app.js`):**
-  - Bổ sung hệ thống khoanh sáng trực quan 4 khu vực chính (Bảng giá & Bảng tính → Màn hình mô phỏng → Cần gửi gì? & Ô dán thử mã → Mở Zalo/FB gửi thẳng), tự mở 1 lần cho người mới ngay sau khi xác nhận Pop-up nội quy (Pop-up nội quy vẫn giữ nguyên bắt buộc mỗi lần tải trang) kèm nút **Hướng dẫn dùng web** trên thanh đầu trang để xem lại bất kỳ lúc nào.
+- **Tính năng Hướng dẫn dùng web — Spotlight Tutorial 5 bước (`index.html`, `styles.css`, `app.js`):**
+  - Bổ sung hệ thống khoanh sáng trực quan 5 khu vực chính: **1. Bảng giá & Chọn thẻ** → **2. Mở bảng tính nhanh tổng tiền** *(tự động bung mở mẫu bảng tính 4 cột ngay trong bước hướng dẫn rồi xếp gọn lại khi sang bước tiếp)* → **3. Màn hình mô phỏng** → **4. Cần gửi gì? & Ô dán thử mã** → **5. Mở Zalo/FB gửi thẳng**; tự mở 1 lần cho người mới ngay sau khi xác nhận Pop-up nội quy kèm nút **Hướng dẫn dùng web** trên thanh đầu trang.
 
 ## [2026-12-04] — Nâng Cấp Hướng Dẫn Gửi Thẳng Mã `UB` Jollibee, Kiểm Tra Định Dạng Offline, Bảng Tính Nhiều Thẻ, Preset `/admin` & Open Graph
 - **Làm nổi bật luồng sao chép & gửi thẳng mã `UB...` của Jollibee (`app.js`, `styles.css`, `data.json`, `config.js`):**
