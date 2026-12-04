@@ -1,5 +1,15 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Nâng Cấp Thang Cỡ Chữ PC (`1320px`) & 5 Cải Tiến Bố Cục / Trải Nghiệm Giao Dịch
+- **Nâng cấp cỡ chữ & độ tương phản trên PC (`styles.css`):**
+  - Mở rộng `.container` lên `1320px` và tăng đồng bộ thang chữ cho font `Quicksand` trên toàn giao diện ngoài: tên thẻ bảng giá `15.5px`, mệnh giá `14px`, **giá thu mua `18px`**, mô tả bước mô phỏng `14.5px`, danh sách *Cần gửi gì?* & *Lưu ý cần tránh* `13.8px–14px`, ô kiểm tra mã `13.5px` và Pop-up nội quy đầu trang `14.5px` (giữ nguyên tỷ lệ giao diện bên trong khung trình duyệt giả lập).
+- **5 nâng cấp bố cục & thao tác (`index.html`, `styles.css`, `app.js`):**
+  1. **Thu gọn chiều cao `Hero Header` (~25%):** Đưa cụm số Zalo + nút `Sao chép SĐT` lên cùng hàng tiêu đề hộp liên hệ (`.contact-box-head`), giúp khung nhìn đầu trang trên PC hiển thị gọn gàng cả Bảng giá và Bảng tính.
+  2. **Thanh bước mô phỏng `B1 → B8` nằm trọn trên 1 hàng ngang:** Cố định `flex-wrap: nowrap` kết hợp tinh gọn nhãn bước của Jollibee để cả 8 bước hiển thị thẳng hàng không bị rớt lẻ dòng trên PC (tự cuộn ngang mượt trên màn hình nhỏ).
+  3. **Làm nổi bật thanh *Tính nhanh tổng tiền* & thêm CTA chân bảng tính:** Nâng độ nổi bật của nút pill `Mở bảng tính` và bổ sung cặp nút **Mở Zalo gửi mã / Mở Facebook** (`#calc-cta-zalo`, `#calc-cta-fb`) ngay tại chân bảng tính cạnh tổng tiền VNĐ.
+  4. **Thẻ bước đánh số `1 – 2 – 3` trong *Cần gửi gì?*:** Chuyển danh sách `<ol>` thuần sang các thẻ `.send-step-row` có huy hiệu số thứ tự và hộp nhấn màu xanh cho yêu cầu 2 ảnh xác thực Roblox.
+  5. **Ghim nút `Zalo / Facebook` trên thanh Top Bar khi cuộn trang:** Sử dụng `IntersectionObserver` tự động hiện cặp nút `#top-sticky-contacts` trên thanh trạng thái đỉnh trang ngay khi cuộn qua khỏi Hero Header.
+
 ## [2026-12-04] — Tăng Cường Chặn F12, Phím Tắt DevTools, Xem Nguồn Trang & Chuột Phải Inspect
 - Mở rộng bộ chặn ở pha `capture` trong `app.js` và `admin.js`: chặn `F12`, `Ctrl+Shift+I/J/C/K`, `Cmd+Option+I/J/C/K/U`, `Ctrl+U` (View Source), `Ctrl+S` (Save Page), kéo thả ảnh và menu chuột phải trên toàn giao diện (vẫn giữ nguyên thao tác `Ctrl+C`/`Ctrl+V` và chuột phải **Dán** bên trong ô nhập kiểm tra mã).
 

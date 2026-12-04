@@ -127,6 +127,9 @@
   // DOM Elements
   const topStatusBar = document.getElementById("top-status-bar");
   const globalStatusText = document.getElementById("global-status-text");
+  const heroHeaderEl = document.querySelector(".hero-header");
+  const topZaloBtn = document.getElementById("top-zalo-btn");
+  const topFbBtn = document.getElementById("top-fb-btn");
   const shopTitleEl = document.getElementById("shop-title");
   const footerShopName = document.getElementById("footer-shop-name");
 
@@ -204,6 +207,8 @@
   const payoutCalcCountText = document.getElementById("payout-calc-count-text");
   const payoutCalcTotalValue = document.getElementById("payout-calc-total-value");
   const payoutCalcReset = document.getElementById("payout-calc-reset");
+  const calcCtaZalo = document.getElementById("calc-cta-zalo");
+  const calcCtaFb = document.getElementById("calc-cta-fb");
   const calcQuantities = new Map();
   const vndNumberFormatter = new Intl.NumberFormat("vi-VN");
 
@@ -414,6 +419,15 @@
     pill.style.setProperty("--pill-x", `${metrics.x}px`);
     pill.style.setProperty("--pill-y", `${metrics.y}px`);
     sceneTabsContainer.classList.add("has-pill");
+    const timelineBar = sceneTabsContainer.parentElement;
+    if (
+      timelineBar &&
+      timelineBar.scrollWidth > timelineBar.clientWidth + 4 &&
+      typeof timelineBar.scrollTo === "function"
+    ) {
+      const targetLeft = Math.max(0, metrics.x - (timelineBar.clientWidth - metrics.w) / 2);
+      timelineBar.scrollTo({ left: targetLeft, behavior: immediate ? "auto" : "smooth" });
+    }
     if (immediate) {
       requestAnimationFrame(() => {
         pill.classList.remove("no-transition");
@@ -1083,7 +1097,7 @@
           play: (runId) => playMsDashboardScrollStep(runId)
         },
         {
-          shortLabel: "Chọn đơn Jollibee",
+          shortLabel: "Chọn Jollibee",
           duration: 5300,
           caption: "Tại trang <strong>Order history</strong> → Nhấn <strong>View details</strong> ở dòng <strong>Jollibee Vietnam 100,000₫ eGift (5,460 pts)</strong>",
           render: () => {
@@ -1239,7 +1253,7 @@
           }
         },
         {
-          shortLabel: "Mở khóa thẻ (Lần 1)",
+          shortLabel: "Mở khóa thẻ",
           duration: 5200,
           caption: "Khi thẻ <strong>₫100000 Jollibee Gift Card</strong> hiển thị → Nhấn nút <strong>Reveal Gift Card Code →</strong>",
           render: () => {
@@ -1290,7 +1304,7 @@
           }
         },
         {
-          shortLabel: "Sao chép mã UB / Mở tiếp",
+          shortLabel: "Copy mã UB",
           duration: 7200,
           caption: "Mã thẻ <strong>UB100xxxxx</strong> xuất hiện → Nhấn <strong>Sao chép mã UB...</strong> để gửi thẳng qua chat (nhanh nhất), hoặc nhấn <strong>Reveal Gift Card Code ›</strong> nếu muốn lấy Link UrBox",
           render: () => {
@@ -1373,7 +1387,7 @@
           }
         },
         {
-          shortLabel: "Sao chép Link UrBox",
+          shortLabel: "Copy Link UrBox",
           duration: 6500,
           caption: "Tại trang nhận quà <strong>UrBox</strong> → Nhấn vào <strong>thanh địa chỉ trình duyệt</strong> để sao chép đường dẫn <strong>https://urbox.vn/nhan-qua/...</strong>",
           render: () => {
@@ -1459,7 +1473,7 @@
           }
         },
         buildDirectChatSendScene({
-          shortLabel: "Gửi Mã UB / Link + SĐT + QR",
+          shortLabel: "Gửi Mã / Link + QR",
           caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: Gửi thẳng <strong>Mã UB100...</strong> (hoặc Link UrBox) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
           firstBubbleHtml: `<div class="chat-ub-primary">UB100K6B213CE</div><div class="chat-ub-alt-note">Hoặc gửi link https://urbox.vn/nhan-qua/2845...html đều được</div>`,
           firstDraftText: "UB100K6B213CE"
@@ -2197,8 +2211,23 @@
     if (stageCtaFb && contact.facebookUrl) stageCtaFb.href = contact.facebookUrl;
     if (stageFinalZalo && contact.zaloUrl) stageFinalZalo.href = contact.zaloUrl;
     if (stageFinalFb && contact.facebookUrl) stageFinalFb.href = contact.facebookUrl;
+    if (topZaloBtn && contact.zaloUrl) topZaloBtn.href = contact.zaloUrl;
+    if (topFbBtn && contact.facebookUrl) topFbBtn.href = contact.facebookUrl;
+    if (calcCtaZalo && contact.zaloUrl) calcCtaZalo.href = contact.zaloUrl;
+    if (calcCtaFb && contact.facebookUrl) calcCtaFb.href = contact.facebookUrl;
 
     if (!skipListeners) {
+      if (heroHeaderEl && topStatusBar && typeof window.IntersectionObserver === "function") {
+        const heroObserver = new window.IntersectionObserver(
+          (entries) => {
+            const entry = entries && entries[0];
+            if (!entry) return;
+            topStatusBar.classList.toggle("is-scrolled", !entry.isIntersecting);
+          },
+          { threshold: 0.08 }
+        );
+        heroObserver.observe(heroHeaderEl);
+      }
       if (copyZaloBtn) {
         copyZaloBtn.addEventListener("click", () => {
           const phone = (config.contact && config.contact.zaloPhone) || "0985194873";
@@ -2319,7 +2348,7 @@
         <div>
           <div class="price-card-top">
             <div class="card-title-group">
-              <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="${escapeHtml(card.name)}" width="38" height="38" decoding="async" class="card-brand-thumb" />
+              <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="${escapeHtml(card.name)}" width="40" height="40" decoding="async" class="card-brand-thumb" />
               <div>
                 <div class="card-name">${escapeHtml(card.name)}</div>
                 ${card.badgeText ? `<div class="card-source-tag">${escapeHtml(card.badgeText)}</div>` : ""}
@@ -2429,11 +2458,20 @@
     const requirements = Array.isArray(card.mustSend) ? card.mustSend : [];
     const code = requirements[0] || "Gửi link hoặc mã theo hướng dẫn của thẻ";
     const proof = card.id === "roblox" ? requirements[1] : "";
-    const codeItem = `<li>${escapeHtml(code)}${proof ? `<span class="send-card-proof">${escapeHtml(proof)}</span>` : ""}</li>`;
-    const customerItems = sendCustomerReturning.checked
-      ? "<li>Chỉ gửi lại ảnh QR ngân hàng khi đổi tài khoản nhận tiền.</li>"
-      : "<li>Gửi số điện thoại theo mẫu <strong>09xxxxxxxx</strong>.</li><li>Gửi ảnh QR ngân hàng nhận tiền.</li>";
-    sendChecklistItems.innerHTML = codeItem + customerItems;
+    const stepRows = [
+      `<li class="send-step-row is-primary"><span class="send-step-num">1</span><div class="send-step-body"><span>${escapeHtml(code)}</span>${proof ? `<span class="send-card-proof">${escapeHtml(proof)}</span>` : ""}</div></li>`
+    ];
+    if (sendCustomerReturning.checked) {
+      stepRows.push(
+        `<li class="send-step-row"><span class="send-step-num">2</span><div class="send-step-body"><strong>Không cần gửi lại SĐT</strong> — chỉ gửi ảnh QR mới khi đổi tài khoản nhận tiền.</div></li>`
+      );
+    } else {
+      stepRows.push(
+        `<li class="send-step-row"><span class="send-step-num">2</span><div class="send-step-body">Gửi số điện thoại xác minh theo mẫu <strong>09xxxxxxxx</strong>.</div></li>`,
+        `<li class="send-step-row"><span class="send-step-num">3</span><div class="send-step-body">Gửi <strong>ảnh mã QR ngân hàng</strong> nhận tiền.</div></li>`
+      );
+    }
+    sendChecklistItems.innerHTML = stepRows.join("");
     if (shouldSyncPill) {
       requestAnimationFrame(syncCustomerModePill);
     }
@@ -2514,7 +2552,7 @@
       brandCard.innerHTML = `
         <div class="calc-brand-head">
           <div class="calc-brand-head-left">
-            <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="" width="24" height="24" decoding="async" class="calc-tier-thumb" />
+            <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="" width="26" height="26" decoding="async" class="calc-tier-thumb" />
             <span class="calc-brand-title">${escapeHtml(card.name)}</span>
           </div>
           ${!canBuy ? `<span class="calc-paused-tag">Tạm ngưng</span>` : ""}
