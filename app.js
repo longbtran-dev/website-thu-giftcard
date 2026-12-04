@@ -248,11 +248,33 @@
   const prefersReducedMotionQuery =
     typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
+  const TOOL_GITHUB_URL = "https://github.com/longbtran-dev/bing-auto-search";
+  const rewardToolSectionEl = document.getElementById("reward-tool-section");
+  const copyToolGithubBtn = document.getElementById("copy-tool-github-btn");
+  let shouldAutoScrollToTool = false;
+
   function normalizeCardSlug(raw) {
     return String(raw || "")
       .trim()
       .toLowerCase()
       .replace(/^\/+|\/+$/g, "");
+  }
+
+  function isToolRouteSlug(slug) {
+    return slug === "tool" || slug === "bing-auto-search" || slug === "reward-tool-section";
+  }
+
+  function checkInitialToolRoute() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      if (params.get("tool") === "1" || isToolRouteSlug(normalizeCardSlug(params.get("section")))) {
+        return true;
+      }
+    } catch (_) {}
+    const pathSlug = normalizeCardSlug(decodeURIComponent(window.location.pathname || ""));
+    if (isToolRouteSlug(pathSlug)) return true;
+    const hashSlug = normalizeCardSlug(String(window.location.hash || "").replace(/^#+/, ""));
+    return isToolRouteSlug(hashSlug);
   }
 
   function extractRequestedCardSlug() {
@@ -263,7 +285,14 @@
     } catch (_) {}
 
     const pathSlug = normalizeCardSlug(decodeURIComponent(window.location.pathname || ""));
-    if (pathSlug && pathSlug !== "index.html" && pathSlug !== "admin" && pathSlug !== "admin.html" && !pathSlug.includes("/")) {
+    if (
+      pathSlug &&
+      pathSlug !== "index.html" &&
+      pathSlug !== "admin" &&
+      pathSlug !== "admin.html" &&
+      !isToolRouteSlug(pathSlug) &&
+      !pathSlug.includes("/")
+    ) {
       return pathSlug;
     }
 
@@ -272,7 +301,13 @@
       return normalizeCardSlug(rawHash.split("=").slice(1).join("="));
     }
     const hashSlug = normalizeCardSlug(rawHash);
-    if (hashSlug && hashSlug !== "send-checklist" && hashSlug !== "player-section") {
+    if (
+      hashSlug &&
+      hashSlug !== "send-checklist" &&
+      hashSlug !== "player-section" &&
+      hashSlug !== "faq-section" &&
+      !isToolRouteSlug(hashSlug)
+    ) {
       return hashSlug;
     }
     return "";
@@ -2234,6 +2269,11 @@
           copyText(phone, `Đã sao chép số Zalo: ${phone}`);
         });
       }
+      if (copyToolGithubBtn) {
+        copyToolGithubBtn.addEventListener("click", () => {
+          copyText(TOOL_GITHUB_URL, `Đã sao chép link GitHub: ${TOOL_GITHUB_URL}`);
+        });
+      }
       if (jumpBuyingCardBtn) {
         jumpBuyingCardBtn.addEventListener("click", () => {
           const cards = Array.isArray(config.cards) ? config.cards : [];
@@ -2243,7 +2283,7 @@
           }
         });
       }
-      document.querySelectorAll(".why-card").forEach(bindSpotlight);
+      document.querySelectorAll(".why-card, .tool-showcase-card").forEach(bindSpotlight);
       let resizeRafId = 0;
       window.addEventListener(
         "resize",
@@ -3731,7 +3771,12 @@
       preloadSimulationImages();
       requestAnimationFrame(() => {
         setScene(0);
-        if (shouldAutoScrollToGuide && playerSectionEl) {
+        if (shouldAutoScrollToTool && rewardToolSectionEl) {
+          shouldAutoScrollToTool = false;
+          rewardToolSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          const repoBtn = document.getElementById("tool-github-repo-btn");
+          if (repoBtn) repoBtn.focus({ preventScroll: true });
+        } else if (shouldAutoScrollToGuide && playerSectionEl) {
           shouldAutoScrollToGuide = false;
           playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
           if (togglePlayBtn) {
@@ -3801,6 +3846,7 @@
   activeCardIndex = initialRoute.index;
   isGuideRouteActive = initialRoute.matched;
   shouldAutoScrollToGuide = initialRoute.matched;
+  shouldAutoScrollToTool = checkInitialToolRoute();
   initialRequestedCardId = initialRoute.matched ? initialRoute.cardId : "";
   if (
     initialRoute.hadUnknownSlug &&
@@ -3833,7 +3879,12 @@
   startAutoLoop();
   if (!isModalBlocking) {
     preloadSimulationImages();
-    if (shouldAutoScrollToGuide && playerSectionEl) {
+    if (shouldAutoScrollToTool && rewardToolSectionEl) {
+      shouldAutoScrollToTool = false;
+      requestAnimationFrame(() => {
+        rewardToolSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    } else if (shouldAutoScrollToGuide && playerSectionEl) {
       shouldAutoScrollToGuide = false;
       requestAnimationFrame(() => {
         playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });

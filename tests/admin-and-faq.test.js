@@ -184,3 +184,15 @@ test("Jollibee chat bubble bolds UrBox link and prevents mid-word breaks on mobi
   assert.match(appJs, /<span class="chat-nowrap">đều được<\/span>/);
   assert.match(stylesCss, /\.chat-bubble\s*\{[\s\S]*?word-break:\s*normal;/);
 });
+
+test("index.html and app.js expose Bing Auto Search open-source tool showcase and /tool shortcut", () => {
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const appJs = fs.readFileSync(path.join(rootDir, "app.js"), "utf8");
+
+  assert.match(indexHtml, /id="top-tool-jump-btn"/);
+  assert.match(indexHtml, /id="reward-tool-section"/);
+  assert.match(indexHtml, /https:\/\/github\.com\/longbtran-dev\/bing-auto-search/);
+  assert.match(indexHtml, /https:\/\/github\.com\/longbtran-dev\/bing-auto-search\/releases\/latest/);
+  assert.match(indexHtml, /id="copy-tool-github-btn"/);
+  assert.match(appJs, /slug === "tool" \|\| slug === "bing-auto-search"/);
+});

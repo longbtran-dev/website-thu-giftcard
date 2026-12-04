@@ -1,5 +1,9 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Bổ Sung Khu Vực Chia Sẻ Mã Nguồn & Tiện Ích Cày Điểm `Bing Auto Search` (`#reward-tool-section` & `/tool`)
+- Thêm nút truy cập nhanh **`Tool cày điểm`** (`#top-tool-jump-btn`) trên thanh trạng thái đỉnh trang và khu vực chuyên biệt **04 / Công cụ miễn phí cho khách hàng (`#reward-tool-section`)** giới thiệu kho mã nguồn mở [`longbtran-dev/bing-auto-search`](https://github.com/longbtran-dev/bing-auto-search) (Extension Manifest V3 trên Edge/Chrome tự động tìm kiếm PC/Mobile, Daily Set, Quest, Check-In, Đọc báo, Explore & Visual Search, Bảo vệ Streak).
+- Tích hợp 3 nút hành động trực tiếp (**Xem Mã Nguồn & Hướng Dẫn**, **Tải Bản Mới Nhất `.zip`** qua `/releases/latest` luôn tự cập nhật bản mới, **Sao chép link GitHub**), bảng hướng dẫn cài nhanh 3 bước trên PC, và hỗ trợ đường dẫn chia sẻ riêng **`/tool`** tự cuộn thẳng xuống khu vực tiện ích sau khi đóng Pop-up đầu trang.
+
 ## [2026-12-04] — Chuẩn Hóa Riêng Cấu Trúc Mã Overwatch Coins Đúng `5` Cụm `4-4-5-4-4`
 - Cập nhật `evaluateVoucherFormat()` và `evaluateSingleVoucherToken()` trong `app.js`: tách riêng quy tắc kiểm tra **Overwatch Coins** bắt buộc khớp đúng 5 cụm **`4-4-5-4-4`** (`^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{5}-[A-Z0-9]{4}-[A-Z0-9]{4}$`, cụm giữa 5 ký tự, 4 cụm còn lại 4 ký tự), phân biệt rõ với mã PIN Roblox (`5-5-5`), tránh xung đột với tiền tố `UB` khi mã có dấu `-`, đồng thời tự làm sạch ký tự khoảng trắng ẩn và dấu gạch ngang Unicode khi copy từ Excel/Sheet.
 
