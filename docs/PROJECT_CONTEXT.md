@@ -19,7 +19,7 @@ Chủ shop thu mua các loại Voucher & Giftcard đổi từ **Microsoft Reward
   - Thẻ tạm ngưng hiển thị huy hiệu trạng thái tối giản kiểu Linear kèm thanh thông báo ngữ cảnh (`#stage-paused-card-banner`); trang `/admin` hỗ trợ các nút chọn nhanh mẫu trạng thái 1 chạm.
 - **Bộ kiểm tra định dạng Link / Mã offline (`#format-checker-box`):** Đặt ngay trong mục **Cần gửi gì?**, chạy 100% trên trình duyệt người dùng (không gửi dữ liệu đi đâu) để phát hiện tức thì lỗi dán nhầm link `rewards.bing.com`, link trung gian `shopmygiftcards.com` chưa mở khóa, hoặc xác nhận đúng chuẩn mã `UB...` / link `urbox.vn` / link `wogi.gifts/.../activate` / mã Code Overwatch / PIN Roblox trước khi khách nhắn qua Zalo/Facebook.
 - **Favicon & Open Graph Preview (`assets/favicon.svg`, `assets/favicon.png`, `assets/og-banner.png`):** Tối ưu hiển thị thẻ xem trước `1200×630` khi chủ shop gửi đường dẫn chia sẻ vào khung chat Zalo hoặc Facebook Messenger.
-- **Hạn chế phím F12 trên trang khách:** Trang chủ chặn thao tác mặc định của `F12` khi trình duyệt cho phép, kể cả lúc pop-up nội quy đang mở. Mã giao diện vẫn được tải xuống trình duyệt.
+- **Chặn thao tác mở F12 / Inspect / View-Source thông thường:** Trang khách chặn phím `F12`, các tổ hợp mở DevTools (`Ctrl+Shift+I/J/C/K`, `Cmd+Option+I/J/C/K/U`), xem mã nguồn (`Ctrl+U`), lưu trang (`Ctrl+S`) và menu chuột phải trên giao diện (riêng ô nhập văn bản vẫn cho phép chuột phải để khách **Dán** mã kiểm tra). Mã giao diện vẫn được trình duyệt tải về để hiển thị.
 
 ---
 

@@ -1,7 +1,50 @@
 (function () {
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "F12") e.preventDefault();
-  }, { capture: true });
+  function isBlockedDevtoolsShortcut(e) {
+    const key = String(e.key || "");
+    const code = String(e.code || "");
+    if (key === "F12" || code === "F12" || e.keyCode === 123) return true;
+    // Windows / Linux: Ctrl+Shift+I/J/C/K
+    if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && /^(I|J|C|K)$/i.test(key)) return true;
+    // macOS: Cmd+Option+I/J/C/K/U
+    if (e.metaKey && e.altKey && /^(I|J|C|K|U)$/i.test(key)) return true;
+    // View Source (Ctrl+U) & Save Page (Ctrl+S / Cmd+S)
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && /^(U|S)$/i.test(key)) return true;
+    return false;
+  }
+
+  function isEditableField(target) {
+    if (!target || typeof target !== "object") return false;
+    const tag = String(target.tagName || "").toUpperCase();
+    return tag === "INPUT" || tag === "TEXTAREA" || Boolean(target.isContentEditable);
+  }
+
+  const handleInspectKeydown = (e) => {
+    if (isBlockedDevtoolsShortcut(e)) {
+      e.preventDefault();
+      if (typeof e.stopPropagation === "function") e.stopPropagation();
+    }
+  };
+
+  const handleInspectContextMenu = (e) => {
+    if (!isEditableField(e.target)) {
+      e.preventDefault();
+    }
+  };
+
+  window.addEventListener("keydown", handleInspectKeydown, { capture: true });
+  document.addEventListener("keydown", handleInspectKeydown, { capture: true });
+  document.addEventListener("contextmenu", handleInspectContextMenu, { capture: true });
+  document.addEventListener(
+    "dragstart",
+    (e) => {
+      if (e.target && String(e.target.tagName || "").toUpperCase() === "IMG") {
+        e.preventDefault();
+      }
+    },
+    { capture: true }
+  );
+
+  window.__devtoolsGuard = { isBlockedDevtoolsShortcut, isEditableField };
 
   // Trạng thái trình phát mô phỏng & Pop-up bắt buộc đầu trang
   let config = window.SITE_CONFIG;

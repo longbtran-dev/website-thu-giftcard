@@ -71,10 +71,13 @@ function loadValidator() {
 
   vm.runInNewContext(configSrc, sandbox);
   vm.runInNewContext(appSrc, sandbox);
-  return sandbox.window.__evaluateVoucherFormat;
+  return {
+    evaluate: sandbox.window.__evaluateVoucherFormat,
+    devtoolsGuard: sandbox.window.__devtoolsGuard
+  };
 }
 
-const evaluate = loadValidator();
+const { evaluate, devtoolsGuard } = loadValidator();
 
 test("validates exact Jollibee UrBox 32-hex .html URLs and rejects truncated/malformed URLs", () => {
   const validUrl = "https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html";
@@ -155,4 +158,25 @@ test("validates hyphenated Overwatch and Roblox codes and warns when hyphens or 
   // Cắt cụt mất cụm phía sau hoặc dư dấu '-' cuối -> warn
   assert.equal(evaluate("NDWW-8LLF", "overwatch").type, "warn");
   assert.equal(evaluate("NKLH2-BPRER-", "roblox").type, "warn");
+});
+
+test("blocks F12, DevTools keyboard shortcuts, View-Source, and non-input contextmenu while allowing Ctrl+V and input paste", () => {
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "F12", code: "F12" }), true);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ keyCode: 123 }), true);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "I", ctrlKey: true, shiftKey: true }), true);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "j", ctrlKey: true, shiftKey: true }), true);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "C", ctrlKey: true, shiftKey: true }), true);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "u", ctrlKey: true, shiftKey: false }), true);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "s", ctrlKey: true, shiftKey: false }), true);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "i", metaKey: true, altKey: true }), true);
+
+  // Không chặn thao tác Copy / Paste bình thường của người dùng (Ctrl+C, Ctrl+V, ArrowRight)
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "v", ctrlKey: true, shiftKey: false }), false);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "c", ctrlKey: true, shiftKey: false }), false);
+  assert.equal(devtoolsGuard.isBlockedDevtoolsShortcut({ key: "ArrowRight" }), false);
+
+  // Cho phép chuột phải Dán trong ô INPUT/TEXTAREA nhưng chặn trên phần tử trang khác
+  assert.equal(devtoolsGuard.isEditableField({ tagName: "INPUT" }), true);
+  assert.equal(devtoolsGuard.isEditableField({ tagName: "TEXTAREA" }), true);
+  assert.equal(devtoolsGuard.isEditableField({ tagName: "DIV" }), false);
 });

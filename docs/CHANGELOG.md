@@ -1,5 +1,8 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Tăng Cường Chặn F12, Phím Tắt DevTools, Xem Nguồn Trang & Chuột Phải Inspect
+- Mở rộng bộ chặn ở pha `capture` trong `app.js` và `admin.js`: chặn `F12`, `Ctrl+Shift+I/J/C/K`, `Cmd+Option+I/J/C/K/U`, `Ctrl+U` (View Source), `Ctrl+S` (Save Page), kéo thả ảnh và menu chuột phải trên toàn giao diện (vẫn giữ nguyên thao tác `Ctrl+C`/`Ctrl+V` và chuột phải **Dán** bên trong ô nhập kiểm tra mã).
+
 ## [2026-12-04] — Chuẩn Hóa Quy Tắc Kiểm Tra Toàn Bộ 4 Loại Thẻ (UrBox `32-hex`, `UB` `7-hex`, GrabMart `64-char Base64URL`, Overwatch/Roblox Có Gạch Ngang)
 - **Siết chuẩn kiểm tra định dạng theo dữ liệu thực tế cho cả 4 hạng mục (`app.js`, `tests/validator.test.js`):**
   - **Jollibee:** Đường dẫn UrBox bắt buộc khớp `https://urbox.vn/nhan-qua/<32 ký tự hex 0-9a-f>.html`; mã `UB` bắt buộc khớp `UB(50|100|200|300|500)K` + đúng `7` ký tự hệ thập lục phân `0–9/A–F`.

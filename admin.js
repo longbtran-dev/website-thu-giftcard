@@ -1,4 +1,35 @@
 (function () {
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      const key = String(e.key || "");
+      const code = String(e.code || "");
+      if (
+        key === "F12" ||
+        code === "F12" ||
+        e.keyCode === 123 ||
+        (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && /^(I|J|C|K)$/i.test(key)) ||
+        (e.metaKey && e.altKey && /^(I|J|C|K|U)$/i.test(key)) ||
+        ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && /^(U|S)$/i.test(key))
+      ) {
+        e.preventDefault();
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
+      }
+    },
+    { capture: true }
+  );
+
+  document.addEventListener(
+    "contextmenu",
+    (e) => {
+      const tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : "";
+      if (tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+      }
+    },
+    { capture: true }
+  );
+
   let adminPassword = "";
   let siteData = null;
   let configRevision = null;
