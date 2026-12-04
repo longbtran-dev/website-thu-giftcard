@@ -2645,19 +2645,48 @@
       };
     }
 
-    // Kiểm tra đường dẫn GrabMart wogi.gifts/.../activate
-    if (/^https?:\/\/([a-z0-9-]+\.)?wogi\.gifts\/redeem\/[a-z0-9_-]+/i.test(trimmed)) {
-      if (/\/activate\/?(?:[?#].*)?$/i.test(trimmed)) {
+    // Kiểm tra đường dẫn GrabMart chuẩn thực tế: https://wogi.gifts/redeem/<token Base64URL ~64 ký tự>/activate
+    if (/wogi\.gifts/i.test(trimmed)) {
+      if (/\.\.\./.test(trimmed)) {
         return {
-          type: "ok",
-          kind: "grabmart_wogi",
-          text: "Đúng chuẩn Link Active GrabMart (wogi.gifts/.../activate)! Lưu ý không nhấn 'Đánh dấu đã sử dụng', hãy gửi thẳng cho shop."
+          type: "warn",
+          kind: "grabmart_wogi_placeholder",
+          text: "Đường dẫn có chứa dấu '...' rút gọn — hãy sao chép trọn vẹn đường dẫn thực tế trên thanh địa chỉ trình duyệt."
+        };
+      }
+      const wogiMatch = trimmed.match(
+        /^https?:\/\/(?:www\.)?wogi\.gifts\/redeem\/([A-Za-z0-9_-]+)(\/activate)?\/?(?:[?#].*)?$/i
+      );
+      if (!wogiMatch) {
+        return {
+          type: "warn",
+          kind: "grabmart_wogi_malformed",
+          text: "Đường dẫn wogi.gifts chưa đúng cấu trúc chuẩn (https://wogi.gifts/redeem/<mã-64-ký-tự>/activate). Hãy kiểm tra lại thanh địa chỉ tại Bước 6 GrabMart."
+        };
+      }
+      const tokenPart = wogiMatch[1] || "";
+      const hasActivate = Boolean(wogiMatch[2]);
+      if (!hasActivate) {
+        return {
+          type: "warn",
+          kind: "grabmart_wogi_no_activate",
+          text: "Thiếu đuôi /activate: Link wogi.gifts này chưa có hậu tố /activate ở cuối — hãy kiểm tra lại thanh địa chỉ tại Bước 6 của GrabMart."
+        };
+      }
+      if (tokenPart.length < 56 || tokenPart.length > 72) {
+        return {
+          type: "warn",
+          kind: "grabmart_wogi_bad_length",
+          text: `Đoạn mã giữa của link GrabMart hiện có ${tokenPart.length} ký tự (chuẩn thực tế dài ~64 ký tự trước /activate). Hãy kiểm tra xem có copy thiếu hay dư ký tự không!`
         };
       }
       return {
-        type: "warn",
-        kind: "grabmart_wogi_no_activate",
-        text: "Gần đúng: Link wogi.gifts này chưa có hậu tố /activate ở cuối — hãy kiểm tra lại thanh địa chỉ tại Bước 6 của GrabMart."
+        type: "ok",
+        kind: "grabmart_wogi",
+        text:
+          activeCardId === "grabmart" || !activeCardId
+            ? "Đúng chuẩn Link Active GrabMart (đủ mã kích hoạt + /activate)! Lưu ý tuyệt đối không nhấn 'Đánh dấu đã sử dụng', hãy gửi thẳng cho shop."
+            : "Đúng chuẩn Link Active GrabMart (hiện bạn đang đứng ở tab thẻ khác, nhưng link này hoàn toàn hợp lệ)."
       };
     }
 
@@ -2666,40 +2695,59 @@
         return {
           type: "error",
           kind: "unexpected_url",
-          text: "Sai định dạng: Hạng mục này cần gửi Mã Code / Mã PIN dạng chữ, không gửi đường dẫn trang web."
+          text: "Sai định dạng: Overwatch và Roblox cần gửi Mã ký tự có dấu gạch ngang (-), không gửi đường dẫn trang web."
         };
       }
       return {
         type: "error",
         kind: "unknown_url",
-        text: "Đường dẫn chưa đúng định dạng UrBox (urbox.vn/nhan-qua/...32-ký-tự.html) hoặc GrabMart (wogi.gifts/.../activate)."
+        text: "Đường dẫn chưa đúng định dạng UrBox (urbox.vn/nhan-qua/...32-ký-tự.html) hoặc GrabMart (wogi.gifts/redeem/...64-ký-tự/activate)."
       };
     }
 
-    const compactCode = trimmed.replace(/[\s-]+/g, "");
-    if (/^[A-Z0-9]{16,30}$/i.test(compactCode)) {
+    // Kiểm tra mã Overwatch & Roblox: dùng chung cấu trúc các cụm chữ-số phân tách bằng dấu gạch ngang (-)
+    if (/^(?:X{3,}-)+X{3,}$/i.test(trimmed)) {
       return {
-        type: "ok",
-        kind: "overwatch_code",
-        text:
-          activeCardId === "roblox"
-            ? "Đúng định dạng mã ký tự! Với Roblox, đừng quên gửi kèm đủ 2 ảnh xác thực (Order detail Web MS + Email Microsoft)."
-            : "Đúng định dạng Mã Code! Bạn có thể gửi thẳng mã này kèm SĐT (lần đầu) và ảnh QR ngân hàng."
+        type: "warn",
+        kind: "hyphen_placeholder",
+        text: "Đây là chuỗi mã ví dụ minh họa — hãy nhấn nút Copy trong cửa sổ Order detail để dán mã thật của bạn."
       };
     }
 
-    if (/^[A-Z0-9]{10,15}$/i.test(compactCode)) {
-      if (activeCardId === "overwatch") {
+    if (trimmed.includes("-")) {
+      if (/^[A-Z0-9]{4,6}(?:-[A-Z0-9]{4,6}){2,4}$/i.test(trimmed)) {
+        if (activeCardId === "roblox") {
+          return {
+            type: "ok",
+            kind: "roblox_pin",
+            text: `Đúng chuẩn Mã PIN Roblox (${trimmed.toUpperCase()})! Nhớ gửi kèm đủ 2 ảnh xác thực (Order detail Web MS + Email Microsoft).`
+          };
+        }
+        if (activeCardId === "overwatch") {
+          return {
+            type: "ok",
+            kind: "overwatch_code",
+            text: `Đúng chuẩn Mã Code Overwatch (${trimmed.toUpperCase()})! Bạn có thể gửi thẳng mã này kèm SĐT (lần đầu) và ảnh QR ngân hàng.`
+          };
+        }
         return {
-          type: "warn",
-          kind: "short_overwatch",
-          text: "Chuỗi mã hơi ngắn so với Code Overwatch thông thường (thường gồm 4–5 cụm ký tự) — hãy kiểm tra xem đã sao chép đủ chưa."
+          type: "ok",
+          kind: "hyphen_code",
+          text: `Đúng chuẩn mã thẻ có gạch ngang (${trimmed.toUpperCase()})! (Nếu là Roblox nhớ gửi kèm 2 ảnh xác thực Web MS + Email Microsoft).`
         };
       }
       return {
-        type: "ok",
-        kind: "roblox_pin",
-        text: "Đúng chuẩn Mã PIN Roblox! Nhớ gửi kèm đủ 2 ảnh chụp màn hình (Order detail Web MS + Email Microsoft)."
+        type: "warn",
+        kind: "hyphen_code_malformed",
+        text: "Mã có dấu gạch ngang nhưng bị thiếu cụm hoặc lẻ ký tự (chuẩn gồm 3–5 cụm ký tự phân tách bởi dấu '-', VD: NDWW-8LLF-P8P9G-L8QW-85XR hoặc NKLH2-BPRER-88W8N). Hãy nhấn nút Copy trong Order detail để chép trọn vẹn!"
+      };
+    }
+
+    if (/^[A-Z0-9]{10,26}$/i.test(trimmed)) {
+      return {
+        type: "warn",
+        kind: "missing_hyphens",
+        text: "Mã thiếu dấu gạch ngang (-): Mã Overwatch và Roblox từ Microsoft Rewards luôn có dấu '-' ngăn cách các cụm ký tự. Hãy dùng nút Copy trong Order detail để sao chép nguyên bản!"
       };
     }
 

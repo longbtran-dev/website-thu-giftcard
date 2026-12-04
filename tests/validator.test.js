@@ -124,11 +124,35 @@ test("validates tab-separated <UrBox URL + UB code> pairs and multi-row Excel pa
   assert.match(brokenRes.text, /Mục thứ 4/);
 });
 
-test("catches MS Rewards history, MERIT intermediate links, and validates GrabMart / Overwatch / Roblox", () => {
+test("validates exact GrabMart 64-char Base64URL /activate links and catches truncated or non-activate links", () => {
+  const synthetic64 = "mSwxLSvomCpPJMzmQQYu93n4LHLRHWuJATfcQe6Tzsj_4ufKMKzSBmXzZDn9Fyk0";
+  assert.equal(synthetic64.length, 64);
+
+  assert.equal(evaluate(`https://wogi.gifts/redeem/${synthetic64}/activate`, "grabmart").type, "ok");
+
+  // Thiếu đuôi /activate -> warn
+  assert.equal(evaluate(`https://wogi.gifts/redeem/${synthetic64}`, "grabmart").type, "warn");
+  // Cắt thiếu ký tự ở giữa (< 56 ký tự) -> warn
+  assert.equal(evaluate("https://wogi.gifts/redeem/abc123xyz/activate", "grabmart").type, "warn");
+  // Dán link ví dụ chứa '...' -> warn
+  assert.equal(evaluate("https://wogi.gifts/redeem/abc.../activate", "grabmart").type, "warn");
+});
+
+test("validates hyphenated Overwatch and Roblox codes and warns when hyphens or groups are missing", () => {
   assert.equal(evaluate("https://rewards.bing.com/redeem/orderhistory", "jollibee").type, "error");
   assert.equal(evaluate("https://gift.shopmygiftcards.com/giftcards/preview/v3/key_abc", "jollibee").type, "warn");
-  assert.equal(evaluate("https://wogi.gifts/redeem/abc123xyz/activate", "grabmart").type, "ok");
-  assert.equal(evaluate("https://wogi.gifts/redeem/abc123xyz", "grabmart").type, "warn");
+
+  // Mã chuẩn có dấu gạch ngang (Overwatch & Roblox dùng chung cấu trúc cụm có '-')
   assert.equal(evaluate("NDWW-8LLF-P8P9G-L8QW-85XR", "overwatch").type, "ok");
+  assert.equal(evaluate("NDWW-8LLF-P8P9G-L8QW-85XR", "roblox").type, "ok");
   assert.equal(evaluate("NKLH2-BPRER-88W8N", "roblox").type, "ok");
+  assert.equal(evaluate("NKLH2-BPRER-88W8N", "overwatch").type, "ok");
+
+  // Thiếu dấu gạch ngang -> warn
+  assert.equal(evaluate("NKLH2BPRER88W8N", "roblox").type, "warn");
+  assert.equal(evaluate("NDWW8LLFP8P9GL8QW85XR", "overwatch").type, "warn");
+
+  // Cắt cụt mất cụm phía sau hoặc dư dấu '-' cuối -> warn
+  assert.equal(evaluate("NDWW-8LLF", "overwatch").type, "warn");
+  assert.equal(evaluate("NKLH2-BPRER-", "roblox").type, "warn");
 });

@@ -1,9 +1,10 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
-## [2026-12-04] — Chuẩn Hóa Quy Tắc Kiểm Tra Link UrBox (`32-hex .html`) & Mã `UB100K/200K` (`7-hex`) Thực Tế
-- **Siết chuẩn kiểm tra định dạng theo dữ liệu thực tế (`app.js`, `tests/validator.test.js`):**
-  - Đường dẫn UrBox bắt buộc khớp đúng `https://urbox.vn/nhan-qua/<32 ký tự hex 0-9a-f>.html` (cảnh báo ngay nếu copy thiếu ký tự hoặc mất đuôi `.html`).
-  - Mã Jollibee `UB` bắt buộc khớp đúng `UB(50|100|200|300|500)K` + đúng `7` ký tự hệ thập lục phân `0–9/A–F` (cảnh báo nếu copy thiếu/dư ký tự hoặc dán nhầm mã ví dụ `UB100xxxxx`).
+## [2026-12-04] — Chuẩn Hóa Quy Tắc Kiểm Tra Toàn Bộ 4 Loại Thẻ (UrBox `32-hex`, `UB` `7-hex`, GrabMart `64-char Base64URL`, Overwatch/Roblox Có Gạch Ngang)
+- **Siết chuẩn kiểm tra định dạng theo dữ liệu thực tế cho cả 4 hạng mục (`app.js`, `tests/validator.test.js`):**
+  - **Jollibee:** Đường dẫn UrBox bắt buộc khớp `https://urbox.vn/nhan-qua/<32 ký tự hex 0-9a-f>.html`; mã `UB` bắt buộc khớp `UB(50|100|200|300|500)K` + đúng `7` ký tự hệ thập lục phân `0–9/A–F`.
+  - **GrabMart:** Đường dẫn bắt buộc khớp `https://wogi.gifts/redeem/<token Base64URL ~64 ký tự>/activate` (cảnh báo ngay nếu thiếu đuôi `/activate`, dán nhầm dấu `...` hoặc copy cụt đoạn token ở giữa).
+  - **Overwatch Coins & Giftcard Roblox:** Bắt buộc khớp cấu trúc `3–5` cụm ký tự chữ-số ngăn cách bằng dấu gạch ngang `-` (cảnh báo ngay nếu dán mã mất dấu `-` hoặc copy cụt cụm).
   - Hỗ trợ dán trực tiếp cả dòng `<Link UrBox> [Tab] <Mã UB>` hoặc nhiều dòng liên tiếp từ Excel/Sheet và báo chính xác số thứ tự mục bị lỗi nếu có.
 
 ## [2026-12-04] — Gộp Bảng Tính Theo 4 Thương Hiệu, Tự Cuộn Xuống Hướng Dẫn & Spotlight Tutorial Cho Người Mới
