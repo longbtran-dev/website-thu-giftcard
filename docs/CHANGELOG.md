@@ -1,5 +1,13 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Bổ Sung Mục Hỏi – Đáp Nhanh 4 Câu (FAQ Thu Gọn) & Bộ Tiện Ích Nhập Giá Nhanh + Giữ Phiên F5 Trên `/admin`
+- **Mục Hỏi – Đáp nhanh thu gọn ở cuối trang (`index.html`, `styles.css`, `app.js`):**
+  - Thêm mục **04 / Giải đáp nhanh (`#faq-section`)** dạng 4 thanh bấm mở gọn gàng ngay phía trên banner liên hệ cuối trang: giải đáp rõ việc gửi sẵn mã vào ban đêm/ngoài giờ, thời gian nhận tiền trung bình `2 – 8 tiếng` tùy lượng đơn, lý do riêng thẻ Roblox bắt buộc kèm 2 ảnh xác thực (do mã PIN chỉ biết hiệu lực khi nạp trực tiếp), và lý do cần SĐT ở lần đầu (xác minh thông tin chống scam & liên hệ xử lý khi mã gặp sự cố).
+- **Tiện ích nhập giá nhanh & lưu phiên đăng nhập trên `/admin` (`admin.html`, `admin.js`, `tests/admin-and-faq.test.js`):**
+  - Tự động chuẩn hóa định dạng tiền VNĐ khi nhập nhanh số nguyên hoặc viết tắt (`72000` / `72k` → `72.000đ`, `72.5k` → `72.500đ`) ngay khi rời ô nhập, nhấn `Enter` hoặc nhấn **Lưu**.
+  - Bổ sung cụm 4 nút chỉnh giá nhanh **`−5k` / `−1k` / `+1k` / `+5k`** dưới mỗi dòng mệnh giá để thao tác 1 chạm trên điện thoại và máy tính.
+  - Lưu phiên đăng nhập tạm thời trong `sessionStorage` để khi tải lại trang (`F5`) tự động vào thẳng bảng quản trị không phải gõ lại mật khẩu (tự xóa sạch khi bấm **Đăng xuất** hoặc khi đổi mật khẩu mới).
+
 ## [2026-12-04] — Nâng Cấp Thang Cỡ Chữ PC (`1320px`) & 5 Cải Tiến Bố Cục / Trải Nghiệm Giao Dịch
 - **Nâng cấp cỡ chữ & độ tương phản trên PC (`styles.css`):**
   - Mở rộng `.container` lên `1320px` và tăng đồng bộ thang chữ cho font `Quicksand` trên toàn giao diện ngoài: tên thẻ bảng giá `15.5px`, mệnh giá `14px`, **giá thu mua `18px`**, mô tả bước mô phỏng `14.5px`, danh sách *Cần gửi gì?* & *Lưu ý cần tránh* `13.8px–14px`, ô kiểm tra mã `13.5px` và Pop-up nội quy đầu trang `14.5px` (giữ nguyên tỷ lệ giao diện bên trong khung trình duyệt giả lập).

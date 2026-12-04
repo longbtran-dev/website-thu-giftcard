@@ -3566,6 +3566,31 @@
     markOnboardingTourSeen();
   }
 
+  function initFaqAccordionEvents() {
+    const faqListEl = document.getElementById("faq-list");
+    if (!faqListEl || typeof faqListEl.querySelectorAll !== "function") return;
+    const triggers = faqListEl.querySelectorAll(".faq-trigger");
+    if (!triggers || typeof triggers.forEach !== "function") return;
+    triggers.forEach((btn) => {
+      if (!btn || typeof btn.addEventListener !== "function") return;
+      btn.addEventListener("click", () => {
+        const panelId = btn.getAttribute && btn.getAttribute("aria-controls");
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (!panel) return;
+        const willOpen = Boolean(panel.hidden);
+        panel.hidden = !willOpen;
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        const item = btn.closest ? btn.closest(".faq-item") : btn.parentElement;
+        if (item && item.classList) {
+          item.classList.toggle("is-open", willOpen);
+        }
+        if (willOpen) {
+          triggerSmoothEnter(panel, 3);
+        }
+      });
+    });
+  }
+
   function initOnboardingTourEvents() {
     if (!tourRoot) return;
     if (startTourBtn) {
@@ -3749,6 +3774,7 @@
   renderPayoutCalculator();
   initPayoutCalculatorEvents();
   initFormatCheckerEvents();
+  initFaqAccordionEvents();
   initOnboardingTourEvents();
   renderGuideDetails(config.cards?.[activeCardIndex]);
   syncActiveGuideShareMeta(false);

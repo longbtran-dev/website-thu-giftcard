@@ -1,0 +1,163 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const rootDir = path.resolve(__dirname, "..");
+
+function createStorageMock(initial = {}) {
+  const store = new Map(Object.entries(initial));
+  return {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+    _store: store
+  };
+}
+
+function loadAdminSandbox({ initialSessionPwd = "", verifyOk = true } = {}) {
+  const configSrc = fs.readFileSync(path.join(rootDir, "config.js"), "utf8");
+  const adminSrc = fs.readFileSync(path.join(rootDir, "admin.js"), "utf8");
+
+  const noop = () => {};
+  const elements = new Map();
+  const makeEl = (id = "") => {
+    const listeners = new Map();
+    const el = {
+      id,
+      value: "",
+      checked: false,
+      disabled: false,
+      textContent: "",
+      innerHTML: "",
+      style: { display: "" },
+      classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
+      addEventListener: (evt, fn) => {
+        if (!listeners.has(evt)) listeners.set(evt, []);
+        listeners.get(evt).push(fn);
+      },
+      querySelector: () => makeEl(),
+      querySelectorAll: () => [],
+      getAttribute: () => "",
+      blur: noop,
+      _listeners: listeners
+    };
+    return el;
+  };
+
+  const getEl = (id) => {
+    if (!elements.has(id)) elements.set(id, makeEl(id));
+    return elements.get(id);
+  };
+
+  const sessionStorage = createStorageMock(
+    initialSessionPwd ? { giftcard_admin_session_pwd_v1: initialSessionPwd } : {}
+  );
+
+  const fetchCalls = [];
+  const sandbox = {
+    location: { hostname: "localhost", origin: "http://localhost:3000" },
+    window: {
+      location: { hostname: "localhost", origin: "http://localhost:3000" },
+      sessionStorage,
+      addEventListener: noop,
+      confirm: () => true
+    },
+    document: {
+      getElementById: getEl,
+      querySelectorAll: () => [],
+      createElement: () => makeEl(),
+      addEventListener: noop,
+      body: { appendChild: noop, removeChild: noop },
+      execCommand: noop
+    },
+    Intl,
+    setTimeout: () => 1,
+    clearTimeout: noop,
+    fetch: async (url, opts = {}) => {
+      fetchCalls.push({ url, opts });
+      if (opts.method === "POST") {
+        return {
+          ok: verifyOk,
+          status: verifyOk ? 200 : 401,
+          json: async () => (verifyOk ? { ok: true, mode: "local" } : { ok: false, error: "Sai mật khẩu" })
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ok: true,
+          source: "local-disk",
+          revision: "rev-test-1",
+          data: JSON.parse(JSON.stringify(sandbox.window.SITE_CONFIG))
+        })
+      };
+    }
+  };
+  sandbox.window.window = sandbox.window;
+  sandbox.window.document = sandbox.document;
+
+  vm.runInNewContext(configSrc, sandbox);
+  vm.runInNewContext(adminSrc, sandbox);
+
+  return { sandbox, elements, sessionStorage, fetchCalls };
+}
+
+test("admin price tools normalize raw digits and k-shorthands to standard VNĐ format", () => {
+  const { sandbox } = loadAdminSandbox();
+  const tools = sandbox.window.__adminPriceTools;
+  assert.ok(tools);
+
+  assert.equal(tools.normalizeAdminVndPrice("72000"), "72.000đ");
+  assert.equal(tools.normalizeAdminVndPrice("144000"), "144.000đ");
+  assert.equal(tools.normalizeAdminVndPrice("185.000"), "185.000đ");
+  assert.equal(tools.normalizeAdminVndPrice("230,000d"), "230.000đ");
+  assert.equal(tools.normalizeAdminVndPrice("72k"), "72.000đ");
+  assert.equal(tools.normalizeAdminVndPrice("72.5k"), "72.500đ");
+  assert.equal(tools.normalizeAdminVndPrice("185K"), "185.000đ");
+  assert.equal(tools.normalizeAdminVndPrice("72.000đ"), "72.000đ");
+
+  // Stepper math (+1k / -1k / +5k / -5k)
+  assert.equal(tools.formatAdminVnd(tools.parseAdminPriceToVnd("72.000đ") + 1000), "73.000đ");
+  assert.equal(tools.formatAdminVnd(tools.parseAdminPriceToVnd("72000") - 1000), "71.000đ");
+  assert.equal(tools.formatAdminVnd(tools.parseAdminPriceToVnd("185.000đ") + 5000), "190.000đ");
+  assert.equal(tools.formatAdminVnd(tools.parseAdminPriceToVnd("185.000đ") - 5000), "180.000đ");
+});
+
+test("admin sessionStorage auto-restores login on F5 reload and clears on logout or invalid password", async () => {
+  // 1. Valid saved password auto-logs in on page load (F5)
+  const restored = loadAdminSandbox({ initialSessionPwd: "admin123", verifyOk: true });
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.equal(restored.elements.get("login-screen").style.display, "none");
+  assert.equal(restored.elements.get("admin-dashboard").style.display, "block");
+  assert.equal(restored.sessionStorage.getItem("giftcard_admin_session_pwd_v1"), "admin123");
+
+  // Logout clears sessionStorage and returns to login screen
+  const logoutListeners = restored.elements.get("logout-btn")._listeners.get("click") || [];
+  assert.equal(logoutListeners.length, 1);
+  logoutListeners[0]();
+  assert.equal(restored.sessionStorage.getItem("giftcard_admin_session_pwd_v1"), null);
+  assert.equal(restored.elements.get("login-screen").style.display, "flex");
+
+  // 2. Stale/invalid saved password clears sessionStorage silently without unlocking dashboard
+  const rejected = loadAdminSandbox({ initialSessionPwd: "old-wrong-pwd", verifyOk: false });
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.equal(rejected.sessionStorage.getItem("giftcard_admin_session_pwd_v1"), null);
+  assert.notEqual(rejected.elements.get("admin-dashboard").style.display, "block");
+});
+
+test("index.html includes collapsible 4-question FAQ section with accessible controls", () => {
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  assert.match(indexHtml, /id="faq-section"/);
+  for (let i = 1; i <= 4; i++) {
+    assert.match(indexHtml, new RegExp(`id="faq-btn-${i}"`));
+    assert.match(indexHtml, new RegExp(`id="faq-ans-${i}"[^>]*hidden`));
+  }
+  assert.match(indexHtml, /2 – 8 tiếng/);
+  assert.match(indexHtml, /2 ảnh xác thực/);
+  assert.match(indexHtml, /phòng tránh các trường hợp gian lận \(scam\)/);
+});

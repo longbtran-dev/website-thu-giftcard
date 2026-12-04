@@ -37,6 +37,63 @@
   let isDirty = false;
   let editVersion = 0;
   let toastTimerId = null;
+  const ADMIN_SESSION_KEY = "giftcard_admin_session_pwd_v1";
+  const adminVndFormatter = new Intl.NumberFormat("vi-VN");
+
+  function formatAdminVnd(amount) {
+    return `${adminVndFormatter.format(Math.max(0, Math.round(amount || 0)))}đ`;
+  }
+
+  function parseAdminPriceToVnd(rawStr) {
+    const trimmed = String(rawStr ?? "").trim();
+    if (!trimmed) return null;
+    const kMatch = trimmed.match(/^(\d{1,5})(?:[.,](\d{1,2}))?\s*k(?:đ|d|vnd|vnđ|₫)?$/i);
+    if (kMatch) {
+      const whole = Number(kMatch[1]);
+      const fracStr = kMatch[2] || "";
+      const frac = fracStr ? Number(fracStr) / Math.pow(10, fracStr.length) : 0;
+      const total = Math.round((whole + frac) * 1000);
+      return total > 0 ? total : null;
+    }
+    if (/^[\d.,\s]+(?:đ|d|vnd|vnđ|₫)?$/i.test(trimmed)) {
+      const digits = trimmed.replace(/[^\d]/g, "");
+      if (!digits) return null;
+      const num = Number(digits);
+      if (!Number.isFinite(num) || num <= 0) return null;
+      return num >= 1000 ? num : null;
+    }
+    return null;
+  }
+
+  function normalizeAdminVndPrice(rawStr) {
+    const trimmed = String(rawStr ?? "").trim();
+    if (!trimmed) return "";
+    const parsed = parseAdminPriceToVnd(trimmed);
+    return parsed !== null ? formatAdminVnd(parsed) : trimmed;
+  }
+
+  function getSavedSessionPassword() {
+    try {
+      return window.sessionStorage ? window.sessionStorage.getItem(ADMIN_SESSION_KEY) || "" : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function setSavedSessionPassword(pwd) {
+    try {
+      if (!window.sessionStorage) return;
+      if (pwd) window.sessionStorage.setItem(ADMIN_SESSION_KEY, pwd);
+      else window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch (_) {}
+  }
+
+  window.__adminPriceTools = {
+    formatAdminVnd,
+    parseAdminPriceToVnd,
+    normalizeAdminVndPrice,
+    ADMIN_SESSION_KEY
+  };
 
   const loginScreen = document.getElementById("login-screen");
   const loginForm = document.getElementById("login-form");
@@ -139,14 +196,23 @@
       const tiersHtml = safeTiers
         .map(
           (t, tIdx) => `
-          <div class="tier-edit-row">
-            <input type="text" class="text-input tier-label-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.label)}" placeholder="Tên mệnh giá (VD: 840 Robux)" aria-label="Tên mệnh giá" />
-            <input type="text" class="text-input tier-price-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.buyPrice)}" placeholder="Giá thu (VD: 185.000đ)" aria-label="Giá thu" />
-            ${
-              safeTiers.length > 1
-                ? `<button type="button" class="icon-del-btn" data-del-card="${cIdx}" data-del-tier="${tIdx}" title="Xóa mệnh giá này" aria-label="Xóa mệnh giá này">✕</button>`
-                : `<span style="width:34px;"></span>`
-            }
+          <div class="tier-edit-item">
+            <div class="tier-edit-row">
+              <input type="text" class="text-input tier-label-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.label)}" placeholder="Tên mệnh giá (VD: 840 Robux)" aria-label="Tên mệnh giá" />
+              <input type="text" class="text-input tier-price-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.buyPrice)}" placeholder="VD: 72000 hoặc 72.000đ" aria-label="Giá thu" />
+              ${
+                safeTiers.length > 1
+                  ? `<button type="button" class="icon-del-btn" data-del-card="${cIdx}" data-del-tier="${tIdx}" title="Xóa mệnh giá này" aria-label="Xóa mệnh giá này">✕</button>`
+                  : `<span style="width:34px;"></span>`
+              }
+            </div>
+            <div class="tier-quick-adjust" role="group" aria-label="Chỉnh nhanh giá">
+              <span class="tier-quick-label">Chỉnh nhanh:</span>
+              <button type="button" class="quick-delta-btn is-minus" data-delta-card="${cIdx}" data-delta-tier="${tIdx}" data-delta="-5000">−5k</button>
+              <button type="button" class="quick-delta-btn is-minus" data-delta-card="${cIdx}" data-delta-tier="${tIdx}" data-delta="-1000">−1k</button>
+              <button type="button" class="quick-delta-btn is-plus" data-delta-card="${cIdx}" data-delta-tier="${tIdx}" data-delta="1000">+1k</button>
+              <button type="button" class="quick-delta-btn is-plus" data-delta-card="${cIdx}" data-delta-tier="${tIdx}" data-delta="5000">+5k</button>
+            </div>
           </div>
         `
         )
@@ -202,13 +268,53 @@
     });
 
     cardsEditorGrid.querySelectorAll(".tier-price-in").forEach((el) => {
+      const cIdx = Number(el.getAttribute("data-card"));
+      const tIdx = Number(el.getAttribute("data-tier"));
+      const applyNormalized = () => {
+        const formatted = normalizeAdminVndPrice(el.value);
+        if (formatted && formatted !== el.value) {
+          el.value = formatted;
+          if (siteData.cards[cIdx] && siteData.cards[cIdx].tiers[tIdx]) {
+            siteData.cards[cIdx].tiers[tIdx].buyPrice = formatted;
+          }
+          setDirtyState(true);
+        }
+      };
       el.addEventListener("input", () => {
-        const cIdx = Number(el.getAttribute("data-card"));
-        const tIdx = Number(el.getAttribute("data-tier"));
         if (siteData.cards[cIdx] && siteData.cards[cIdx].tiers[tIdx]) {
           siteData.cards[cIdx].tiers[tIdx].buyPrice = el.value;
           setDirtyState(true);
         }
+      });
+      el.addEventListener("blur", applyNormalized);
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyNormalized();
+          el.blur();
+        }
+      });
+    });
+
+    cardsEditorGrid.querySelectorAll("[data-delta-card]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cIdx = Number(btn.getAttribute("data-delta-card"));
+        const tIdx = Number(btn.getAttribute("data-delta-tier"));
+        const delta = Number(btn.getAttribute("data-delta") || 0);
+        const tier = siteData.cards[cIdx] && siteData.cards[cIdx].tiers && siteData.cards[cIdx].tiers[tIdx];
+        if (!tier || !delta) return;
+        const priceInput = cardsEditorGrid.querySelector(
+          `.tier-price-in[data-card="${cIdx}"][data-tier="${tIdx}"]`
+        );
+        const rawCurrent = priceInput ? priceInput.value : tier.buyPrice;
+        const baseVnd = parseAdminPriceToVnd(rawCurrent) ?? 0;
+        const nextVnd = Math.max(1000, baseVnd + delta);
+        const formatted = formatAdminVnd(nextVnd);
+        tier.buyPrice = formatted;
+        if (priceInput) {
+          priceInput.value = formatted;
+        }
+        setDirtyState(true);
       });
     });
 
@@ -279,6 +385,23 @@
   }
 
   function collectFormIntoData() {
+    if (Array.isArray(siteData.cards)) {
+      siteData.cards.forEach((card, cIdx) => {
+        if (!Array.isArray(card.tiers)) return;
+        card.tiers.forEach((tier, tIdx) => {
+          if (!tier) return;
+          const normalized = normalizeAdminVndPrice(tier.buyPrice);
+          tier.buyPrice = normalized;
+          const inputEl =
+            cardsEditorGrid &&
+            cardsEditorGrid.querySelector(`.tier-price-in[data-card="${cIdx}"][data-tier="${tIdx}"]`);
+          if (inputEl && inputEl.value !== normalized) {
+            inputEl.value = normalized;
+          }
+        });
+      });
+    }
+
     siteData.shopStatus = {
       isBuying: shopBuyingToggle.checked,
       onlineText: shopOnlineText.value.trim(),
@@ -364,11 +487,16 @@
     e.returnValue = "";
   });
 
-  loginForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  async function authenticateAndOpenDashboard(pwd, options) {
+    const silentOnFail = Boolean(options && options.silentOnFail);
+    const submitLabelEl = loginSubmitBtn && loginSubmitBtn.querySelector("span");
+    const defaultBtnLabel = "Đăng nhập Quản trị";
+
     loginError.style.display = "none";
     loginSubmitBtn.disabled = true;
-    const pwd = passwordInput.value;
+    if (submitLabelEl) {
+      submitLabelEl.textContent = silentOnFail ? "Đang khôi phục phiên đăng nhập..." : "Đang xác thực...";
+    }
 
     try {
       const resp = await fetch("/api/config", {
@@ -378,12 +506,16 @@
       });
       const json = await resp.json();
       if (!resp.ok || !json.ok) {
-        loginError.textContent = json.error || "Đăng nhập thất bại!";
-        loginError.style.display = "block";
-        return;
+        setSavedSessionPassword("");
+        if (!silentOnFail) {
+          loginError.textContent = json.error || "Đăng nhập thất bại!";
+          loginError.style.display = "block";
+        }
+        return false;
       }
 
       adminPassword = pwd;
+      setSavedSessionPassword(pwd);
       loginScreen.style.display = "none";
       dashboard.style.display = "block";
       cardsEditorGrid.innerHTML = Array.from({ length: 4 })
@@ -406,12 +538,24 @@
         : configRevision ? "" : "Chưa tải được cấu hình mới nhất. Hãy tải lại trang quản trị trước khi sửa.";
       saveAllBtn.disabled = Boolean(saveDisabledReason);
       populateFormFromData();
+      return true;
     } catch (_) {
-      loginError.textContent = "Không kết nối được API (/api/config). Hãy chạy qua server hoặc Vercel.";
-      loginError.style.display = "block";
+      if (!silentOnFail) {
+        loginError.textContent = "Không kết nối được API (/api/config). Hãy chạy qua server hoặc Vercel.";
+        loginError.style.display = "block";
+      }
+      return false;
     } finally {
       loginSubmitBtn.disabled = false;
+      if (submitLabelEl) {
+        submitLabelEl.textContent = defaultBtnLabel;
+      }
     }
+  }
+
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await authenticateAndOpenDashboard(passwordInput.value, { silentOnFail: false });
   });
 
   logoutBtn.addEventListener("click", () => {
@@ -420,6 +564,7 @@
     }
     setDirtyState(false);
     adminPassword = "";
+    setSavedSessionPassword("");
     passwordInput.value = "";
     dashboard.style.display = "none";
     loginScreen.style.display = "flex";
@@ -453,6 +598,9 @@
       });
       const json = await resp.json();
       if (!resp.ok || !json.ok) {
+        if (resp.status === 401) {
+          setSavedSessionPassword("");
+        }
         const message = json.error || "Lỗi khi lưu cấu hình!";
         setSaveHint(message, "#fca5a5");
         showToast(message, true);
@@ -472,4 +620,9 @@
       saveAllBtn.innerHTML = originalHtml;
     }
   });
+
+  const savedSessionPwd = getSavedSessionPassword();
+  if (savedSessionPwd) {
+    authenticateAndOpenDashboard(savedSessionPwd, { silentOnFail: true });
+  }
 })();

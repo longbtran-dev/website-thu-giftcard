@@ -1797,6 +1797,7 @@ body {
 .format-checker-result[hidden],
 .format-checker-clear[hidden],
 .control-btn[hidden],
+.faq-panel[hidden],
 .tour-root[hidden],
 [data-buying-only][hidden] {
   display: none !important;
@@ -4263,6 +4264,144 @@ body {
 
 .why-card p strong {
   color: var(--text-primary);
+}
+
+/* STEP 4: COLLAPSIBLE FAQ ACCORDION */
+.faq-block {
+  margin-top: 28px;
+  margin-bottom: 24px;
+}
+
+.faq-header {
+  margin-bottom: 13px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--specular-top);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.faq-item:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.faq-item.is-open {
+  background: #151820;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.faq-trigger {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  padding: 13px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.faq-trigger:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.65);
+  outline-offset: -2px;
+}
+
+.faq-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.faq-q-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.faq-item.is-open .faq-q-badge {
+  background: rgba(46, 189, 107, 0.14);
+  border-color: rgba(46, 189, 107, 0.36);
+  color: #86efac;
+}
+
+.faq-question {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.faq-chevron {
+  color: var(--text-secondary);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+
+.faq-item.is-open .faq-chevron {
+  transform: rotate(180deg);
+  color: #ffffff;
+}
+
+.faq-panel {
+  padding: 0 16px 15px 53px;
+}
+
+.faq-panel p {
+  font-size: 14.2px;
+  color: #cbd5e1;
+  line-height: 1.62;
+}
+
+.faq-panel p strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.faq-panel code {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border-color);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+@media (max-width: 640px) {
+  .faq-trigger {
+    padding: 12px 13px;
+  }
+  .faq-question {
+    font-size: 14px;
+  }
+  .faq-panel {
+    padding: 0 13px 13px 13px;
+  }
 }
 
 /* BOTTOM CTA BANNER */
