@@ -34,8 +34,14 @@
         <span id="global-status-dot" class="pulse-dot"></span>
         <span id="global-status-text">HỆ THỐNG ĐANG MỞ THU — TIẾP NHẬN MÃ & THANH TOÁN NHANH QUA ZALO / FACEBOOK</span>
       </div>
-      <div class="top-quick-rule">
-        <span>Tỷ giá niêm yết công khai • Gửi thẳng theo hướng dẫn, không cần nhắn hỏi trước</span>
+      <div class="top-status-right">
+        <div class="top-quick-rule">
+          <span>Tỷ giá niêm yết công khai • Gửi thẳng theo hướng dẫn, không cần nhắn hỏi trước</span>
+        </div>
+        <button type="button" id="start-tour-btn" class="tour-trigger-btn" title="Xem hướng dẫn nhanh chức năng từng khu vực trên web">
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span>Hướng dẫn dùng web</span>
+        </button>
       </div>
     </div>
   </div>
@@ -95,7 +101,7 @@
 
   <main class="container main-content">
     <!-- MỤC 01: BẢNG GIÁ & CHỌN LOẠI THẺ -->
-    <section class="section-block">
+    <section id="pricing-section" class="section-block">
       <div class="section-header">
         <div>
           <span class="section-kicker">01 / Danh mục & Tỷ giá</span>
@@ -187,7 +193,7 @@
         </div>
       </div>
 
-      <div class="code-player-wrapper">
+      <div id="code-player-box" class="code-player-wrapper">
         <!-- Banner Empty/Paused State tinh tế khi riêng thẻ đang chọn tạm ngưng thu -->
         <div id="stage-paused-card-banner" class="paused-card-banner" hidden>
           <div class="paused-card-banner-left">
@@ -308,7 +314,7 @@
             </div>
           </section>
 
-          <div class="stage-container">
+          <div id="stage-container-box" class="stage-container">
             <div class="stage-step-banner">
               <span id="stage-step-badge" class="stage-step-badge">BƯỚC 1/8</span>
               <p id="stage-window-title" class="stage-step-caption">Đang tải hướng dẫn...</p>
@@ -471,6 +477,27 @@
           <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           <span id="popup-confirm-text">Xác nhận & Xem bảng giá thu mua</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HƯỚNG DẪN LÀM QUEN GIAO DIỆN TỪNG KHU VỰC CHO NGƯỜI MỚI (SPOTLIGHT TUTORIAL) -->
+  <div id="onboarding-tour" class="tour-root" hidden role="dialog" aria-modal="true" aria-labelledby="tour-step-title">
+    <div id="tour-backdrop" class="tour-backdrop"></div>
+    <div id="tour-spotlight" class="tour-spotlight" aria-hidden="true"></div>
+    <div id="tour-popover" class="tour-popover">
+      <div class="tour-popover-head">
+        <span id="tour-step-counter" class="tour-step-counter">Khu vực 1 / 4</span>
+        <button type="button" id="tour-skip-btn" class="tour-skip-btn">Bỏ qua ✕</button>
+      </div>
+      <h3 id="tour-step-title" class="tour-step-title">1. Xem tỷ giá & Chọn loại thẻ</h3>
+      <p id="tour-step-desc" class="tour-step-desc"></p>
+      <div class="tour-popover-foot">
+        <div id="tour-dots" class="tour-dots" aria-hidden="true"></div>
+        <div class="tour-nav-btns">
+          <button type="button" id="tour-prev-btn" class="control-btn">Trước</button>
+          <button type="button" id="tour-next-btn" class="control-btn control-btn-primary">Tiếp theo →</button>
+        </div>
       </div>
     </div>
   </div>

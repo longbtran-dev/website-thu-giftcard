@@ -1,5 +1,13 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Gộp Bảng Tính Theo 4 Thương Hiệu, Tự Cuộn Xuống Hướng Dẫn & Spotlight Tutorial Cho Người Mới
+- **Gộp Bảng tính nhanh tổng tiền theo đúng 4 ô thương hiệu (`styles.css`, `app.js`):**
+  - Chuyển bố cục `#payout-calc-rows` sang lưới 4 cột đồng bộ ngay dưới 4 thẻ bảng giá; các thẻ có nhiều mệnh giá (như Jollibee `100.000đ` & `200.000đ`, Roblox `840` & `1050`) hiển thị thành các hàng cộng trừ riêng ngay bên trong cùng 1 ô thương hiệu thay vì tách sang ô rời.
+- **Tự động lướt mượt xuống khu vực Hướng dẫn (`app.js`):**
+  - Bấm chọn bất kỳ thẻ nào trên Bảng giá (kể cả trên máy tính) sẽ tự động cuộn mượt thẳng xuống khung **02 / Mô phỏng trực quan**; bấm chuyển các bước `B1..B8` hoặc `Trước` / `Tiếp` / `Xem lại` khi màn hình mô phỏng đang khuất cũng tự căn mượt khung hướng dẫn vào tầm nhìn.
+- **Tính năng Hướng dẫn dùng web — Spotlight Tutorial 4 bước (`index.html`, `styles.css`, `app.js`):**
+  - Bổ sung hệ thống khoanh sáng trực quan 4 khu vực chính (Bảng giá & Bảng tính → Màn hình mô phỏng → Cần gửi gì? & Ô dán thử mã → Mở Zalo/FB gửi thẳng), tự mở 1 lần cho người mới ngay sau khi xác nhận Pop-up nội quy (Pop-up nội quy vẫn giữ nguyên bắt buộc mỗi lần tải trang) kèm nút **Hướng dẫn dùng web** trên thanh đầu trang để xem lại bất kỳ lúc nào.
+
 ## [2026-12-04] — Nâng Cấp Hướng Dẫn Gửi Thẳng Mã `UB` Jollibee, Kiểm Tra Định Dạng Offline, Bảng Tính Nhiều Thẻ, Preset `/admin` & Open Graph
 - **Làm nổi bật luồng sao chép & gửi thẳng mã `UB...` của Jollibee (`app.js`, `styles.css`, `data.json`, `config.js`):**
   - Ở **Bước 6 (`Sao chép mã UB / Mở tiếp`)**, con trỏ chuột mô phỏng bấm **Copy trực tiếp mã `UB100K6B213CE`** trước kèm thông báo xanh xác nhận có thể qua Zalo/Facebook gửi thẳng mã này ngay, sau đó mới chỉ xuống lựa chọn mở tiếp sang trang UrBox.

@@ -163,6 +163,22 @@
   const payoutCalcReset = document.getElementById("payout-calc-reset");
   const calcQuantities = new Map();
   const vndNumberFormatter = new Intl.NumberFormat("vi-VN");
+
+  const startTourBtn = document.getElementById("start-tour-btn");
+  const tourRoot = document.getElementById("onboarding-tour");
+  const tourBackdrop = document.getElementById("tour-backdrop");
+  const tourSpotlight = document.getElementById("tour-spotlight");
+  const tourPopover = document.getElementById("tour-popover");
+  const tourStepCounter = document.getElementById("tour-step-counter");
+  const tourStepTitle = document.getElementById("tour-step-title");
+  const tourStepDesc = document.getElementById("tour-step-desc");
+  const tourDots = document.getElementById("tour-dots");
+  const tourPrevBtn = document.getElementById("tour-prev-btn");
+  const tourNextBtn = document.getElementById("tour-next-btn");
+  const tourSkipBtn = document.getElementById("tour-skip-btn");
+  const TOUR_STORAGE_KEY = "giftcard_ui_tour_seen_v1";
+  let isTourActive = false;
+  let activeTourStepIndex = 0;
   const sendContactLinks = document.getElementById("send-contact-links");
   const sendUnavailable = document.getElementById("send-unavailable");
   const dontSendList = document.getElementById("dont-send-list");
@@ -2444,29 +2460,44 @@
     cards.forEach((card) => {
       const canBuy = isCardBuying(card);
       const tiers = Array.isArray(card.tiers) ? card.tiers : [];
+      const brandCard = document.createElement("div");
+
+      const checkCardHasQty = () =>
+        tiers.some((_, idx) => (calcQuantities.get(`${card.id}::${idx}`) || 0) > 0);
+
+      brandCard.className = `calc-brand-card ${canBuy && checkCardHasQty() ? "has-qty" : ""} ${!canBuy ? "is-paused" : ""}`;
+      brandCard.innerHTML = `
+        <div class="calc-brand-head">
+          <div class="calc-brand-head-left">
+            <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="" width="24" height="24" decoding="async" class="calc-tier-thumb" />
+            <span class="calc-brand-title">${escapeHtml(card.name)}</span>
+          </div>
+          ${!canBuy ? `<span class="calc-paused-tag">Tạm ngưng</span>` : ""}
+        </div>
+        <div class="calc-brand-tiers"></div>
+      `;
+
+      const tiersContainer = brandCard.querySelector(".calc-brand-tiers");
       tiers.forEach((tier, tIdx) => {
         const key = `${card.id}::${tIdx}`;
         const qty = canBuy ? calcQuantities.get(key) || 0 : 0;
         const unitVnd = parseVndPrice(tier && tier.buyPrice);
-        const row = document.createElement("div");
-        row.className = `calc-tier-item ${qty > 0 ? "has-qty" : ""} ${!canBuy ? "is-paused" : ""}`;
-        row.innerHTML = `
-          <div class="calc-tier-left">
-            <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="" width="26" height="26" decoding="async" class="calc-tier-thumb" />
-            <div class="calc-tier-info">
-              <div class="calc-tier-name">${escapeHtml(card.shortName || card.name)} • ${escapeHtml(tier && tier.label)}</div>
-              <div class="calc-tier-price">${canBuy ? `${escapeHtml(tier && tier.buyPrice)} / thẻ` : "Đang tạm ngưng thu"}</div>
-            </div>
+        const line = document.createElement("div");
+        line.className = `calc-tier-line ${qty > 0 ? "has-qty" : ""}`;
+        line.innerHTML = `
+          <div class="calc-tier-info">
+            <div class="calc-tier-name">${escapeHtml(tier && tier.label)}</div>
+            <div class="calc-tier-price">${escapeHtml(tier && tier.buyPrice)}</div>
           </div>
           <div class="calc-stepper">
-            <button type="button" class="calc-step-btn" data-step="-1" aria-label="Giảm số lượng" ${qty <= 0 || !canBuy ? "disabled" : ""}>−</button>
+            <button type="button" class="calc-step-btn" data-step="-1" aria-label="Giảm ${escapeHtml(tier && tier.label)}" ${qty <= 0 || !canBuy ? "disabled" : ""}>−</button>
             <span class="calc-qty-val">${qty}</span>
-            <button type="button" class="calc-step-btn" data-step="1" aria-label="Tăng số lượng" ${!canBuy || unitVnd <= 0 ? "disabled" : ""}>+</button>
+            <button type="button" class="calc-step-btn" data-step="1" aria-label="Tăng ${escapeHtml(tier && tier.label)}" ${!canBuy || unitVnd <= 0 ? "disabled" : ""}>+</button>
           </div>
         `;
 
-        const [minusBtn, plusBtn] = row.querySelectorAll(".calc-step-btn");
-        const qtySpan = row.querySelector(".calc-qty-val");
+        const [minusBtn, plusBtn] = line.querySelectorAll(".calc-step-btn");
+        const qtySpan = line.querySelector(".calc-qty-val");
         const adjust = (delta) => {
           if (!canBuy) return;
           const current = calcQuantities.get(key) || 0;
@@ -2475,13 +2506,16 @@
           else calcQuantities.set(key, next);
           qtySpan.textContent = String(next);
           minusBtn.disabled = next <= 0;
-          row.classList.toggle("has-qty", next > 0);
+          line.classList.toggle("has-qty", next > 0);
+          brandCard.classList.toggle("has-qty", checkCardHasQty());
           updatePayoutSummaryUI();
         };
         minusBtn.addEventListener("click", () => adjust(-1));
         plusBtn.addEventListener("click", () => adjust(1));
-        payoutCalcRows.appendChild(row);
+        tiersContainer.appendChild(line);
       });
+
+      payoutCalcRows.appendChild(brandCard);
     });
 
     updatePayoutSummaryUI();
@@ -2763,6 +2797,20 @@
     if (stageGestureHint) stageGestureHint.hidden = isFinalScene;
   }
 
+  function scrollGuideIntoView(forceAlignTop) {
+    if (!playerSectionEl || isModalBlocking || isTourActive) return;
+    const playerBox = document.getElementById("code-player-box") || playerSectionEl;
+    if (forceAlignTop) {
+      const target = window.innerHeight < 860 ? playerBox : playerSectionEl;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    const boxRect = playerBox.getBoundingClientRect();
+    if (boxRect.top > 95 || boxRect.top < -80) {
+      playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function selectCard(cardIdx, scrollToPlayer) {
     const cards = Array.isArray(config.cards) ? config.cards : [];
     if (!cards.length) return;
@@ -2770,9 +2818,7 @@
     const changedCard = nextIdx !== activeCardIndex;
 
     if (!changedCard && activeSceneIndex === 0) {
-      if (scrollToPlayer && window.innerWidth < 900 && playerSectionEl) {
-        playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      scrollGuideIntoView(Boolean(scrollToPlayer));
       return;
     }
 
@@ -2803,9 +2849,7 @@
     renderPlayerState(true);
     updateProgressBar();
 
-    if (scrollToPlayer && window.innerWidth < 900 && playerSectionEl) {
-      playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    scrollGuideIntoView(Boolean(scrollToPlayer));
   }
 
   function setScene(sceneIdx, animateManual) {
@@ -2832,6 +2876,10 @@
     progressPercent = 0;
     renderPlayerState(Boolean(animateManual), preReadSceneMetrics);
     updateProgressBar();
+
+    if (animateManual) {
+      scrollGuideIntoView(false);
+    }
   }
 
   function updateProgressBar() {
@@ -2842,7 +2890,7 @@
   function startAutoLoop() {
     if (timerId) clearInterval(timerId);
     timerId = setInterval(() => {
-      if (!isPlaying || isModalBlocking || document.hidden) return;
+      if (!isPlaying || isModalBlocking || isTourActive || document.hidden) return;
       const duration = getCurrentSceneDuration();
       progressPercent += (TICK_MS / duration) * 100;
       if (progressPercent >= 100) {
@@ -3092,6 +3140,205 @@
     }
   }
 
+  // ============================================================================
+  // SPOTLIGHT TUTORIAL 4 BƯỚC CHO NGƯỜI MỚI TRUY CẬP (KHÔNG CHẶN KHÁCH QUEN)
+  // ============================================================================
+  const TOUR_STEPS = [
+    {
+      getTarget: () => document.getElementById("pricing-section") || pricingGrid,
+      title: "1. Bảng giá & Tính nhanh tổng tiền",
+      desc: "Xem trạng thái Đang thu và tỷ giá từng thẻ. Nhấn vào thẻ bạn muốn bán để lướt thẳng xuống hướng dẫn của thẻ đó (nếu bán nhiều mã cùng lúc, mở thanh Tính nhanh tổng tiền ngay bên dưới)."
+    },
+    {
+      getTarget: () => document.getElementById("stage-container-box") || playerSectionEl,
+      title: "2. Màn hình mô phỏng từng bước",
+      desc: "Khung trình duyệt này làm mẫu tự động cách lấy đúng Mã thẻ hoặc Đường dẫn nhận quà từ Microsoft Rewards. Bạn có thể bấm từng nút B1, B2... trên thanh ngang để xem kỹ từng thao tác."
+    },
+    {
+      getTarget: () => sendChecklistEl,
+      title: "3. Đối chiếu Cần gửi gì? & Kiểm tra mã",
+      desc: "Chọn chế độ Lần đầu hoặc Đã từng giao dịch để biết chính xác thông tin cần gửi. Trước khi nhắn cho shop, bạn có thể dán thử Link/Mã vừa chép vào ô kiểm tra để web báo đúng hay sai ngay tại chỗ."
+    },
+    {
+      getTarget: () =>
+        sendContactLinks && !sendContactLinks.hidden
+          ? sendContactLinks
+          : document.querySelector(".hero-contact-box"),
+      title: "4. Mở Zalo / Facebook gửi thẳng ngay",
+      desc: "Khi đã lấy đúng Link/Mã, bấm Mở Zalo hoặc Mở Facebook và gửi thẳng theo thứ tự hướng dẫn — không cần nhắn hỏi trước hay chờ phản hồi mới gửi mã."
+    }
+  ];
+
+  function hasSeenOnboardingTour() {
+    try {
+      return window.localStorage.getItem(TOUR_STORAGE_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markOnboardingTourSeen() {
+    try {
+      window.localStorage.setItem(TOUR_STORAGE_KEY, "1");
+    } catch (_) {}
+  }
+
+  let tourPositionRaf = 0;
+  function updateTourGeometry() {
+    if (!isTourActive || !tourSpotlight || !tourPopover) return;
+    const step = TOUR_STEPS[activeTourStepIndex];
+    const target = step && step.getTarget ? step.getTarget() : null;
+    if (!target) return;
+
+    const pad = 7;
+    const rect = target.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const top = Math.max(8, rect.top - pad);
+    const left = Math.max(8, rect.left - pad);
+    const right = Math.min(vw - 8, rect.right + pad);
+    const bottom = Math.min(vh - 8, rect.bottom + pad);
+    const width = Math.max(40, right - left);
+    const height = Math.max(36, bottom - top);
+
+    tourSpotlight.style.top = `${top}px`;
+    tourSpotlight.style.left = `${left}px`;
+    tourSpotlight.style.width = `${width}px`;
+    tourSpotlight.style.height = `${height}px`;
+
+    const popRect = tourPopover.getBoundingClientRect();
+    const popW = popRect.width || Math.min(370, vw - 24);
+    const popH = popRect.height || 185;
+
+    let popLeft = left + width / 2 - popW / 2;
+    popLeft = Math.max(12, Math.min(vw - popW - 12, popLeft));
+
+    let popTop;
+    if (bottom + 14 + popH <= vh - 12) {
+      popTop = bottom + 14;
+    } else if (top - 14 - popH >= 12) {
+      popTop = top - 14 - popH;
+    } else {
+      popTop = Math.max(12, vh - popH - 16);
+    }
+
+    tourPopover.style.left = `${popLeft}px`;
+    tourPopover.style.top = `${popTop}px`;
+  }
+
+  function scheduleTourGeometrySync() {
+    if (!isTourActive || tourPositionRaf) return;
+    tourPositionRaf = requestAnimationFrame(() => {
+      tourPositionRaf = 0;
+      updateTourGeometry();
+    });
+  }
+
+  function renderTourStep(stepIdx) {
+    if (!tourRoot || !TOUR_STEPS.length) return;
+    activeTourStepIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, stepIdx));
+    const step = TOUR_STEPS[activeTourStepIndex];
+    const isLast = activeTourStepIndex === TOUR_STEPS.length - 1;
+
+    if (tourStepCounter) {
+      tourStepCounter.textContent = `Khu vực ${activeTourStepIndex + 1} / ${TOUR_STEPS.length}`;
+    }
+    if (tourStepTitle) tourStepTitle.textContent = step.title;
+    if (tourStepDesc) tourStepDesc.textContent = step.desc;
+    if (tourPrevBtn) tourPrevBtn.hidden = activeTourStepIndex === 0;
+    if (tourNextBtn) tourNextBtn.textContent = isLast ? "Hoàn tất ✓" : "Tiếp theo →";
+
+    if (tourDots) {
+      tourDots.innerHTML = TOUR_STEPS.map(
+        (_, i) => `<span class="tour-dot ${i === activeTourStepIndex ? "active" : ""}"></span>`
+      ).join("");
+    }
+
+    const target = step.getTarget ? step.getTarget() : null;
+    if (target) {
+      const rect = target.getBoundingClientRect();
+      const tallTarget = rect.height > window.innerHeight * 0.68;
+      if (rect.top < 56 || rect.bottom > window.innerHeight - 24) {
+        target.scrollIntoView({ behavior: "smooth", block: tallTarget ? "start" : "center" });
+      }
+    }
+
+    updateTourGeometry();
+    setTimeout(scheduleTourGeometrySync, 280);
+  }
+
+  function startOnboardingTour() {
+    if (!tourRoot || isModalBlocking) return;
+    markOnboardingTourSeen();
+    isTourActive = true;
+    tourRoot.hidden = false;
+    renderTourStep(0);
+    requestAnimationFrame(() => {
+      if (tourNextBtn) tourNextBtn.focus({ preventScroll: true });
+    });
+  }
+
+  function closeOnboardingTour() {
+    if (!tourRoot || !isTourActive) return;
+    isTourActive = false;
+    tourRoot.hidden = true;
+    markOnboardingTourSeen();
+  }
+
+  function initOnboardingTourEvents() {
+    if (!tourRoot) return;
+    if (startTourBtn) {
+      startTourBtn.addEventListener("click", () => {
+        if (isModalBlocking) return;
+        startOnboardingTour();
+      });
+    }
+    if (tourSkipBtn) {
+      tourSkipBtn.addEventListener("click", closeOnboardingTour);
+    }
+    if (tourBackdrop) {
+      tourBackdrop.addEventListener("click", closeOnboardingTour);
+    }
+    if (tourPrevBtn) {
+      tourPrevBtn.addEventListener("click", () => {
+        if (activeTourStepIndex > 0) {
+          renderTourStep(activeTourStepIndex - 1);
+        }
+      });
+    }
+    if (tourNextBtn) {
+      tourNextBtn.addEventListener("click", () => {
+        if (activeTourStepIndex < TOUR_STEPS.length - 1) {
+          renderTourStep(activeTourStepIndex + 1);
+        } else {
+          closeOnboardingTour();
+        }
+      });
+    }
+
+    window.addEventListener("scroll", scheduleTourGeometrySync, { passive: true });
+    window.addEventListener("resize", scheduleTourGeometrySync, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (!isTourActive || isModalBlocking) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeOnboardingTour();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (activeTourStepIndex < TOUR_STEPS.length - 1) {
+          renderTourStep(activeTourStepIndex + 1);
+        } else {
+          closeOnboardingTour();
+        }
+      } else if (e.key === "ArrowLeft" && activeTourStepIndex > 0) {
+        e.preventDefault();
+        renderTourStep(activeTourStepIndex - 1);
+      }
+    });
+  }
+
   function initEntryPopupEvents() {
     if (!entryModal || !popupAgreeInput || !popupConfirmBtn) return;
 
@@ -3141,6 +3388,10 @@
           if (togglePlayBtn) {
             togglePlayBtn.focus({ preventScroll: true });
           }
+        } else if (!hasSeenOnboardingTour()) {
+          setTimeout(() => {
+            startOnboardingTour();
+          }, 180);
         } else {
           const activeCardBtn = pricingGrid && pricingGrid.querySelector(".price-card.active");
           if (activeCardBtn) activeCardBtn.focus({ preventScroll: true });
@@ -3218,6 +3469,7 @@
   renderPayoutCalculator();
   initPayoutCalculatorEvents();
   initFormatCheckerEvents();
+  initOnboardingTourEvents();
   renderGuideDetails(config.cards?.[activeCardIndex]);
   syncActiveGuideShareMeta(false);
   sendCustomerMode.addEventListener("change", () => {
