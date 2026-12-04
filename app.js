@@ -2671,8 +2671,8 @@
       };
     }
 
-    // Kiểm tra mã Jollibee UB chuẩn thực tế: UB + mệnh giá (VD: 100K, 200K) + đúng 7 ký tự hệ thập lục phân [0-9A-F]
-    if (/^UB/i.test(trimmed)) {
+    // Kiểm tra mã Jollibee UB chuẩn thực tế: UB + mệnh giá (VD: 100K, 200K) + đúng 7 ký tự hệ thập lục phân [0-9A-F] (không chứa dấu '-')
+    if (/^UB/i.test(trimmed) && !trimmed.includes("-")) {
       if (/x{3,}/i.test(trimmed)) {
         return {
           type: "warn",
@@ -2786,7 +2786,7 @@
       };
     }
 
-    // Kiểm tra mã Overwatch & Roblox: dùng chung cấu trúc các cụm chữ-số phân tách bằng dấu gạch ngang (-)
+    // Kiểm tra mã Overwatch (5 cụm 4-4-5-4-4) & Roblox (3 cụm 5-5-5 / 4 cụm 4-4-4-4)
     if (/^(?:X{3,}-)+X{3,}$/i.test(trimmed)) {
       return {
         type: "warn",
@@ -2795,32 +2795,69 @@
       };
     }
 
+    const OVERWATCH_CODE_RE = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{5}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i;
+    const ROBLOX_PIN_RE = /^(?:[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}|[A-Z0-9]{4}(?:-[A-Z0-9]{4}){2,3}|\d{3}-\d{3}-\d{4})$/i;
+
     if (trimmed.includes("-")) {
-      if (/^[A-Z0-9]{4,6}(?:-[A-Z0-9]{4,6}){2,4}$/i.test(trimmed)) {
+      const isOverwatchCode = OVERWATCH_CODE_RE.test(trimmed);
+      const isRobloxPin = ROBLOX_PIN_RE.test(trimmed);
+
+      if (isOverwatchCode) {
         if (activeCardId === "roblox") {
           return {
-            type: "ok",
-            kind: "roblox_pin",
-            text: `Đúng chuẩn Mã PIN Roblox (${trimmed.toUpperCase()})! Nhớ gửi kèm đủ 2 ảnh xác thực (Order detail Web MS + Email Microsoft).`
-          };
-        }
-        if (activeCardId === "overwatch") {
-          return {
-            type: "ok",
-            kind: "overwatch_code",
-            text: `Đúng chuẩn Mã Code Overwatch (${trimmed.toUpperCase()})! Bạn có thể gửi thẳng mã này kèm SĐT (lần đầu) và ảnh QR ngân hàng.`
+            type: "warn",
+            kind: "overwatch_on_roblox_tab",
+            text: `Đây là cấu trúc Mã Code 5 cụm (4-4-5-4-4) của Overwatch Coins (${trimmed.toUpperCase()}), không phải Mã PIN Roblox! Hãy chuyển sang mục Overwatch Coins hoặc kiểm tra lại đơn.`
           };
         }
         return {
           type: "ok",
-          kind: "hyphen_code",
-          text: `Đúng chuẩn mã thẻ có gạch ngang (${trimmed.toUpperCase()})! (Nếu là Roblox nhớ gửi kèm 2 ảnh xác thực Web MS + Email Microsoft).`
+          kind: "overwatch_code",
+          text:
+            activeCardId === "overwatch" || !activeCardId
+              ? `Đúng chuẩn Mã Code Overwatch (${trimmed.toUpperCase()} — đủ 5 cụm 4-4-5-4-4)! Bạn có thể gửi thẳng mã này kèm SĐT (lần đầu) và ảnh QR ngân hàng.`
+              : `Đúng chuẩn Mã Code Overwatch 5 cụm 4-4-5-4-4 (${trimmed.toUpperCase()}) — lưu ý hiện bạn đang mở mục thẻ khác, nhưng mã này hoàn toàn hợp lệ!`
         };
       }
+
+      if (isRobloxPin) {
+        if (activeCardId === "overwatch") {
+          return {
+            type: "warn",
+            kind: "roblox_on_overwatch_tab",
+            text: `Đây là cấu trúc Mã PIN Roblox (${trimmed.toUpperCase()}), không phải Mã Code 5 cụm (4-4-5-4-4) của Overwatch Coins! Mã Overwatch chuẩn gồm 5 cụm như NDWW-8LLF-P8P9G-L8QW-85XR.`
+          };
+        }
+        return {
+          type: "ok",
+          kind: "roblox_pin",
+          text:
+            activeCardId === "roblox" || !activeCardId
+              ? `Đúng chuẩn Mã PIN Roblox (${trimmed.toUpperCase()})! Nhớ gửi kèm đủ 2 ảnh xác thực (Order detail Web MS + Email Microsoft).`
+              : `Đúng chuẩn Mã PIN Roblox (${trimmed.toUpperCase()}) — lưu ý hiện bạn đang mở mục thẻ khác, nếu gửi Roblox nhớ kèm đủ 2 ảnh xác thực!`
+        };
+      }
+
+      if (activeCardId === "overwatch") {
+        return {
+          type: "warn",
+          kind: "overwatch_code_malformed",
+          text: "Mã Overwatch chưa đúng cấu trúc chuẩn: Chuẩn từ Microsoft Rewards gồm đúng 5 cụm theo thứ tự 4-4-5-4-4 ký tự (cụm giữa 5 ký tự, 4 cụm còn lại 4 ký tự — VD: NDWW-8LLF-P8P9G-L8QW-85XR). Hãy kiểm tra xem có copy thiếu hay dư ký tự không!"
+        };
+      }
+
+      if (activeCardId === "roblox") {
+        return {
+          type: "warn",
+          kind: "roblox_pin_malformed",
+          text: "Mã PIN Roblox chưa đúng cấu trúc chuẩn (chuẩn từ Microsoft Rewards gồm 3 cụm 5-5-5 ký tự — VD: NKLH2-BPRER-88W8N). Hãy nhấn nút Copy trong Order detail để chép trọn vẹn!"
+        };
+      }
+
       return {
         type: "warn",
         kind: "hyphen_code_malformed",
-        text: "Mã có dấu gạch ngang nhưng bị thiếu cụm hoặc lẻ ký tự (chuẩn gồm 3–5 cụm ký tự phân tách bởi dấu '-', VD: NDWW-8LLF-P8P9G-L8QW-85XR hoặc NKLH2-BPRER-88W8N). Hãy nhấn nút Copy trong Order detail để chép trọn vẹn!"
+        text: "Mã có dấu gạch ngang nhưng bị thiếu cụm hoặc sai số ký tự (Overwatch chuẩn 5 cụm 4-4-5-4-4; Roblox chuẩn 3 cụm 5-5-5). Hãy nhấn nút Copy trong Order detail để chép trọn vẹn!"
       };
     }
 
@@ -2828,7 +2865,10 @@
       return {
         type: "warn",
         kind: "missing_hyphens",
-        text: "Mã thiếu dấu gạch ngang (-): Mã Overwatch và Roblox từ Microsoft Rewards luôn có dấu '-' ngăn cách các cụm ký tự. Hãy dùng nút Copy trong Order detail để sao chép nguyên bản!"
+        text:
+          activeCardId === "overwatch"
+            ? "Mã thiếu dấu gạch ngang (-): Mã Overwatch chuẩn gồm 5 cụm 4-4-5-4-4 ngăn cách bởi dấu '-' (VD: NDWW-8LLF-P8P9G-L8QW-85XR). Hãy dùng nút Copy trong Order detail để sao chép nguyên bản!"
+            : "Mã thiếu dấu gạch ngang (-): Mã Overwatch (4-4-5-4-4) và Roblox (5-5-5) từ Microsoft Rewards luôn có dấu '-' ngăn cách các cụm ký tự. Hãy dùng nút Copy trong Order detail để sao chép nguyên bản!"
       };
     }
 
@@ -2840,7 +2880,11 @@
   }
 
   function evaluateVoucherFormat(rawValue, activeCardId) {
-    const trimmed = String(rawValue || "").trim();
+    const trimmed = String(rawValue || "")
+      .replace(/[\u200B-\u200D\uFEFF\u2060]/g, "")
+      .replace(/\u00A0/g, " ")
+      .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
+      .trim();
     if (!trimmed) return null;
 
     if (

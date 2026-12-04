@@ -1,5 +1,8 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Chuẩn Hóa Riêng Cấu Trúc Mã Overwatch Coins Đúng `5` Cụm `4-4-5-4-4`
+- Cập nhật `evaluateVoucherFormat()` và `evaluateSingleVoucherToken()` trong `app.js`: tách riêng quy tắc kiểm tra **Overwatch Coins** bắt buộc khớp đúng 5 cụm **`4-4-5-4-4`** (`^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{5}-[A-Z0-9]{4}-[A-Z0-9]{4}$`, cụm giữa 5 ký tự, 4 cụm còn lại 4 ký tự), phân biệt rõ với mã PIN Roblox (`5-5-5`), tránh xung đột với tiền tố `UB` khi mã có dấu `-`, đồng thời tự làm sạch ký tự khoảng trắng ẩn và dấu gạch ngang Unicode khi copy từ Excel/Sheet.
+
 ## [2026-12-04] — In Đậm Đường Dẫn UrBox & Sửa Lỗi Ngắt Nửa Chữ *Đều Được* Trên Giao Diện Điện Thoại
 - **In đậm rõ đường dẫn UrBox** trong bong bóng chat Bước 8 của Jollibee (`<strong class="chat-ub-link">https://urbox.vn/nhan-qua/2845...html</strong>`), phụ đề Bước 8 và thẻ nguyên tắc giao dịch.
 - **Khắc phục triệt để lỗi ngắt gãy nửa từ tiếng Việt trên điện thoại (`styles.css`, `app.js`):** Đổi `.chat-bubble` từ `word-break: break-all` sang `word-break: normal; overflow-wrap: anywhere` kết hợp `.chat-nowrap` cho cụm chữ `đều được` và `(Chỉ cung cấp ở lần đầu)`, giúp đường dẫn dài vẫn tự xuống dòng gọn trong khung nhưng từ tiếng Việt luôn nguyên vẹn không bị cắt đôi chữ; đồng thời thu gọn kích thước cụm nút trên thanh trạng thái đỉnh trang ở màn `< 640px` để không tràn ngang.

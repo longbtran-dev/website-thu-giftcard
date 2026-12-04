@@ -141,15 +141,34 @@ test("validates exact GrabMart 64-char Base64URL /activate links and catches tru
   assert.equal(evaluate("https://wogi.gifts/redeem/abc.../activate", "grabmart").type, "warn");
 });
 
-test("validates hyphenated Overwatch and Roblox codes and warns when hyphens or groups are missing", () => {
+test("validates exact Overwatch 4-4-5-4-4 codes and Roblox 5-5-5 PINs separately", () => {
   assert.equal(evaluate("https://rewards.bing.com/redeem/orderhistory", "jollibee").type, "error");
   assert.equal(evaluate("https://gift.shopmygiftcards.com/giftcards/preview/v3/key_abc", "jollibee").type, "warn");
 
-  // Mã chuẩn có dấu gạch ngang (Overwatch & Roblox dùng chung cấu trúc cụm có '-')
+  // Mã Overwatch chuẩn 5 cụm 4-4-5-4-4 (tổng 21 ký tự chữ-số + 4 dấu '-')
   assert.equal(evaluate("NDWW-8LLF-P8P9G-L8QW-85XR", "overwatch").type, "ok");
-  assert.equal(evaluate("NDWW-8LLF-P8P9G-L8QW-85XR", "roblox").type, "ok");
+  assert.equal(evaluate("UB44-77AA-99999-22BB-33CC", "overwatch").type, "ok");
+  assert.equal(evaluate("\u200BNDWW\u20138LLF\u2013P8P9G\u2013L8QW\u201385XR\u200B", "overwatch").type, "ok");
+
+  // Dán hàng loạt nhiều dòng mã Overwatch 4-4-5-4-4 từ Excel
+  const owBatch = [
+    "NDWW-8LLF-P8P9G-L8QW-85XR",
+    "K4M9-7TRQ-9PL38-4VXN-82WC",
+    "H6J3-9WKP-5QMN4-3DFG-7YTR"
+  ].join("\r\n");
+  assert.equal(evaluate(owBatch, "overwatch").type, "ok");
+
+  // Sai số ký tự trong bất kỳ cụm nào của Overwatch (4-4-4-4-4, 5-4-5-4-4, 4-4-5-4) -> warn
+  assert.equal(evaluate("NDWW-8LLF-P8P9-L8QW-85XR", "overwatch").type, "warn");
+  assert.equal(evaluate("NDWW9-8LLF-P8P9G-L8QW-85XR", "overwatch").type, "warn");
+  assert.equal(evaluate("NDWW-8LLF-P8P9G-L8QW", "overwatch").type, "warn");
+
+  // Dán nhầm PIN Roblox 3 cụm (5-5-5) vào tab Overwatch (hoặc ngược lại) -> warn nhắc đúng loại thẻ
+  assert.equal(evaluate("NKLH2-BPRER-88W8N", "overwatch").type, "warn");
+  assert.equal(evaluate("NDWW-8LLF-P8P9G-L8QW-85XR", "roblox").type, "warn");
+
+  // Mã Roblox chuẩn 3 cụm 5-5-5 trên tab Roblox -> ok
   assert.equal(evaluate("NKLH2-BPRER-88W8N", "roblox").type, "ok");
-  assert.equal(evaluate("NKLH2-BPRER-88W8N", "overwatch").type, "ok");
 
   // Thiếu dấu gạch ngang -> warn
   assert.equal(evaluate("NKLH2BPRER88W8N", "roblox").type, "warn");
