@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quản Trị Bảng Giá & Thông Báo — Admin</title>
   <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
   <link rel="preload" href="assets/fonts/quicksand-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/quicksand-vietnamese.woff2" as="font" type="font/woff2" crossorigin />
   <style>
@@ -319,6 +321,56 @@
       font-size: 14px;
     }
     .toggle-row input { width: 18px; height: 18px; accent-color: var(--green); }
+    .status-presets-wrap {
+      margin-bottom: 14px;
+      padding: 11px 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .status-presets-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .status-presets-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .preset-chip-btn {
+      background: #171a22;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .preset-chip-btn:hover {
+      background: #222734;
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .preset-chip-btn:active {
+      transform: scale(0.985);
+    }
+    .preset-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .preset-dot-green { background: #2ebd6b; box-shadow: 0 0 6px #2ebd6b; }
+    .preset-dot-blue { background: #60a5fa; }
+    .preset-dot-amber { background: #facc15; }
+    .preset-dot-red { background: #ef4444; }
     .setup-warning {
       background: rgba(245,158,11,0.14);
       border: 1px solid rgba(245,158,11,0.45);
@@ -424,6 +476,31 @@
           <input type="checkbox" id="shop-buying-toggle" />
           <span>Shop đang mở thu bình thường (Bỏ tích nếu muốn báo Tạm ngưng toàn shop)</span>
         </label>
+        <div class="status-presets-wrap">
+          <span class="status-presets-title">Chọn nhanh mẫu trạng thái 1 chạm (áp dụng xong bấm Lưu ở dưới):</span>
+          <div class="status-presets-list" id="status-presets-list">
+            <button type="button" class="preset-chip-btn" data-preset-buying="true" data-preset-online="HỆ THỐNG ĐANG MỞ THU — ĐANG ONLINE TIẾP NHẬN MÃ & THANH TOÁN NHANH TRONG 3–5 PHÚT">
+              <span class="preset-dot preset-dot-green"></span>
+              <span>Đang online (3–5 phút)</span>
+            </button>
+            <button type="button" class="preset-chip-btn" data-preset-buying="true" data-preset-online="HỆ THỐNG ĐANG MỞ THU — TIẾP NHẬN MÃ & THANH TOÁN NHANH QUA ZALO / FACEBOOK">
+              <span class="preset-dot preset-dot-blue"></span>
+              <span>Mặc định tiêu chuẩn</span>
+            </button>
+            <button type="button" class="preset-chip-btn" data-preset-buying="true" data-preset-online="ĐANG MỞ THU — BẠN CỨ GỬI SẴN MÃ + SĐT + QR, MÌNH ONLINE SẼ KIỂM TRA & THANH TOÁN NGAY">
+              <span class="preset-dot preset-dot-amber"></span>
+              <span>Ngoài giờ / Cứ gửi sẵn mã</span>
+            </button>
+            <button type="button" class="preset-chip-btn" data-preset-buying="true" data-preset-online="HỆ THỐNG ĐANG MỞ THU — GỬI THẲNG MÃ QUA ZALO / FB, THỜI GIAN XỬ LÝ DỰ KIẾN 15–30 PHÚT">
+              <span class="preset-dot preset-dot-amber"></span>
+              <span>Đang bận đơn (15–30 phút)</span>
+            </button>
+            <button type="button" class="preset-chip-btn" data-preset-buying="false" data-preset-paused="TẠM NGƯNG TIẾP NHẬN GIAO DỊCH — VUI LÒNG QUAY LẠI SAU">
+              <span class="preset-dot preset-dot-red"></span>
+              <span>Tạm ngưng toàn shop</span>
+            </button>
+          </div>
+        </div>
         <div class="grid-2">
           <div>
             <label class="field-label">Dòng chữ khi ĐANG THU (Thanh xanh đầu trang)</label>

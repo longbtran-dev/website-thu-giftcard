@@ -1,5 +1,17 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Nâng Cấp Hướng Dẫn Gửi Thẳng Mã `UB` Jollibee, Kiểm Tra Định Dạng Offline, Bảng Tính Nhiều Thẻ, Preset `/admin` & Open Graph
+- **Làm nổi bật luồng sao chép & gửi thẳng mã `UB...` của Jollibee (`app.js`, `styles.css`, `data.json`, `config.js`):**
+  - Ở **Bước 6 (`Sao chép mã UB / Mở tiếp`)**, con trỏ chuột mô phỏng bấm **Copy trực tiếp mã `UB100K6B213CE`** trước kèm thông báo xanh xác nhận có thể qua Zalo/Facebook gửi thẳng mã này ngay, sau đó mới chỉ xuống lựa chọn mở tiếp sang trang UrBox.
+  - Ở **Bước 8 (`Gửi Mã UB / Link + SĐT + QR`)**, tin nhắn đầu tiên trong khung chat minh họa gửi trực tiếp mã **`UB100K6B213CE`** kèm dòng chú thích nhận song song cả đường dẫn `urbox.vn/nhan-qua/...`.
+- **Ô kiểm tra định dạng Link / Mã offline 100% trên trình duyệt (`index.html`, `styles.css`, `app.js`):**
+  - Bổ sung `#format-checker-box` ngay trong khung **Cần gửi gì?**: cảnh báo đỏ/vàng tức thì khi khách dán nhầm link `rewards.bing.com`, link trung gian `shopmygiftcards.com` chưa mở khóa, câu hỏi dạo hoặc thiếu đuôi `/activate` của GrabMart; báo xanh xác nhận khi đúng chuẩn mã `UB...`, link `urbox.vn`, link `wogi.gifts/.../activate`, Code Overwatch hoặc PIN Roblox.
+- **Bộ tính nhanh tổng tiền nhận được khi bán nhiều thẻ (`index.html`, `styles.css`, `app.js`):**
+  - Bổ sung thanh thu gọn `#payout-calc-wrapper` ngay dưới bảng giá, tự động đồng bộ mệnh giá & trạng thái thu từ cấu hình hiện tại để khách cộng nhẩm nhiều loại thẻ cùng lúc.
+- **Mẫu trạng thái 1 chạm trong `/admin` & Bộ Favicon + Open Graph Preview (`admin.html`, `admin.js`, `assets/favicon.*`, `assets/og-banner.png`, `vercel.json`, `server.js`):**
+  - Thêm 5 nút chọn nhanh thông báo đầu trang trong `/admin` (*Đang online 3–5 phút*, *Mặc định*, *Ngoài giờ cứ gửi sẵn mã*, *Đang bận đơn 15–30 phút*, *Tạm ngưng*).
+  - Bổ sung Favicon (`favicon.svg`, `favicon.png`, rewrite `/favicon.ico`) và ảnh bìa Open Graph `1200×630` (`assets/og-banner.png`) hiển thị thẻ xem trước chuyên nghiệp khi gửi link qua Zalo / Messenger.
+
 ## [2026-12-02] — Bổ Sung Link Chia Sẻ Riêng Cho Từng Hướng Dẫn & Bộ Logo Thương Hiệu Mới
 - **Link chia sẻ mở thẳng hướng dẫn từng loại thẻ (`vercel.json`, `server.js`, `app.js`, `index.html`, `admin.js`, `admin.html`):**
   - Hỗ trợ đường dẫn riêng cho từng hướng dẫn (`/jollibee`, `/grabmart`, `/overwatch`, `/roblox` cũng như `?card=<id>`); tự động chuẩn hóa dấu `/` cuối và quay về trang chủ an toàn nếu nhập tên thẻ không tồn tại.

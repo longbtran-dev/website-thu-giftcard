@@ -62,7 +62,11 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
    - **Định tuyến Link Hướng Dẫn Riêng (`vercel.json`, `server.js`, `app.js`, `admin.js`):**
      - `vercel.json` và `server.js` chuyển hướng dấu gạch chéo cuối (`/:slug/` → `/:slug`) và rewrite các đường dẫn đơn cấp không có phần mở rộng (`/:slug([^/.]+)`, trừ `/admin`) về `/index.html`.
      - Khi khởi tạo, `resolveRequestedCard()` đọc tham số `?card=` / `?guide=`, đường dẫn `/<id>` hoặc `#<id>` để chọn sẵn đúng thẻ ngay phía sau Pop-up nội quy (nếu slug lạ không tồn tại thì tự trả về `/` và chọn thẻ đầu tiên). Ngay sau khi khách tích xác nhận đóng `#entry-notice-modal`, nếu vào từ link hướng dẫn riêng (`shouldAutoScrollToGuide === true`), trang tự động `scrollIntoView` xuống `#player-section` và đặt tiêu điểm vào nút điều khiển trình phát.
-     - Nút `#copy-guide-link-btn` trên thanh đầu trình phát và nút `[data-copy-guide]` trong `/admin` tạo link sạch `${origin}/${card.id}` để chủ shop sao chép 1 chạm.
+     - Nút `#copy-guide-link-btn` trên thanh đầu trình phát và nút `[data-copy-guide]` trong `/admin` tạo link sạch `${origin}/${card.id}` để chủ shop sao chép 1 chạm; kèm Favicon (`assets/favicon.svg`, `assets/favicon.png`) và ảnh bìa Open Graph `1200×630` (`assets/og-banner.png`).
+   - **Bộ Tính Nhanh Tổng Tiền & Kiểm Tra Định Dạng Offline (`app.js`, `index.html`, `styles.css`):**
+     - `renderPayoutCalculator()` sinh tự động các dòng mệnh giá từ `config.cards`, tự động khóa các thẻ đang tạm ngưng và cộng dồn tổng tiền VNĐ theo thời gian thực (`calcQuantities`).
+     - `evaluateVoucherFormat()` kiểm tra cục bộ ngay trên trình duyệt của khách đối với mã `UB...`, link `urbox.vn`, link `wogi.gifts/.../activate`, mã Overwatch, mã PIN Roblox và cảnh báo sớm khi khách dán nhầm link `rewards.bing.com` hoặc link trung gian `shopmygiftcards.com`.
+   - **Mẫu Trạng Thái 1 Chạm Trên `/admin` (`admin.html`, `admin.js`):** Các nút `[data-preset-buying]` điền nhanh câu thông báo chuẩn lên thanh trạng thái toàn shop và bật cờ `isDirty`.
 8. **Hạn chế phím F12 trên trang chủ (`app.js`)**
    - `app.js` đăng ký sự kiện `keydown` ở pha capture trên `document` ngay khi tải và chỉ gọi `preventDefault()` với `F12`. Trình duyệt quyết định sự kiện nào có thể hủy. Trang `/admin` dùng `admin.js` riêng.
 9. **Lưu bảng giá và mốc cập nhật (`api/config.js`, `admin.js`)**

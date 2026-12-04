@@ -291,6 +291,23 @@
     return null;
   }
 
+  // Nút chọn nhanh mẫu thông báo 1 chạm
+  document.querySelectorAll("[data-preset-buying]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const wantBuying = btn.getAttribute("data-preset-buying") === "true";
+      const onlinePreset = btn.getAttribute("data-preset-online");
+      const pausedPreset = btn.getAttribute("data-preset-paused");
+      shopBuyingToggle.checked = wantBuying;
+      if (wantBuying && onlinePreset) {
+        shopOnlineText.value = onlinePreset;
+      } else if (!wantBuying && pausedPreset && !shopPausedText.value.trim()) {
+        shopPausedText.value = pausedPreset;
+      }
+      setDirtyState(true);
+      showToast("Đã chọn mẫu thông báo — nhấn Lưu ở dưới cùng để áp dụng lên web!");
+    });
+  });
+
   // Đánh dấu thay đổi trên các trường tĩnh của dashboard
   [
     shopBuyingToggle,

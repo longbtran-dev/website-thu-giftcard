@@ -148,6 +148,21 @@
   const customerModePill = document.getElementById("customer-mode-pill");
   const sendCustomerReturning = document.getElementById("send-customer-returning");
   const sendChecklistItems = document.getElementById("send-checklist-items");
+  const formatCheckerInput = document.getElementById("format-checker-input");
+  const formatCheckerClear = document.getElementById("format-checker-clear");
+  const formatCheckerHint = document.getElementById("format-checker-hint");
+  const formatCheckerResult = document.getElementById("format-checker-result");
+
+  const payoutCalcToggle = document.getElementById("payout-calc-toggle");
+  const payoutCalcBody = document.getElementById("payout-calc-body");
+  const payoutCalcRows = document.getElementById("payout-calc-rows");
+  const payoutCalcSummaryPill = document.getElementById("payout-calc-summary-pill");
+  const payoutCalcToggleLabel = document.getElementById("payout-calc-toggle-label");
+  const payoutCalcCountText = document.getElementById("payout-calc-count-text");
+  const payoutCalcTotalValue = document.getElementById("payout-calc-total-value");
+  const payoutCalcReset = document.getElementById("payout-calc-reset");
+  const calcQuantities = new Map();
+  const vndNumberFormatter = new Intl.NumberFormat("vi-VN");
   const sendContactLinks = document.getElementById("send-contact-links");
   const sendUnavailable = document.getElementById("send-unavailable");
   const dontSendList = document.getElementById("dont-send-list");
@@ -922,9 +937,9 @@
     };
   }
 
-  function moveCursorToTarget(tagText, previewUrl) {
+  function moveCursorToTarget(tagText, previewUrl, customTargetId) {
     const shell = document.getElementById("sim-browser-shell");
-    const target = document.getElementById("sim-target-el");
+    const target = document.getElementById(customTargetId || "sim-target-el");
     const cursor = document.getElementById("sim-cursor");
     const cursorTag = document.getElementById("sim-cursor-tag");
     const urlPreview = document.getElementById("sim-url-preview");
@@ -1214,9 +1229,9 @@
           }
         },
         {
-          shortLabel: "Mã UB100... / Mở tiếp",
-          duration: 6000,
-          caption: "Mã thẻ <strong>UB100xxxxx</strong> xuất hiện → Bạn có thể <strong>sao chép mã này gửi trực tiếp</strong>, hoặc nhấn tiếp <strong>Reveal Gift Card Code ›</strong> để lấy Link UrBox",
+          shortLabel: "Sao chép mã UB / Mở tiếp",
+          duration: 7200,
+          caption: "Mã thẻ <strong>UB100xxxxx</strong> xuất hiện → Nhấn <strong>Sao chép mã UB...</strong> để gửi thẳng qua chat (nhanh nhất), hoặc nhấn <strong>Reveal Gift Card Code ›</strong> nếu muốn lấy Link UrBox",
           render: () => {
             const bodyHtml = `
               <div class="merit-page">
@@ -1232,17 +1247,20 @@
                       <span style="font-size:9px; color:#6b7280;">VALID THRU <strong>22 Nov 2026</strong></span>
                     </div>
 
-                    <div class="merit-cardnum-box" style="border-color:#86efac; background:#f0fdf4;">
+                    <div class="merit-cardnum-box" id="sim-target-el" style="border-color:#86efac; background:#f0fdf4;">
                       <div>
-                        <small style="color:#15803d; font-weight:700;">CARD NUMBER (Có thể sao chép mã này gửi trực tiếp ✓)</small>
+                        <small style="color:#15803d; font-weight:700;">CARD NUMBER (Sao chép mã này gửi thẳng luôn ✓)</small>
                         <strong>UB100K6B213CE</strong>
                       </div>
-                      <span class="ms-copy-icon-btn" style="color:#15803d;">${UI_ICONS.copy}</span>
+                      <span class="ms-copy-icon-btn" id="sim-ub-copy-status" style="color:#15803d; display:inline-flex; align-items:center; gap:3px; font-size:9.5px; font-weight:700;">
+                        ${UI_ICONS.copy}
+                        <span>Copy</span>
+                      </span>
                     </div>
 
-                    <div style="font-size:9.5px; color:#64748b;">Hoặc nhấn tiếp nút bên dưới để mở trang nhận quà UrBox:</div>
+                    <div style="font-size:9.5px; color:#64748b;">Hoặc nhấn tiếp nút bên dưới nếu muốn mở trang nhận quà UrBox:</div>
                     <div class="merit-dual-btns">
-                      <div class="merit-soft-btn" id="sim-target-el">Reveal Gift Card Code ›</div>
+                      <div class="merit-soft-btn" id="sim-secondary-target-el">Reveal Gift Card Code ›</div>
                       <div class="merit-outline-btn">|||| In-Store Barcode</div>
                     </div>
                   </div>
@@ -1255,22 +1273,42 @@
                 { svgIcon: UI_ICONS.gift, title: "Gift Card", active: true }
               ],
               url: "https://gift.shopmygiftcards.com/giftcards/preview/v3/key_e716aff4-ae4b-4592...",
-              urlTag: { type: "good", text: "Sao chép mã UB100... hoặc mở tiếp" },
+              urlTag: { type: "good", text: "Copy mã UB100... gửi luôn hoặc mở tiếp" },
               bodyHtml,
               startCursorX: "74%",
-              startCursorY: "52%"
+              startCursorY: "34%"
             });
           },
           play: (runId) => {
-            let info = null;
-            scheduleStepAction(runId, 600, () => {
-              info = moveCursorToTarget(
-                "Nhấn tiếp để mở trang UrBox",
-                "https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html"
-              );
+            let copyInfo = null;
+            scheduleStepAction(runId, 550, () => {
+              copyInfo = moveCursorToTarget("1. Nhấn Copy mã UB100... (Gửi luôn!)", "");
             });
-            scheduleStepAction(runId, 1650, () => triggerTargetHover(info));
-            scheduleStepAction(runId, 2650, () => triggerTargetClick(info));
+            scheduleStepAction(runId, 1400, () => triggerTargetHover(copyInfo));
+            scheduleStepAction(runId, 2150, () => {
+              triggerTargetClick(copyInfo);
+              if (copyInfo && copyInfo.target) {
+                copyInfo.target.classList.remove("is-hovered");
+                copyInfo.target.classList.add("is-copied");
+              }
+              const copyStatus = document.getElementById("sim-ub-copy-status");
+              if (copyStatus) {
+                copyStatus.innerHTML = `${UI_ICONS.check}<span>Đã chép</span>`;
+              }
+              const banner = document.getElementById("sim-copy-banner");
+              if (banner) {
+                banner.textContent = "Đã sao chép mã UB100K6B213CE — Bạn có thể qua Zalo/FB gửi thẳng mã này luôn!";
+                banner.classList.add("visible");
+              }
+            });
+            scheduleStepAction(runId, 4300, () => {
+              const nextInfo = moveCursorToTarget(
+                "Hoặc nhấn mở tiếp để lấy Link UrBox",
+                "https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html",
+                "sim-secondary-target-el"
+              );
+              triggerTargetHover(nextInfo);
+            });
           }
         },
         {
@@ -1360,10 +1398,10 @@
           }
         },
         buildDirectChatSendScene({
-          shortLabel: "Gửi Link + SĐT + QR",
-          caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: <strong>Link UrBox</strong> (hoặc mã UB100...) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
-          firstBubbleHtml: `https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html`,
-          firstDraftText: "https://urbox.vn/nhan-qua/284521d00350c1f1ebae95b123408fa4.html"
+          shortLabel: "Gửi Mã UB / Link + SĐT + QR",
+          caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: Gửi thẳng <strong>Mã UB100...</strong> (hoặc Link UrBox) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
+          firstBubbleHtml: `<div class="chat-ub-primary">UB100K6B213CE</div><div class="chat-ub-alt-note">Hoặc gửi link https://urbox.vn/nhan-qua/2845...html đều được</div>`,
+          firstDraftText: "UB100K6B213CE"
         })
       ];
     }
@@ -2340,6 +2378,290 @@
     }
   }
 
+  // ============================================================================
+  // BẢNG TÍNH NHANH TỔNG TIỀN NHẬN ĐƯỢC & BỘ KIỂM TRA ĐỊNH DẠNG LINK / MÃ OFFLINE
+  // ============================================================================
+  function parseVndPrice(priceStr) {
+    const raw = String(priceStr || "").trim().toLowerCase();
+    if (!raw) return 0;
+    if (/^\d+(\.\d+)?k$/.test(raw)) {
+      return Math.round(parseFloat(raw) * 1000);
+    }
+    const digits = raw.replace(/[^\d]/g, "");
+    return digits ? Number(digits) : 0;
+  }
+
+  function formatVndPrice(amount) {
+    return `${vndNumberFormatter.format(Math.max(0, Math.round(amount || 0)))}đ`;
+  }
+
+  function updatePayoutSummaryUI() {
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    let totalCount = 0;
+    let totalVnd = 0;
+
+    cards.forEach((card) => {
+      const canBuy = isCardBuying(card);
+      const tiers = Array.isArray(card.tiers) ? card.tiers : [];
+      tiers.forEach((tier, tIdx) => {
+        const key = `${card.id}::${tIdx}`;
+        const qty = canBuy ? calcQuantities.get(key) || 0 : 0;
+        if (!canBuy && calcQuantities.has(key)) {
+          calcQuantities.delete(key);
+        }
+        if (qty > 0) {
+          totalCount += qty;
+          totalVnd += qty * parseVndPrice(tier && tier.buyPrice);
+        }
+      });
+    });
+
+    if (payoutCalcTotalValue) {
+      payoutCalcTotalValue.textContent = formatVndPrice(totalVnd);
+    }
+    if (payoutCalcCountText) {
+      payoutCalcCountText.textContent =
+        totalCount > 0
+          ? `Đang tính tổng cho ${totalCount} thẻ đã chọn`
+          : "Chọn số lượng từng mệnh giá bên trên để tính tự động";
+    }
+    if (payoutCalcReset) {
+      payoutCalcReset.hidden = totalCount === 0;
+    }
+    if (payoutCalcSummaryPill) {
+      payoutCalcSummaryPill.hidden = totalCount === 0;
+      if (totalCount > 0) {
+        payoutCalcSummaryPill.textContent = `${totalCount} thẻ • ${formatVndPrice(totalVnd)}`;
+      }
+    }
+  }
+
+  function renderPayoutCalculator() {
+    if (!payoutCalcRows) return;
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    payoutCalcRows.innerHTML = "";
+
+    cards.forEach((card) => {
+      const canBuy = isCardBuying(card);
+      const tiers = Array.isArray(card.tiers) ? card.tiers : [];
+      tiers.forEach((tier, tIdx) => {
+        const key = `${card.id}::${tIdx}`;
+        const qty = canBuy ? calcQuantities.get(key) || 0 : 0;
+        const unitVnd = parseVndPrice(tier && tier.buyPrice);
+        const row = document.createElement("div");
+        row.className = `calc-tier-item ${qty > 0 ? "has-qty" : ""} ${!canBuy ? "is-paused" : ""}`;
+        row.innerHTML = `
+          <div class="calc-tier-left">
+            <img src="${escapeHtml(card.image)}" data-card="${escapeHtml(card.id)}" alt="" width="26" height="26" decoding="async" class="calc-tier-thumb" />
+            <div class="calc-tier-info">
+              <div class="calc-tier-name">${escapeHtml(card.shortName || card.name)} • ${escapeHtml(tier && tier.label)}</div>
+              <div class="calc-tier-price">${canBuy ? `${escapeHtml(tier && tier.buyPrice)} / thẻ` : "Đang tạm ngưng thu"}</div>
+            </div>
+          </div>
+          <div class="calc-stepper">
+            <button type="button" class="calc-step-btn" data-step="-1" aria-label="Giảm số lượng" ${qty <= 0 || !canBuy ? "disabled" : ""}>−</button>
+            <span class="calc-qty-val">${qty}</span>
+            <button type="button" class="calc-step-btn" data-step="1" aria-label="Tăng số lượng" ${!canBuy || unitVnd <= 0 ? "disabled" : ""}>+</button>
+          </div>
+        `;
+
+        const [minusBtn, plusBtn] = row.querySelectorAll(".calc-step-btn");
+        const qtySpan = row.querySelector(".calc-qty-val");
+        const adjust = (delta) => {
+          if (!canBuy) return;
+          const current = calcQuantities.get(key) || 0;
+          const next = Math.max(0, Math.min(99, current + delta));
+          if (next === 0) calcQuantities.delete(key);
+          else calcQuantities.set(key, next);
+          qtySpan.textContent = String(next);
+          minusBtn.disabled = next <= 0;
+          row.classList.toggle("has-qty", next > 0);
+          updatePayoutSummaryUI();
+        };
+        minusBtn.addEventListener("click", () => adjust(-1));
+        plusBtn.addEventListener("click", () => adjust(1));
+        payoutCalcRows.appendChild(row);
+      });
+    });
+
+    updatePayoutSummaryUI();
+  }
+
+  function initPayoutCalculatorEvents() {
+    if (payoutCalcToggle && payoutCalcBody) {
+      payoutCalcToggle.addEventListener("click", () => {
+        const nextOpen = payoutCalcBody.hidden;
+        payoutCalcBody.hidden = !nextOpen;
+        payoutCalcToggle.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        if (payoutCalcToggleLabel) {
+          payoutCalcToggleLabel.textContent = nextOpen ? "Thu gọn" : "Mở bảng tính";
+        }
+        if (nextOpen) {
+          triggerSmoothEnter(payoutCalcBody, 3);
+        }
+      });
+    }
+    if (payoutCalcReset) {
+      payoutCalcReset.addEventListener("click", () => {
+        calcQuantities.clear();
+        renderPayoutCalculator();
+      });
+    }
+  }
+
+  function getCheckerPlaceholderForCard(cardId) {
+    if (cardId === "jollibee") return "VD: UB100K6B213CE hoặc https://urbox.vn/nhan-qua/...";
+    if (cardId === "grabmart") return "VD: https://wogi.gifts/redeem/.../activate";
+    if (cardId === "overwatch") return "VD: NDWW-8LLF-P8P9G-L8QW-85XR";
+    if (cardId === "roblox") return "VD: NKLH2-BPRER-88W8N";
+    return "Dán thử Link hoặc Mã thẻ cần kiểm tra...";
+  }
+
+  function evaluateVoucherFormat(rawValue, activeCardId) {
+    const trimmed = String(rawValue || "").trim();
+    if (!trimmed) return null;
+
+    if (/rewards\.bing\.com|account\.microsoft\.com|microsoft\.com\/.*redeem/i.test(trimmed)) {
+      return {
+        type: "error",
+        text: "Sai đường dẫn: Đây là trang Microsoft Rewards, không phải mã thẻ hay link quà tặng. Hãy bấm View details và làm tiếp theo hướng dẫn."
+      };
+    }
+
+    if (/shopmygiftcards\.com/i.test(trimmed)) {
+      return {
+        type: "warn",
+        text: "Chưa mở khóa xong: Đây là link trung gian bảo mật MERIT. Hãy tích xác minh và nhấn Reveal Gift Card Code để lấy mã UB... hoặc link nhận quà cuối."
+      };
+    }
+
+    if (
+      trimmed.length < 70 &&
+      /(còn thu|con thu|online không|online ko|giá bao nhiêu|gia bao nhieu|shop ơi|shop oi)/i.test(trimmed)
+    ) {
+      return {
+        type: "warn",
+        text: "Không cần nhắn câu hỏi trước — khi bảng giá hiện Đang thu, bạn chỉ cần gửi thẳng Link hoặc Mã thẻ kèm SĐT (lần đầu) và ảnh QR ngân hàng."
+      };
+    }
+
+    if (/^0\d{9}$/.test(trimmed)) {
+      return {
+        type: "warn",
+        text: "Đây là số điện thoại. Hãy gửi Link hoặc Mã thẻ ở tin nhắn đầu tiên trước, sau đó mới gửi SĐT (ở lần đầu) và ảnh QR ngân hàng."
+      };
+    }
+
+    if (/^UB\d{2,4}[A-Z0-9]{4,16}$/i.test(trimmed)) {
+      return {
+        type: "ok",
+        text:
+          activeCardId === "jollibee"
+            ? "Đúng chuẩn mã Voucher Jollibee (UB...)! Bạn có thể gửi thẳng mã này qua Zalo/Facebook mà không cần mở tiếp sang UrBox."
+            : "Đúng chuẩn mã Voucher Jollibee (UB...) — lưu ý bạn đang đứng ở tab thẻ khác, nhưng mã này hoàn toàn gửi thẳng được!"
+      };
+    }
+
+    if (/^https?:\/\/([a-z0-9-]+\.)?urbox\.vn\/nhan-qua\/[a-z0-9._-]+/i.test(trimmed)) {
+      return {
+        type: "ok",
+        text:
+          activeCardId === "jollibee"
+            ? "Đúng chuẩn đường dẫn nhận quà UrBox! Bạn có thể mở Zalo/Facebook gửi thẳng ngay."
+            : "Đúng chuẩn đường dẫn UrBox của Jollibee (hiện bạn đang xem mục thẻ khác, nhưng link này hợp lệ)."
+      };
+    }
+
+    if (/^https?:\/\/([a-z0-9-]+\.)?wogi\.gifts\/redeem\/[a-z0-9_-]+/i.test(trimmed)) {
+      if (/\/activate\/?(\?.*)?$/i.test(trimmed)) {
+        return {
+          type: "ok",
+          text: "Đúng chuẩn Link Active GrabMart (wogi.gifts/.../activate)! Lưu ý không nhấn 'Đánh dấu đã sử dụng', hãy gửi thẳng cho shop."
+        };
+      }
+      return {
+        type: "warn",
+        text: "Gần đúng: Link wogi.gifts này chưa có hậu tố /activate ở cuối — hãy kiểm tra lại thanh địa chỉ tại Bước 6 của GrabMart."
+      };
+    }
+
+    if (/^https?:\/\//i.test(trimmed)) {
+      if (activeCardId === "overwatch" || activeCardId === "roblox") {
+        return {
+          type: "error",
+          text: "Sai định dạng: Hạng mục này cần gửi Mã Code / Mã PIN dạng chữ, không gửi đường dẫn trang web."
+        };
+      }
+      return {
+        type: "error",
+        text: "Đường dẫn chưa đúng định dạng UrBox (urbox.vn/nhan-qua/...) hoặc GrabMart (wogi.gifts/.../activate)."
+      };
+    }
+
+    const compactCode = trimmed.replace(/[\s-]+/g, "");
+    if (/^[A-Z0-9]{16,30}$/i.test(compactCode)) {
+      return {
+        type: "ok",
+        text:
+          activeCardId === "roblox"
+            ? "Đúng định dạng mã ký tự! Với Roblox, đừng quên gửi kèm đủ 2 ảnh xác thực (Order detail Web MS + Email Microsoft)."
+            : "Đúng định dạng Mã Code! Bạn có thể gửi thẳng mã này kèm SĐT (lần đầu) và ảnh QR ngân hàng."
+      };
+    }
+
+    if (/^[A-Z0-9]{10,15}$/i.test(compactCode)) {
+      if (activeCardId === "overwatch") {
+        return {
+          type: "warn",
+          text: "Chuỗi mã hơi ngắn so với Code Overwatch thông thường (thường gồm 4–5 cụm ký tự) — hãy kiểm tra xem đã sao chép đủ chưa."
+        };
+      }
+      return {
+        type: "ok",
+        text: "Đúng chuẩn Mã PIN Roblox! Nhớ gửi kèm đủ 2 ảnh chụp màn hình (Order detail Web MS + Email Microsoft)."
+      };
+    }
+
+    return {
+      type: "error",
+      text: "Chưa khớp định dạng mã thẻ hoặc đường dẫn chuẩn. Vui lòng đối chiếu lại các bước mô phỏng bên cạnh."
+    };
+  }
+
+  function refreshFormatCheckerUI() {
+    if (!formatCheckerInput || !formatCheckerResult) return;
+    const val = formatCheckerInput.value || "";
+    if (formatCheckerClear) {
+      formatCheckerClear.hidden = val.length === 0;
+    }
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    const activeCard = cards[activeCardIndex] || cards[0];
+    const verdict = evaluateVoucherFormat(val, activeCard ? activeCard.id : "");
+    if (!verdict) {
+      formatCheckerResult.hidden = true;
+      formatCheckerResult.textContent = "";
+      formatCheckerResult.className = "format-checker-result";
+      if (formatCheckerHint) formatCheckerHint.hidden = false;
+      return;
+    }
+    if (formatCheckerHint) formatCheckerHint.hidden = true;
+    formatCheckerResult.hidden = false;
+    formatCheckerResult.className = `format-checker-result is-${verdict.type}`;
+    formatCheckerResult.textContent = verdict.text;
+  }
+
+  function initFormatCheckerEvents() {
+    if (!formatCheckerInput) return;
+    formatCheckerInput.addEventListener("input", refreshFormatCheckerUI);
+    if (formatCheckerClear) {
+      formatCheckerClear.addEventListener("click", () => {
+        formatCheckerInput.value = "";
+        refreshFormatCheckerUI();
+        formatCheckerInput.focus();
+      });
+    }
+  }
+
   function renderGuideDetails(card) {
     if (!card) return;
     const canSend = isCardBuying(card);
@@ -2357,6 +2679,13 @@
       pausedCardBanner.hidden = !showPausedBanner;
       if (showPausedBanner && pausedCardBannerTitle) {
         pausedCardBannerTitle.textContent = `${card.name || "Hạng mục này"} hiện đang tạm ngưng thu mua`;
+      }
+    }
+
+    if (formatCheckerInput) {
+      formatCheckerInput.placeholder = getCheckerPlaceholderForCard(card.id);
+      if (formatCheckerInput.value) {
+        refreshFormatCheckerUI();
       }
     }
 
@@ -2848,6 +3177,7 @@
         }
         initGlobalInfo(true);
         renderPricingCards();
+        renderPayoutCalculator();
         const activeCard = cards[activeCardIndex] || cards[0];
         if (activeCard) {
           if (playerCurrentCardTitle) playerCurrentCardTitle.textContent = activeCard.name || "";
@@ -2885,6 +3215,9 @@
   renderPopupNoticeContent();
   initGlobalInfo(false);
   renderPricingCards();
+  renderPayoutCalculator();
+  initPayoutCalculatorEvents();
+  initFormatCheckerEvents();
   renderGuideDetails(config.cards?.[activeCardIndex]);
   syncActiveGuideShareMeta(false);
   sendCustomerMode.addEventListener("change", () => {

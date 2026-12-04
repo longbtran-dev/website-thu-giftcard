@@ -15,6 +15,7 @@ const MIME_TYPES = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".svg": "image/svg+xml",
+  ".ico": "image/png",
   ".woff": "font/woff",
   ".woff2": "font/woff2"
 };
@@ -70,6 +71,7 @@ const server = http.createServer((req, res) => {
 
   let relPath = cleanUrl;
   if (relPath === "/") relPath = "/index.html";
+  else if (relPath === "/favicon.ico") relPath = "/assets/favicon.png";
   else if (relPath === "/admin" || relPath === "/admin/") relPath = "/admin.html";
   else if (/^\/[^/.]+$/.test(relPath)) relPath = "/index.html";
 

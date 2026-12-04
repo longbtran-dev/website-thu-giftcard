@@ -54,7 +54,7 @@ window.SITE_CONFIG = {
         }
       ],
       "mustSend": [
-        "Đường dẫn nhận quà UrBox (https://urbox.vn/nhan-qua/....html) hoặc mã thẻ UB100xxxxx",
+        "Mã thẻ UB100xxxxx / UB200xxxxx (gửi thẳng mã chữ cực nhanh) hoặc đường dẫn nhận quà UrBox (https://urbox.vn/nhan-qua/....html)",
         "Số điện thoại chính chủ 09xxxxxxxx (chỉ cần cung cấp ở giao dịch đầu tiên)",
         "Ảnh mã QR ngân hàng nhận tiền (chỉ gửi lại khi bạn thay đổi tài khoản nhận tiền)"
       ],
