@@ -1,5 +1,11 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Chuẩn Hóa Quy Tắc Kiểm Tra Link UrBox (`32-hex .html`) & Mã `UB100K/200K` (`7-hex`) Thực Tế
+- **Siết chuẩn kiểm tra định dạng theo dữ liệu thực tế (`app.js`, `tests/validator.test.js`):**
+  - Đường dẫn UrBox bắt buộc khớp đúng `https://urbox.vn/nhan-qua/<32 ký tự hex 0-9a-f>.html` (cảnh báo ngay nếu copy thiếu ký tự hoặc mất đuôi `.html`).
+  - Mã Jollibee `UB` bắt buộc khớp đúng `UB(50|100|200|300|500)K` + đúng `7` ký tự hệ thập lục phân `0–9/A–F` (cảnh báo nếu copy thiếu/dư ký tự hoặc dán nhầm mã ví dụ `UB100xxxxx`).
+  - Hỗ trợ dán trực tiếp cả dòng `<Link UrBox> [Tab] <Mã UB>` hoặc nhiều dòng liên tiếp từ Excel/Sheet và báo chính xác số thứ tự mục bị lỗi nếu có.
+
 ## [2026-12-04] — Gộp Bảng Tính Theo 4 Thương Hiệu, Tự Cuộn Xuống Hướng Dẫn & Spotlight Tutorial Cho Người Mới
 - **Gộp Bảng tính nhanh tổng tiền theo đúng 4 ô thương hiệu (`styles.css`, `app.js`):**
   - Chuyển bố cục `#payout-calc-rows` sang lưới 4 cột đồng bộ ngay dưới 4 thẻ bảng giá; các thẻ có nhiều mệnh giá (như Jollibee `100.000đ` & `200.000đ`, Roblox `840` & `1050`) hiển thị thành các hàng cộng trừ riêng ngay bên trong cùng 1 ô thương hiệu thay vì tách sang ô rời.

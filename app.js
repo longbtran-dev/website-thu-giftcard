@@ -2553,20 +2553,23 @@
   }
 
   function getCheckerPlaceholderForCard(cardId) {
-    if (cardId === "jollibee") return "VD: UB100K6B213CE hoặc https://urbox.vn/nhan-qua/...";
+    if (cardId === "jollibee") {
+      return "VD: UB100K6B213CE hoặc https://urbox.vn/nhan-qua/2845...html";
+    }
     if (cardId === "grabmart") return "VD: https://wogi.gifts/redeem/.../activate";
     if (cardId === "overwatch") return "VD: NDWW-8LLF-P8P9G-L8QW-85XR";
     if (cardId === "roblox") return "VD: NKLH2-BPRER-88W8N";
     return "Dán thử Link hoặc Mã thẻ cần kiểm tra...";
   }
 
-  function evaluateVoucherFormat(rawValue, activeCardId) {
-    const trimmed = String(rawValue || "").trim();
+  function evaluateSingleVoucherToken(token, activeCardId) {
+    const trimmed = String(token || "").trim();
     if (!trimmed) return null;
 
     if (/rewards\.bing\.com|account\.microsoft\.com|microsoft\.com\/.*redeem/i.test(trimmed)) {
       return {
         type: "error",
+        kind: "ms_history",
         text: "Sai đường dẫn: Đây là trang Microsoft Rewards, không phải mã thẻ hay link quà tặng. Hãy bấm View details và làm tiếp theo hướng dẫn."
       };
     }
@@ -2574,56 +2577,86 @@
     if (/shopmygiftcards\.com/i.test(trimmed)) {
       return {
         type: "warn",
+        kind: "merit_intermediate",
         text: "Chưa mở khóa xong: Đây là link trung gian bảo mật MERIT. Hãy tích xác minh và nhấn Reveal Gift Card Code để lấy mã UB... hoặc link nhận quà cuối."
-      };
-    }
-
-    if (
-      trimmed.length < 70 &&
-      /(còn thu|con thu|online không|online ko|giá bao nhiêu|gia bao nhieu|shop ơi|shop oi)/i.test(trimmed)
-    ) {
-      return {
-        type: "warn",
-        text: "Không cần nhắn câu hỏi trước — khi bảng giá hiện Đang thu, bạn chỉ cần gửi thẳng Link hoặc Mã thẻ kèm SĐT (lần đầu) và ảnh QR ngân hàng."
       };
     }
 
     if (/^0\d{9}$/.test(trimmed)) {
       return {
         type: "warn",
+        kind: "phone",
         text: "Đây là số điện thoại. Hãy gửi Link hoặc Mã thẻ ở tin nhắn đầu tiên trước, sau đó mới gửi SĐT (ở lần đầu) và ảnh QR ngân hàng."
       };
     }
 
-    if (/^UB\d{2,4}[A-Z0-9]{4,16}$/i.test(trimmed)) {
-      return {
-        type: "ok",
-        text:
-          activeCardId === "jollibee"
-            ? "Đúng chuẩn mã Voucher Jollibee (UB...)! Bạn có thể gửi thẳng mã này qua Zalo/Facebook mà không cần mở tiếp sang UrBox."
-            : "Đúng chuẩn mã Voucher Jollibee (UB...) — lưu ý bạn đang đứng ở tab thẻ khác, nhưng mã này hoàn toàn gửi thẳng được!"
-      };
-    }
-
-    if (/^https?:\/\/([a-z0-9-]+\.)?urbox\.vn\/nhan-qua\/[a-z0-9._-]+/i.test(trimmed)) {
-      return {
-        type: "ok",
-        text:
-          activeCardId === "jollibee"
-            ? "Đúng chuẩn đường dẫn nhận quà UrBox! Bạn có thể mở Zalo/Facebook gửi thẳng ngay."
-            : "Đúng chuẩn đường dẫn UrBox của Jollibee (hiện bạn đang xem mục thẻ khác, nhưng link này hợp lệ)."
-      };
-    }
-
-    if (/^https?:\/\/([a-z0-9-]+\.)?wogi\.gifts\/redeem\/[a-z0-9_-]+/i.test(trimmed)) {
-      if (/\/activate\/?(\?.*)?$/i.test(trimmed)) {
+    // Kiểm tra mã Jollibee UB chuẩn thực tế: UB + mệnh giá (VD: 100K, 200K) + đúng 7 ký tự hệ thập lục phân [0-9A-F]
+    if (/^UB/i.test(trimmed)) {
+      if (/x{3,}/i.test(trimmed)) {
+        return {
+          type: "warn",
+          kind: "jollibee_ub_placeholder",
+          text: "Đây là mã ví dụ minh họa (UB100xxxxx) — hãy dán mã UB thật vừa mở khóa của bạn để kiểm tra."
+        };
+      }
+      const exactUbMatch = trimmed.match(/^UB(50|100|200|300|500)K([0-9A-F]{7})$/i);
+      if (exactUbMatch) {
+        const denom = `${exactUbMatch[1]}K`;
         return {
           type: "ok",
+          kind: "jollibee_ub",
+          denom,
+          text:
+            activeCardId === "jollibee"
+              ? `Đúng chuẩn mã Voucher Jollibee ${denom} (${trimmed.toUpperCase()})! Bạn có thể gửi thẳng mã này qua Zalo/Facebook mà không cần mở tiếp sang UrBox.`
+              : `Đúng chuẩn mã Voucher Jollibee ${denom} (${trimmed.toUpperCase()}) — lưu ý bạn đang mở tab thẻ khác, nhưng mã này hoàn toàn gửi thẳng được!`
+        };
+      }
+      if (/^UB\d{2,3}K[0-9A-Z]{7}$/i.test(trimmed)) {
+        return {
+          type: "warn",
+          kind: "jollibee_ub_nonhex",
+          text: "Mã UB có độ dài 13 ký tự nhưng chứa chữ cái ngoài chuẩn mã hóa (0–9, A–F) — hãy kiểm tra xem có gõ nhầm ký tự không."
+        };
+      }
+      return {
+        type: "warn",
+        kind: "jollibee_ub_malformed",
+        text: "Mã UB chưa đúng cấu trúc chuẩn (chuẩn gồm UB100K / UB200K + đúng 7 ký tự 0–9/A–F, tổng 13 ký tự — VD: UB100K6B213CE). Hãy kiểm tra xem có copy thiếu hay dư ký tự không!"
+      };
+    }
+
+    // Kiểm tra đường dẫn UrBox chuẩn thực tế: https://urbox.vn/nhan-qua/<32 ký tự hex 0-9a-f>.html
+    if (/urbox\.vn/i.test(trimmed)) {
+      if (/^https?:\/\/(www\.)?urbox\.vn\/nhan-qua\/[0-9a-f]{32}\.html(?:[?#].*)?$/i.test(trimmed)) {
+        return {
+          type: "ok",
+          kind: "jollibee_urbox",
+          text:
+            activeCardId === "jollibee"
+              ? "Đúng chuẩn đường dẫn nhận quà UrBox (đủ mã 32 ký tự .html)! Bạn có thể mở Zalo/Facebook gửi thẳng ngay."
+              : "Đúng chuẩn đường dẫn UrBox 32 ký tự .html của Jollibee (hiện bạn đang xem mục thẻ khác, nhưng link này hợp lệ)."
+        };
+      }
+      return {
+        type: "warn",
+        kind: "jollibee_urbox_malformed",
+        text: "Đường dẫn UrBox bị thiếu ký tự hoặc mất đuôi .html (chuẩn gồm https://urbox.vn/nhan-qua/ + đúng 32 ký tự 0–9/a–f + .html). Hãy kiểm tra xem đã copy hết thanh địa chỉ chưa!"
+      };
+    }
+
+    // Kiểm tra đường dẫn GrabMart wogi.gifts/.../activate
+    if (/^https?:\/\/([a-z0-9-]+\.)?wogi\.gifts\/redeem\/[a-z0-9_-]+/i.test(trimmed)) {
+      if (/\/activate\/?(?:[?#].*)?$/i.test(trimmed)) {
+        return {
+          type: "ok",
+          kind: "grabmart_wogi",
           text: "Đúng chuẩn Link Active GrabMart (wogi.gifts/.../activate)! Lưu ý không nhấn 'Đánh dấu đã sử dụng', hãy gửi thẳng cho shop."
         };
       }
       return {
         type: "warn",
+        kind: "grabmart_wogi_no_activate",
         text: "Gần đúng: Link wogi.gifts này chưa có hậu tố /activate ở cuối — hãy kiểm tra lại thanh địa chỉ tại Bước 6 của GrabMart."
       };
     }
@@ -2632,12 +2665,14 @@
       if (activeCardId === "overwatch" || activeCardId === "roblox") {
         return {
           type: "error",
+          kind: "unexpected_url",
           text: "Sai định dạng: Hạng mục này cần gửi Mã Code / Mã PIN dạng chữ, không gửi đường dẫn trang web."
         };
       }
       return {
         type: "error",
-        text: "Đường dẫn chưa đúng định dạng UrBox (urbox.vn/nhan-qua/...) hoặc GrabMart (wogi.gifts/.../activate)."
+        kind: "unknown_url",
+        text: "Đường dẫn chưa đúng định dạng UrBox (urbox.vn/nhan-qua/...32-ký-tự.html) hoặc GrabMart (wogi.gifts/.../activate)."
       };
     }
 
@@ -2645,6 +2680,7 @@
     if (/^[A-Z0-9]{16,30}$/i.test(compactCode)) {
       return {
         type: "ok",
+        kind: "overwatch_code",
         text:
           activeCardId === "roblox"
             ? "Đúng định dạng mã ký tự! Với Roblox, đừng quên gửi kèm đủ 2 ảnh xác thực (Order detail Web MS + Email Microsoft)."
@@ -2656,20 +2692,78 @@
       if (activeCardId === "overwatch") {
         return {
           type: "warn",
+          kind: "short_overwatch",
           text: "Chuỗi mã hơi ngắn so với Code Overwatch thông thường (thường gồm 4–5 cụm ký tự) — hãy kiểm tra xem đã sao chép đủ chưa."
         };
       }
       return {
         type: "ok",
+        kind: "roblox_pin",
         text: "Đúng chuẩn Mã PIN Roblox! Nhớ gửi kèm đủ 2 ảnh chụp màn hình (Order detail Web MS + Email Microsoft)."
       };
     }
 
     return {
       type: "error",
+      kind: "invalid",
       text: "Chưa khớp định dạng mã thẻ hoặc đường dẫn chuẩn. Vui lòng đối chiếu lại các bước mô phỏng bên cạnh."
     };
   }
+
+  function evaluateVoucherFormat(rawValue, activeCardId) {
+    const trimmed = String(rawValue || "").trim();
+    if (!trimmed) return null;
+
+    if (
+      trimmed.length < 70 &&
+      /(còn thu|con thu|online không|online ko|giá bao nhiêu|gia bao nhieu|shop ơi|shop oi)/i.test(trimmed)
+    ) {
+      return {
+        type: "warn",
+        text: "Không cần nhắn câu hỏi trước — khi bảng giá hiện Đang thu, bạn chỉ cần gửi thẳng Link hoặc Mã thẻ kèm SĐT (lần đầu) và ảnh QR ngân hàng."
+      };
+    }
+
+    // Hỗ trợ trường hợp mã PIN có khoảng trắng quanh dấu gạch ngang (VD: "NKLH2 - BPRER - 88W8N")
+    const normalizedHyphens = trimmed.replace(/\s*-\s*/g, "-");
+    const tokens = normalizedHyphens.split(/[\s,;]+/).filter(Boolean);
+
+    if (tokens.length <= 1) {
+      return evaluateSingleVoucherToken(tokens[0] || trimmed, activeCardId);
+    }
+
+    const results = tokens.map((tok) => ({ token: tok, res: evaluateSingleVoucherToken(tok, activeCardId) }));
+    const firstIssueIdx = results.findIndex((item) => !item.res || item.res.type !== "ok");
+
+    if (firstIssueIdx >= 0) {
+      const bad = results[firstIssueIdx];
+      const shortTok = bad.token.length > 34 ? `${bad.token.slice(0, 31)}...` : bad.token;
+      return {
+        type: bad.res ? bad.res.type : "error",
+        text: `Mục thứ ${firstIssueIdx + 1} (${shortTok}): ${bad.res ? bad.res.text : "Không hợp lệ."}`
+      };
+    }
+
+    // Trường hợp dán đúng 1 cặp <Link UrBox> + <Mã UB> trên cùng 1 dòng (từ bảng Excel / Sheet)
+    if (
+      results.length === 2 &&
+      ((results[0].res.kind === "jollibee_urbox" && results[1].res.kind === "jollibee_ub") ||
+        (results[0].res.kind === "jollibee_ub" && results[1].res.kind === "jollibee_urbox"))
+    ) {
+      const ubItem = results.find((r) => r.res.kind === "jollibee_ub");
+      return {
+        type: "ok",
+        text: `Đúng chuẩn cả cặp Link UrBox (32 ký tự .html) và Mã Jollibee ${ubItem.res.denom}! Bạn chỉ cần gửi mã UB, gửi link, hoặc gửi nguyên dòng đều được.`
+      };
+    }
+
+    return {
+      type: "ok",
+      text: `Tất cả hợp lệ: Đã kiểm tra ${results.length} mã / đường dẫn đều đúng chuẩn định dạng — sẵn sàng gửi qua Zalo/Facebook!`
+    };
+  }
+
+  window.__evaluateVoucherFormat = evaluateVoucherFormat;
 
   function refreshFormatCheckerUI() {
     if (!formatCheckerInput || !formatCheckerResult) return;
@@ -2695,6 +2789,14 @@
 
   function initFormatCheckerEvents() {
     if (!formatCheckerInput) return;
+    formatCheckerInput.addEventListener("paste", (e) => {
+      const pasted = e.clipboardData && e.clipboardData.getData("text");
+      if (pasted && /[\r\n\t]/.test(pasted)) {
+        e.preventDefault();
+        formatCheckerInput.value = pasted.replace(/[\r\n\t]+/g, "  ").trim();
+        refreshFormatCheckerUI();
+      }
+    });
     formatCheckerInput.addEventListener("input", refreshFormatCheckerUI);
     if (formatCheckerClear) {
       formatCheckerClear.addEventListener("click", () => {
