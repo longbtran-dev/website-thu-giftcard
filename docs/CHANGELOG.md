@@ -1,5 +1,9 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — In Đậm Đường Dẫn UrBox & Sửa Lỗi Ngắt Nửa Chữ *Đều Được* Trên Giao Diện Điện Thoại
+- **In đậm rõ đường dẫn UrBox** trong bong bóng chat Bước 8 của Jollibee (`<strong class="chat-ub-link">https://urbox.vn/nhan-qua/2845...html</strong>`), phụ đề Bước 8 và thẻ nguyên tắc giao dịch.
+- **Khắc phục triệt để lỗi ngắt gãy nửa từ tiếng Việt trên điện thoại (`styles.css`, `app.js`):** Đổi `.chat-bubble` từ `word-break: break-all` sang `word-break: normal; overflow-wrap: anywhere` kết hợp `.chat-nowrap` cho cụm chữ `đều được` và `(Chỉ cung cấp ở lần đầu)`, giúp đường dẫn dài vẫn tự xuống dòng gọn trong khung nhưng từ tiếng Việt luôn nguyên vẹn không bị cắt đôi chữ; đồng thời thu gọn kích thước cụm nút trên thanh trạng thái đỉnh trang ở màn `< 640px` để không tràn ngang.
+
 ## [2026-12-04] — Sắp Xếp Lại Thứ Tự Trên Điện Thoại: Đưa Mục *Cần Gửi Gì?* Xuống Dưới Màn Hình Mô Phỏng
 - Đổi thứ tự DOM và `grid-template-areas` tại `@media (max-width: 1024px)` trong `index.html` & `styles.css`: ngay bên dưới thanh chọn các bước (`B1..B8`) hiển thị trực tiếp **Màn hình mô phỏng hướng dẫn (`stage`)** trước, sau đó mới tới mục **Cần gửi gì? (`checklist`)** và **Lưu ý cần tránh (`cautions`)**, giúp người dùng điện thoại bấm chuyển bước thấy ngay màn hình hướng dẫn không bị khuất.
 

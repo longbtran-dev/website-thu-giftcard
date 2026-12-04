@@ -175,3 +175,12 @@ test("mobile layout places simulation stage directly below step tabs and before 
     /@media\s*\(max-width:\s*1024px\)[\s\S]*?grid-template-areas:\s*"stage"\s*"checklist"\s*"cautions"/
   );
 });
+
+test("Jollibee chat bubble bolds UrBox link and prevents mid-word breaks on mobile", () => {
+  const appJs = fs.readFileSync(path.join(rootDir, "app.js"), "utf8");
+  const stylesCss = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+
+  assert.match(appJs, /<strong class="chat-ub-link">https:\/\/urbox\.vn\/nhan-qua\/2845\.\.\.html<\/strong>/);
+  assert.match(appJs, /<span class="chat-nowrap">đều được<\/span>/);
+  assert.match(stylesCss, /\.chat-bubble\s*\{[\s\S]*?word-break:\s*normal;/);
+});

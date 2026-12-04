@@ -912,7 +912,7 @@
               </div>
               ${photosBlock}
               <div class="chat-bubble chat-bubble-phone" id="sim-msg-2">
-                09xxxxxxxx <span style="font-size:10px; font-weight:500; opacity:0.85;">(Chỉ cung cấp ở lần đầu)</span>
+                09xxxxxxxx <span class="chat-nowrap" style="font-size:10px; font-weight:500; opacity:0.85;">(Chỉ cung cấp ở lần đầu)</span>
               </div>
               <div class="chat-qr-bubble" id="sim-msg-3">
                 ${renderSampleQrCard()}
@@ -1474,8 +1474,8 @@
         },
         buildDirectChatSendScene({
           shortLabel: "Gửi Mã / Link + QR",
-          caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: Gửi thẳng <strong>Mã UB100...</strong> (hoặc Link UrBox) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
-          firstBubbleHtml: `<div class="chat-ub-primary">UB100K6B213CE</div><div class="chat-ub-alt-note">Hoặc gửi link https://urbox.vn/nhan-qua/2845...html đều được</div>`,
+          caption: "Ví dụ gửi qua Zalo / Facebook lần đầu: Gửi thẳng <strong>Mã UB100...</strong> (hoặc <strong>Link UrBox</strong>) → <strong>09xxxxxxxx</strong> → <strong>Ảnh QR ngân hàng</strong>",
+          firstBubbleHtml: `<div class="chat-ub-primary">UB100K6B213CE</div><div class="chat-ub-alt-note">Hoặc gửi link <strong class="chat-ub-link">https://urbox.vn/nhan-qua/2845...html</strong> <span class="chat-nowrap">đều được</span></div>`,
           firstDraftText: "UB100K6B213CE"
         })
       ];
