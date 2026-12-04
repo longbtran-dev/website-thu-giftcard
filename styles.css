@@ -4496,8 +4496,8 @@ body {
   .player-body-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "checklist"
       "stage"
+      "checklist"
       "cautions";
     grid-template-rows: auto;
   }

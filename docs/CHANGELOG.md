@@ -1,5 +1,8 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-04] — Sắp Xếp Lại Thứ Tự Trên Điện Thoại: Đưa Mục *Cần Gửi Gì?* Xuống Dưới Màn Hình Mô Phỏng
+- Đổi thứ tự DOM và `grid-template-areas` tại `@media (max-width: 1024px)` trong `index.html` & `styles.css`: ngay bên dưới thanh chọn các bước (`B1..B8`) hiển thị trực tiếp **Màn hình mô phỏng hướng dẫn (`stage`)** trước, sau đó mới tới mục **Cần gửi gì? (`checklist`)** và **Lưu ý cần tránh (`cautions`)**, giúp người dùng điện thoại bấm chuyển bước thấy ngay màn hình hướng dẫn không bị khuất.
+
 ## [2026-12-04] — Bổ Sung Mục Hỏi – Đáp Nhanh 4 Câu (FAQ Thu Gọn) & Bộ Tiện Ích Nhập Giá Nhanh + Giữ Phiên F5 Trên `/admin`
 - **Mục Hỏi – Đáp nhanh thu gọn ở cuối trang (`index.html`, `styles.css`, `app.js`):**
   - Thêm mục **04 / Giải đáp nhanh (`#faq-section`)** dạng 4 thanh bấm mở gọn gàng ngay phía trên banner liên hệ cuối trang: giải đáp rõ việc gửi sẵn mã vào ban đêm/ngoài giờ, thời gian nhận tiền trung bình `2 – 8 tiếng` tùy lượng đơn, lý do riêng thẻ Roblox bắt buộc kèm 2 ảnh xác thực (do mã PIN chỉ biết hiệu lực khi nạp trực tiếp), và lý do cần SĐT ở lần đầu (xác minh thông tin chống scam & liên hệ xử lý khi mã gặp sự cố).

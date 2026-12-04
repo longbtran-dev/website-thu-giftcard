@@ -161,3 +161,17 @@ test("index.html includes collapsible 4-question FAQ section with accessible con
   assert.match(indexHtml, /2 ảnh xác thực/);
   assert.match(indexHtml, /phòng tránh các trường hợp gian lận \(scam\)/);
 });
+
+test("mobile layout places simulation stage directly below step tabs and before send-checklist", () => {
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const stylesCss = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+
+  const stagePos = indexHtml.indexOf('id="stage-container-box"');
+  const checklistPos = indexHtml.indexOf('id="send-checklist"');
+  assert.ok(stagePos > 0 && checklistPos > stagePos, "stage-container-box must precede send-checklist in DOM");
+
+  assert.match(
+    stylesCss,
+    /@media\s*\(max-width:\s*1024px\)[\s\S]*?grid-template-areas:\s*"stage"\s*"checklist"\s*"cautions"/
+  );
+});
