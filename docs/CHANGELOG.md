@@ -1,5 +1,9 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-06] — Triển Khai Chính Thức Lên Tên Miền `https://thuvoucher.vn` & Gia Cố Bảo Mật `server.js`
+- **Gia cố `server.js` chuẩn Production:** Chỉ phục vụ danh sách trắng các tệp công khai (`index.html`, `admin.html`, `styles.css`, `app.js`, `admin.js`, `config.js`, `data.json`, `assets/*`), chặn truy cập tệp mã nguồn máy chủ/tệp ẩn (`404`), giới hạn kích thước gói tin `POST /api/config` (`256KB`), tối ưu `Cache-Control` cho font/ảnh tĩnh và bổ sung endpoint kiểm tra sức khỏe `/healthz`.
+- **Triển khai lên tên miền chính thức `https://thuvoucher.vn`:** Gỡ bỏ hoàn toàn ứng dụng `voucher-platform` cũ trên VPS và triển khai cụm Docker `/opt/thuvoucher-web` (`node:22-alpine` + `caddy:2-alpine` tự động SSL/HTTP3, lưu giá `/admin` tức thì trực tiếp trên ổ đĩa máy chủ, đồng thời bảo toàn kết nối webhook của các dịch vụ nội bộ khác).
+
 ## [2026-12-04] — Bổ Sung Khu Vực Chia Sẻ Mã Nguồn & Tiện Ích Cày Điểm `Bing Auto Search` (`#reward-tool-section` & `/tool`)
 - Thêm nút truy cập nhanh **`Tool cày điểm`** (`#top-tool-jump-btn`) trên thanh trạng thái đỉnh trang và khu vực chuyên biệt **04 / Công cụ miễn phí cho khách hàng (`#reward-tool-section`)** giới thiệu kho mã nguồn mở [`longbtran-dev/bing-auto-search`](https://github.com/longbtran-dev/bing-auto-search) (Extension Manifest V3 trên Edge/Chrome tự động tìm kiếm PC/Mobile, Daily Set, Quest, Check-In, Đọc báo, Explore & Visual Search, Bảo vệ Streak).
 - Tích hợp 3 nút hành động trực tiếp (**Xem Mã Nguồn & Hướng Dẫn**, **Tải Bản Mới Nhất `.zip`** qua `/releases/latest` luôn tự cập nhật bản mới, **Sao chép link GitHub**), bảng hướng dẫn cài nhanh 3 bước trên PC, và hỗ trợ đường dẫn chia sẻ riêng **`/tool`** tự cuộn thẳng xuống khu vực tiện ích sau khi đóng Pop-up đầu trang.

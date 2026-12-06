@@ -13,7 +13,7 @@ e:\Website thu Giftcard\
 ├── api/
 │   └── config.js           # Vercel Serverless Function: GET dữ liệu mới nhất & POST xác thực ADMIN_PASSWORD lưu vào GitHub
 ├── vercel.json             # Cấu hình rewrite /admin -> /admin.html và đường dẫn chia sẻ /:slug -> /index.html
-├── server.js               # Server Node.js chạy thử local (hỗ trợ /api/config, /admin và /:slug tại localhost:3000)
+├── server.js               # Production & Local HTTP Server (chặn truy cập tệp nội bộ, /healthz, chạy sau Caddy trên thuvoucher.vn)
 ├── assets/                 # Bộ logo thương hiệu (logo-*.png), ảnh thẻ mô phỏng gốc & bộ font Quicksand (.woff2)
 ├── tests/                  # Kiểm thử luồng đọc và lưu cấu hình bằng node --test
 ├── AGENTS.md               # Hướng dẫn bắt buộc cho mọi AI Agent làm việc trên repo
