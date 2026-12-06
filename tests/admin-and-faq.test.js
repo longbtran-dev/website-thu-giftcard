@@ -196,3 +196,10 @@ test("index.html and app.js expose Bing Auto Search open-source tool showcase an
   assert.match(indexHtml, /id="copy-tool-github-btn"/);
   assert.match(appJs, /slug === "tool" \|\| slug === "bing-auto-search"/);
 });
+
+test("server.js enforces public static file allowlist and exposes /healthz", () => {
+  const serverJs = fs.readFileSync(path.join(rootDir, "server.js"), "utf8");
+  assert.match(serverJs, /PUBLIC_ROOT_FILES/);
+  assert.match(serverJs, /cleanUrl === "\/healthz"/);
+  assert.doesNotMatch(serverJs, /PUBLIC_ROOT_FILES[\s\S]*?server\.js/);
+});
