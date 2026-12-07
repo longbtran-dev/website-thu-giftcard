@@ -123,6 +123,30 @@
   const popupCheckboxInput = document.getElementById("popup-checkbox-input");
   const popupBtnInput = document.getElementById("popup-btn-input");
 
+  const toolModeLockBtn = document.getElementById("tool-mode-lock-btn");
+  const toolModeOpenBtn = document.getElementById("tool-mode-open-btn");
+  const toolLockStatusPill = document.getElementById("tool-lock-status-pill");
+  const toolLockedMsgInput = document.getElementById("tool-locked-msg-input");
+  let adminToolIsLocked = true;
+
+  function syncAdminToolLockUI() {
+    if (toolModeLockBtn && toolModeLockBtn.classList) {
+      toolModeLockBtn.classList.toggle("active", adminToolIsLocked);
+    }
+    if (toolModeOpenBtn && toolModeOpenBtn.classList) {
+      toolModeOpenBtn.classList.toggle("active", !adminToolIsLocked);
+    }
+    if (toolLockStatusPill) {
+      toolLockStatusPill.textContent = adminToolIsLocked
+        ? "ĐANG KHÓA CÁC NÚT TOOL"
+        : "ĐANG MỞ CÔNG KHAI MÃ NGUỒN";
+      if (toolLockStatusPill.classList) {
+        toolLockStatusPill.classList.toggle("is-locked", adminToolIsLocked);
+        toolLockStatusPill.classList.toggle("is-unlocked", !adminToolIsLocked);
+      }
+    }
+  }
+
   if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
     localhostHint.style.display = "block";
   }
@@ -243,7 +267,9 @@
         </div>
       `;
 
-      cardsEditorGrid.appendChild(box);
+      if (typeof cardsEditorGrid.appendChild === "function") {
+        cardsEditorGrid.appendChild(box);
+      }
     });
 
     cardsEditorGrid.querySelectorAll(".card-status-sel").forEach((el) => {
@@ -381,6 +407,15 @@
     popupItemsTextarea.value = Array.isArray(p.items) ? p.items.join("\n") : "";
     popupCheckboxInput.value = p.checkboxLabel || "";
     popupBtnInput.value = p.confirmButtonText || "";
+
+    const rt = siteData.rewardTool || {};
+    adminToolIsLocked = Boolean(rt.isLocked);
+    if (toolLockedMsgInput) {
+      toolLockedMsgInput.value =
+        rt.lockedMessage ||
+        "Mã nguồn & liên kết tải tiện ích hiện đang tạm khóa. Vui lòng quay lại sau khi shop mở lại.";
+    }
+    syncAdminToolLockUI();
     setDirtyState(false);
   }
 
@@ -406,6 +441,13 @@
       isBuying: shopBuyingToggle.checked,
       onlineText: shopOnlineText.value.trim(),
       pausedText: shopPausedText.value.trim()
+    };
+
+    siteData.rewardTool = {
+      isLocked: Boolean(adminToolIsLocked),
+      lockedMessage:
+        (toolLockedMsgInput && toolLockedMsgInput.value.trim()) ||
+        "Mã nguồn & liên kết tải tiện ích hiện đang tạm khóa. Vui lòng quay lại sau khi shop mở lại."
     };
 
     siteData.popupNotice = {
@@ -462,11 +504,34 @@
     });
   });
 
+  if (toolModeLockBtn) {
+    toolModeLockBtn.addEventListener("click", () => {
+      if (!adminToolIsLocked) {
+        adminToolIsLocked = true;
+        syncAdminToolLockUI();
+        setDirtyState(true);
+        showToast("Đã chọn KHÓA các nút mã nguồn Tool — bấm Lưu ở dưới cùng để áp dụng lên web!");
+      }
+    });
+  }
+
+  if (toolModeOpenBtn) {
+    toolModeOpenBtn.addEventListener("click", () => {
+      if (adminToolIsLocked) {
+        adminToolIsLocked = false;
+        syncAdminToolLockUI();
+        setDirtyState(true);
+        showToast("Đã chọn MỞ CÔNG KHAI mã nguồn Tool — bấm Lưu ở dưới cùng để áp dụng lên web!");
+      }
+    });
+  }
+
   // Đánh dấu thay đổi trên các trường tĩnh của dashboard
   [
     shopBuyingToggle,
     shopOnlineText,
     shopPausedText,
+    toolLockedMsgInput,
     popupEnabledToggle,
     popupBadgeInput,
     popupTitleInput,

@@ -39,6 +39,7 @@ function loadAdminSandbox({ initialSessionPwd = "", verifyOk = true } = {}) {
       },
       querySelector: () => makeEl(),
       querySelectorAll: () => [],
+      appendChild: noop,
       getAttribute: () => "",
       blur: noop,
       _listeners: listeners
@@ -202,4 +203,35 @@ test("server.js enforces public static file allowlist and exposes /healthz", () 
   assert.match(serverJs, /PUBLIC_ROOT_FILES/);
   assert.match(serverJs, /cleanUrl === "\/healthz"/);
   assert.doesNotMatch(serverJs, /PUBLIC_ROOT_FILES[\s\S]*?server\.js/);
+});
+
+test("reward tool source buttons default to locked and can be toggled on/off from /admin", async () => {
+  const dataJson = JSON.parse(fs.readFileSync(path.join(rootDir, "data.json"), "utf8"));
+  assert.equal(dataJson.rewardTool.isLocked, true);
+
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  assert.match(indexHtml, /id="tool-locked-banner"/);
+  assert.match(indexHtml, /id="tool-github-repo-btn"[^>]*is-tool-locked/);
+  assert.doesNotMatch(indexHtml, /id="tool-github-repo-btn"\s+href=/);
+
+  const { elements, fetchCalls } = loadAdminSandbox({ initialSessionPwd: "admin123", verifyOk: true });
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+
+  assert.equal(elements.get("tool-lock-status-pill").textContent, "ĐANG KHÓA CÁC NÚT TOOL");
+
+  // Toggle to OPEN mode in /admin and click Save
+  const openListeners = elements.get("tool-mode-open-btn")._listeners.get("click") || [];
+  assert.equal(openListeners.length, 1);
+  openListeners[0]();
+  assert.equal(elements.get("tool-lock-status-pill").textContent, "ĐANG MỞ CÔNG KHAI MÃ NGUỒN");
+
+  const saveListeners = elements.get("save-all-btn")._listeners.get("click") || [];
+  assert.equal(saveListeners.length, 1);
+  await saveListeners[0]();
+
+  const saveCall = fetchCalls.filter((c) => c.opts.method === "POST").pop();
+  const savedPayload = JSON.parse(saveCall.opts.body);
+  assert.equal(savedPayload.action, "save");
+  assert.equal(savedPayload.data.rewardTool.isLocked, false);
 });

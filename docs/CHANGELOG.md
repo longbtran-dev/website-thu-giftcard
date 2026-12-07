@@ -1,5 +1,9 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-08] — Khóa Các Nút Mã Nguồn Tool `Bing Auto Search` & Bổ Sung Công Tắc Mở/Khóa Trong `/admin`
+- **Khóa mặc định các nút truy cập mã nguồn Tool trên trang chủ (`data.json`, `config.js`, `index.html`, `styles.css`, `app.js`):** Thiết lập `rewardTool.isLocked = true` làm mặc định theo yêu cầu chủ shop; khi ở trạng thái khóa, hệ thống tự động gỡ toàn bộ thuộc tính `href` của nhãn repo, nút **Xem Mã Nguồn**, nút **Tải Bản Mới Nhất `.zip`**, khóa nút **Sao chép link GitHub** và hiển thị dải thông báo tạm khóa.
+- **Công tắc Mở / Khóa 1 chạm trong trang quản trị `/admin` (`admin.html`, `admin.js`, `tests/admin-and-faq.test.js`):** Bổ sung mục **Mở / Khóa Các Nút Mã Nguồn Tool Cày Điểm** ngay dưới mục Trạng thái toàn shop, cho phép chủ shop chuyển đổi tức thì giữa 2 chế độ (**Khóa các nút Mã nguồn Tool** / **Mở công khai các nút Mã nguồn**) và tùy chỉnh dòng thông báo hiển thị khi khóa.
+
 ## [2026-12-07] — Tách Khu Vực Riêng Theo Từng Loại Thẻ Cho Kho Ảnh Bằng Chứng Giao Dịch
 - **Phân khu theo từng thương hiệu trên trang chủ (`index.html`, `styles.css`, `app.js`):** Bổ sung thanh Tab khu vực riêng (`Tất cả`, `Jollibee`, `GrabMart`, `Overwatch`, `Roblox` kèm bộ đếm số lượng từng khu và huy hiệu logo trên mỗi tấm bill) ngay trong mục **Lịch sử chuyển khoản thành công**, cho phép khách lọc xem riêng bill thanh toán của từng loại thẻ.
 - **Chọn khu trước khi thả ảnh & chuyển khu hàng loạt trong `/admin` (`admin.html`, `admin.js`, `api/proofs.js`):** Bổ sung dải nút chọn khu vực thẻ ngay trên vùng kéo thả, menu đổi khu từng ảnh / cả hàng đợi chờ đăng, bộ lọc theo khu và chức năng chuyển khu hàng loạt (`update_category`) cho các ảnh đã đăng.

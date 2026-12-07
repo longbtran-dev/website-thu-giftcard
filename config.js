@@ -7,6 +7,10 @@ window.SITE_CONFIG = {
     "onlineText": "HỆ THỐNG ĐANG MỞ THU — TIẾP NHẬN MÃ & THANH TOÁN NHANH QUA ZALO / FACEBOOK",
     "pausedText": "TẠM NGƯNG TIẾP NHẬN GIAO DỊCH — VUI LÒNG QUAY LẠI SAU"
   },
+  "rewardTool": {
+    "isLocked": true,
+    "lockedMessage": "Mã nguồn & liên kết tải tiện ích hiện đang tạm khóa. Vui lòng quay lại sau khi shop mở lại."
+  },
   "popupNotice": {
     "enabled": true,
     "badge": "LƯU Ý QUAN TRỌNG TRƯỚC KHI GIAO DỊCH",

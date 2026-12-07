@@ -249,9 +249,117 @@
     typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   const TOOL_GITHUB_URL = "https://github.com/longbtran-dev/bing-auto-search";
+  const TOOL_RELEASES_URL = "https://github.com/longbtran-dev/bing-auto-search/releases/latest";
   const rewardToolSectionEl = document.getElementById("reward-tool-section");
+  const toolOssBadge = document.getElementById("tool-oss-badge");
+  const toolOssDot = document.getElementById("tool-oss-dot");
+  const toolOssBadgeText = document.getElementById("tool-oss-badge-text");
+  const toolRepoChip = document.getElementById("tool-repo-chip");
+  const toolRepoChipText = document.getElementById("tool-repo-chip-text");
+  const toolLockedBanner = document.getElementById("tool-locked-banner");
+  const toolLockedBannerText = document.getElementById("tool-locked-banner-text");
+  const toolGithubRepoBtn = document.getElementById("tool-github-repo-btn");
+  const toolGithubRepoLabel = document.getElementById("tool-github-repo-label");
+  const toolDownloadZipBtn = document.getElementById("tool-download-zip-btn");
+  const toolDownloadZipLabel = document.getElementById("tool-download-zip-label");
   const copyToolGithubBtn = document.getElementById("copy-tool-github-btn");
+  const copyToolGithubLabel = document.getElementById("copy-tool-github-label");
   let shouldAutoScrollToTool = false;
+
+  function isRewardToolLocked() {
+    return Boolean(config && config.rewardTool && config.rewardTool.isLocked);
+  }
+
+  function getRewardToolLockedMessage() {
+    return (
+      (config && config.rewardTool && String(config.rewardTool.lockedMessage || "").trim()) ||
+      "Mã nguồn & liên kết tải tiện ích hiện đang tạm khóa. Vui lòng quay lại sau khi shop mở lại."
+    );
+  }
+
+  function syncRewardToolLockUI() {
+    const locked = isRewardToolLocked();
+    const msg = getRewardToolLockedMessage();
+
+    if (toolOssBadge && toolOssBadge.classList) {
+      toolOssBadge.classList.toggle("is-locked", locked);
+    }
+    if (toolOssDot && toolOssDot.classList) {
+      toolOssDot.classList.toggle("eyebrow-dot-amber", locked);
+    }
+    if (toolOssBadgeText) {
+      toolOssBadgeText.textContent = locked
+        ? "Đang tạm khóa mã nguồn"
+        : "Mã nguồn mở miễn phí (Open Source)";
+    }
+
+    if (toolLockedBanner) {
+      toolLockedBanner.hidden = !locked;
+    }
+    if (toolLockedBannerText) {
+      toolLockedBannerText.textContent = msg;
+    }
+
+    const syncAnchorLock = (anchorEl, unlockedHref) => {
+      if (!anchorEl) return;
+      if (anchorEl.classList) anchorEl.classList.toggle("is-tool-locked", locked);
+      if (locked) {
+        if (typeof anchorEl.removeAttribute === "function") {
+          anchorEl.removeAttribute("href");
+          anchorEl.removeAttribute("target");
+        }
+        if (typeof anchorEl.setAttribute === "function") {
+          anchorEl.setAttribute("aria-disabled", "true");
+          anchorEl.setAttribute("tabindex", "-1");
+        }
+      } else {
+        if (typeof anchorEl.setAttribute === "function") {
+          anchorEl.setAttribute("href", unlockedHref);
+          anchorEl.setAttribute("target", "_blank");
+        }
+        if (typeof anchorEl.removeAttribute === "function") {
+          anchorEl.removeAttribute("aria-disabled");
+          anchorEl.removeAttribute("tabindex");
+        }
+      }
+    };
+
+    syncAnchorLock(toolRepoChip, TOOL_GITHUB_URL);
+    syncAnchorLock(toolGithubRepoBtn, TOOL_GITHUB_URL);
+    syncAnchorLock(toolDownloadZipBtn, TOOL_RELEASES_URL);
+
+    if (toolRepoChipText) {
+      toolRepoChipText.textContent = locked
+        ? "Mã nguồn đang tạm khóa"
+        : "longbtran-dev/bing-auto-search";
+    }
+    if (toolGithubRepoLabel) {
+      toolGithubRepoLabel.textContent = locked
+        ? "Xem Mã Nguồn (Đang khóa)"
+        : "Xem Mã Nguồn & Hướng Dẫn";
+    }
+    if (toolDownloadZipLabel) {
+      toolDownloadZipLabel.textContent = locked
+        ? "Tải Bản Mới Nhất .zip (Đang khóa)"
+        : "Tải Bản Mới Nhất (.zip)";
+    }
+
+    if (copyToolGithubBtn) {
+      copyToolGithubBtn.disabled = locked;
+      if (copyToolGithubBtn.classList) copyToolGithubBtn.classList.toggle("is-tool-locked", locked);
+      if (typeof copyToolGithubBtn.setAttribute === "function") {
+        if (locked) copyToolGithubBtn.setAttribute("aria-disabled", "true");
+        else if (typeof copyToolGithubBtn.removeAttribute === "function") {
+          copyToolGithubBtn.removeAttribute("aria-disabled");
+        }
+      }
+    }
+    if (copyToolGithubLabel) {
+      copyToolGithubLabel.textContent = locked
+        ? "Sao chép link (Đang khóa)"
+        : "Sao chép link GitHub";
+    }
+  }
 
   const proofsSectionEl = document.getElementById("proofs-section");
   const heroProofsPill = document.getElementById("hero-proofs-pill");
@@ -2294,6 +2402,7 @@
       bottomCtaTitle.textContent = isBuying ? "Sẵn sàng gửi mã giao dịch?" : "Hiện tất cả hạng mục đang tạm ngưng thu";
     }
     renderPriceUpdateTime();
+    syncRewardToolLockUI();
 
     const contact = config.contact || {};
     if (headerZaloBtn && contact.zaloUrl) headerZaloBtn.href = contact.zaloUrl;
@@ -2335,8 +2444,21 @@
           copyText(phone, `Đã sao chép số Zalo: ${phone}`);
         });
       }
+      [toolRepoChip, toolGithubRepoBtn, toolDownloadZipBtn].forEach((anchorEl) => {
+        if (!anchorEl) return;
+        anchorEl.addEventListener("click", (e) => {
+          if (isRewardToolLocked()) {
+            e.preventDefault();
+            showToast(getRewardToolLockedMessage());
+          }
+        });
+      });
       if (copyToolGithubBtn) {
         copyToolGithubBtn.addEventListener("click", () => {
+          if (isRewardToolLocked()) {
+            showToast(getRewardToolLockedMessage());
+            return;
+          }
           copyText(TOOL_GITHUB_URL, `Đã sao chép link GitHub: ${TOOL_GITHUB_URL}`);
         });
       }
@@ -4247,7 +4369,7 @@
           shouldAutoScrollToTool = false;
           rewardToolSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
           const repoBtn = document.getElementById("tool-github-repo-btn");
-          if (repoBtn) repoBtn.focus({ preventScroll: true });
+          if (repoBtn && !isRewardToolLocked()) repoBtn.focus({ preventScroll: true });
         } else if (shouldAutoScrollToProofs && proofsSectionEl && !proofsSectionEl.hidden) {
           shouldAutoScrollToProofs = false;
           proofsSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
