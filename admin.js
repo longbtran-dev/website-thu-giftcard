@@ -538,6 +538,7 @@
         : configRevision ? "" : "Chưa tải được cấu hình mới nhất. Hãy tải lại trang quản trị trước khi sửa.";
       saveAllBtn.disabled = Boolean(saveDisabledReason);
       populateFormFromData();
+      loadAdminPublishedProofs(true);
       return true;
     } catch (_) {
       if (!silentOnFail) {
@@ -620,6 +621,1339 @@
       saveAllBtn.innerHTML = originalHtml;
     }
   });
+
+  // ============================================================================
+  // SMART AUTO-BLUR ENGINE & KHO ẢNH BẰNG CHỨNG GIAO DỊCH (1.000+ WEBP)
+  // ============================================================================
+  function computeLumaBuffer(rgba, W, H) {
+    const total = W * H;
+    const gray = new Uint8Array(total);
+    for (let i = 0, p = 0; i < total; i++, p += 4) {
+      gray[i] = (77 * rgba[p] + 150 * rgba[p + 1] + 29 * rgba[p + 2]) >> 8;
+    }
+    return gray;
+  }
+
+  function extractGridComponents(mask, gw, gh, closeRadius, step, maxW, maxH) {
+    let activeMask = mask;
+    if (closeRadius > 0) {
+      const dilated = new Uint8Array(gw * gh);
+      for (let y = 0; y < gh; y++) {
+        const y0 = Math.max(0, y - closeRadius);
+        const y1 = Math.min(gh - 1, y + closeRadius);
+        for (let x = 0; x < gw; x++) {
+          const x0 = Math.max(0, x - closeRadius);
+          const x1 = Math.min(gw - 1, x + closeRadius);
+          let hit = 0;
+          for (let yy = y0; yy <= y1 && !hit; yy++) {
+            const rowOff = yy * gw;
+            for (let xx = x0; xx <= x1; xx++) {
+              if (mask[rowOff + xx]) {
+                hit = 1;
+                break;
+              }
+            }
+          }
+          dilated[y * gw + x] = hit;
+        }
+      }
+      const closed = new Uint8Array(gw * gh);
+      for (let y = 0; y < gh; y++) {
+        const y0 = Math.max(0, y - closeRadius);
+        const y1 = Math.min(gh - 1, y + closeRadius);
+        for (let x = 0; x < gw; x++) {
+          const x0 = Math.max(0, x - closeRadius);
+          const x1 = Math.min(gw - 1, x + closeRadius);
+          let all = 1;
+          for (let yy = y0; yy <= y1 && all; yy++) {
+            const rowOff = yy * gw;
+            for (let xx = x0; xx <= x1; xx++) {
+              if (!dilated[rowOff + xx]) {
+                all = 0;
+                break;
+              }
+            }
+          }
+          closed[y * gw + x] = all;
+        }
+      }
+      activeMask = closed;
+    }
+
+    const visited = new Uint8Array(gw * gh);
+    const queue = new Int32Array(gw * gh);
+    const boxes = [];
+
+    for (let idx = 0; idx < gw * gh; idx++) {
+      if (!activeMask[idx] || visited[idx]) continue;
+      visited[idx] = 1;
+      let head = 0;
+      let tail = 0;
+      queue[tail++] = idx;
+
+      let minX = gw;
+      let maxX = 0;
+      let minY = gh;
+      let maxY = 0;
+      let cells = 0;
+
+      while (head < tail) {
+        const cur = queue[head++];
+        const cy = (cur / gw) | 0;
+        const cx = cur - cy * gw;
+        cells++;
+        if (cx < minX) minX = cx;
+        if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy;
+        if (cy > maxY) maxY = cy;
+
+        if (cx > 0) {
+          const n = cur - 1;
+          if (activeMask[n] && !visited[n]) {
+            visited[n] = 1;
+            queue[tail++] = n;
+          }
+        }
+        if (cx + 1 < gw) {
+          const n = cur + 1;
+          if (activeMask[n] && !visited[n]) {
+            visited[n] = 1;
+            queue[tail++] = n;
+          }
+        }
+        if (cy > 0) {
+          const n = cur - gw;
+          if (activeMask[n] && !visited[n]) {
+            visited[n] = 1;
+            queue[tail++] = n;
+          }
+        }
+        if (cy + 1 < gh) {
+          const n = cur + gw;
+          if (activeMask[n] && !visited[n]) {
+            visited[n] = 1;
+            queue[tail++] = n;
+          }
+        }
+      }
+
+      const bx = minX * step;
+      const by = minY * step;
+      const bw = Math.min(maxW - bx, (maxX - minX + 1) * step);
+      const bh = Math.min(maxH - by, (maxY - minY + 1) * step);
+      boxes.push({ bx, by, bw, bh, cells });
+    }
+    return boxes;
+  }
+
+  function findReceiptRecipientBlurRect(rgba, W, H, bx, by, bw, bh) {
+    const ryStart = Math.max(0, Math.floor(bh * 0.11));
+    const ryEnd = Math.min(bh, Math.floor(bh * 0.54));
+    const rxStart = Math.max(0, Math.floor(bw * 0.04));
+    const rxEnd = Math.min(bw, Math.floor(bw * 0.84));
+    const minBlueRowHits = Math.max(4, Math.floor(bw * 0.024));
+
+    let lastBlueRy = -1;
+    for (let ry = ryStart; ry < ryEnd; ry++) {
+      const y = by + ry;
+      if (y < 0 || y >= H) continue;
+      let hits = 0;
+      for (let rx = rxStart; rx < rxEnd; rx++) {
+        const x = bx + rx;
+        if (x < 0 || x >= W) continue;
+        const p = (y * W + x) * 4;
+        const r = rgba[p];
+        const b = rgba[p + 2];
+        if (b - r > 55 && b > 135 && r < 115) {
+          hits++;
+        }
+      }
+      if (hits >= minBlueRowHits) {
+        lastBlueRy = ry;
+      }
+    }
+
+    const blurStartRy =
+      lastBlueRy > 0
+        ? lastBlueRy + Math.max(5, Math.round(bh * 0.015))
+        : Math.round(bh * 0.36);
+
+    let blurEndRy = Math.max(blurStartRy + 16, bh - 6);
+    const promoScanStart = Math.min(bh - 8, blurStartRy + Math.round(bh * 0.12));
+    const promoScanEnd = Math.min(bh - 4, Math.round(bh * 0.96));
+    const pxLeft = bx + Math.floor(bw * 0.08);
+    const pxRight = bx + Math.floor(bw * 0.92);
+    const spanW = Math.max(1, pxRight - pxLeft);
+
+    for (let ry = promoScanStart; ry < promoScanEnd; ry++) {
+      const y = by + ry;
+      if (y < 0 || y >= H) continue;
+      let satSum = 0;
+      let valSum = 0;
+      for (let x = pxLeft; x < pxRight; x++) {
+        const p = (y * W + x) * 4;
+        const r = rgba[p];
+        const g = rgba[p + 1];
+        const b = rgba[p + 2];
+        const mx = r > g ? (r > b ? r : b) : g > b ? g : b;
+        const mn = r < g ? (r < b ? r : b) : g < b ? g : b;
+        valSum += mx;
+        satSum += mx > 0 ? (((mx - mn) * 255) / mx) | 0 : 0;
+      }
+      const meanSat = satSum / spanW;
+      const meanVal = valSum / spanW;
+      if (meanSat > 68 && meanVal < 238) {
+        blurEndRy = Math.max(blurStartRy + 18, ry - 6);
+        break;
+      }
+    }
+
+    return {
+      x: bx + 4,
+      y: by + blurStartRy,
+      w: Math.max(12, bw - 8),
+      h: Math.max(16, blurEndRy - blurStartRy)
+    };
+  }
+
+  function detectSmartAutoBlurRects(rgba, W, H) {
+    if (!rgba || W < 60 || H < 60) return [];
+    const gray = computeLumaBuffer(rgba, W, H);
+    const total = W * H;
+
+    let brightCount = 0;
+    let darkCount = 0;
+    for (let i = 0; i < total; i++) {
+      if (gray[i] > 205) brightCount++;
+      else if (gray[i] < 45) darkCount++;
+    }
+    const brightRatio = brightCount / total;
+    const darkRatio = darkCount / total;
+
+    // Kiểm tra trường hợp ảnh chỉ cắt riêng tờ Bill chuyển khoản (không phải ảnh chụp nguyên đoạn chat)
+    let topSum = 0;
+    let topCount = 0;
+    let topBlueBar = 0;
+    const ty0 = Math.floor(H * 0.02);
+    const ty1 = Math.max(ty0 + 1, Math.floor(H * 0.1));
+    const tx0 = Math.floor(W * 0.08);
+    const tx1 = Math.max(tx0 + 1, Math.floor(W * 0.92));
+    for (let y = ty0; y < ty1; y++) {
+      for (let x = tx0; x < tx1; x++) {
+        const idx = y * W + x;
+        topSum += gray[idx];
+        topCount++;
+        const p = idx * 4;
+        if (rgba[p + 2] - rgba[p] > 50 && rgba[p + 2] > 150) topBlueBar++;
+      }
+    }
+    const topMean = topCount ? topSum / topCount : 0;
+    const isStandaloneReceipt =
+      brightRatio > 0.72 && topMean > 212 && topBlueBar < topCount * 0.14;
+
+    if (isStandaloneReceipt) {
+      return [findReceiptRecipientBlurRect(rgba, W, H, 0, 0, W, H)];
+    }
+
+    const rects = [];
+    const isDarkChat = darkRatio > 0.25;
+
+    // 1. Thanh tiêu đề đoạn chat (Tên + Avatar khách trên đầu) + Thanh ghim ảnh/QR (nếu có)
+    const hx1 = Math.round(W * 0.095);
+    const hx2 = Math.round(W * 0.745);
+    const hy1 = Math.round(H * 0.038);
+    let hy2 = Math.round(H * 0.108);
+
+    if (isDarkChat) {
+      const sy0 = Math.round(H * 0.108);
+      const sy1 = Math.round(H * 0.158);
+      const sx0 = Math.round(W * 0.25);
+      const sx1 = Math.round(W * 0.95);
+      let sSum = 0;
+      let sSq = 0;
+      let sCnt = 0;
+      for (let y = sy0; y < sy1; y++) {
+        for (let x = sx0; x < sx1; x++) {
+          const v = gray[y * W + x];
+          sSum += v;
+          sSq += v * v;
+          sCnt++;
+        }
+      }
+      if (sCnt > 0) {
+        const sMean = sSum / sCnt;
+        const sStd = Math.sqrt(Math.max(0, sSq / sCnt - sMean * sMean));
+        if (sMean > 33 && sMean < 115 && sStd < 24) {
+          hy2 = Math.round(H * 0.162);
+          rects.push({
+            x: 0,
+            y: Math.round(H * 0.094),
+            w: Math.round(W * 0.285),
+            h: Math.round(H * 0.164) - Math.round(H * 0.094)
+          });
+        }
+      }
+    }
+    rects.push({ x: hx1, y: hy1, w: hx2 - hx1, h: hy2 - hy1 });
+
+    // 2. Cột Avatar tròn của khách nằm dọc lề trái (x = 1.8%..12.2%, y = 10%..90%)
+    const avY0 = Math.round(H * 0.1);
+    const avY1 = Math.round(H * 0.9);
+    const avX0 = Math.round(W * 0.018);
+    const avX1 = Math.round(W * 0.122);
+
+    if (isDarkChat) {
+      let runStart = -1;
+      for (let y = avY0; y <= avY1; y++) {
+        let rowMax = 0;
+        if (y < avY1) {
+          const rOff = y * W;
+          for (let x = avX0; x < avX1; x++) {
+            if (gray[rOff + x] > rowMax) rowMax = gray[rOff + x];
+          }
+        }
+        if (rowMax > 28) {
+          if (runStart < 0) runStart = y;
+        } else if (runStart >= 0) {
+          const runLen = y - runStart;
+          if (runLen >= 8 && runLen <= Math.round(H * 0.15)) {
+            rects.push({
+              x: Math.round(W * 0.012),
+              y: Math.max(0, runStart - 3),
+              w: Math.round(W * 0.114),
+              h: runLen + 6
+            });
+          }
+          runStart = -1;
+        }
+      }
+    } else {
+      // Chế độ nền sáng (Light Mode / Zalo): so độ lệch so với lề nền trái
+      let bgSum = 0;
+      let bgCnt = 0;
+      const gx0 = Math.max(0, Math.round(W * 0.006));
+      const gx1 = Math.max(gx0 + 1, Math.round(W * 0.02));
+      for (let y = Math.round(H * 0.15); y < Math.round(H * 0.85); y += 2) {
+        for (let x = gx0; x < gx1; x++) {
+          bgSum += gray[y * W + x];
+          bgCnt++;
+        }
+      }
+      const gutterBg = bgCnt ? bgSum / bgCnt : 242;
+      let runStart = -1;
+      for (let y = avY0; y <= avY1; y++) {
+        let diffPixels = 0;
+        if (y < avY1) {
+          const rOff = y * W;
+          for (let x = avX0; x < avX1; x++) {
+            if (Math.abs(gray[rOff + x] - gutterBg) > 22) diffPixels++;
+          }
+        }
+        if (diffPixels >= Math.max(3, Math.floor((avX1 - avX0) * 0.18))) {
+          if (runStart < 0) runStart = y;
+        } else if (runStart >= 0) {
+          const runLen = y - runStart;
+          if (runLen >= Math.round(H * 0.024) && runLen <= Math.round(H * 0.095)) {
+            rects.push({
+              x: Math.round(W * 0.012),
+              y: Math.max(0, runStart - 3),
+              w: Math.round(W * 0.112),
+              h: runLen + 6
+            });
+          }
+          runStart = -1;
+        }
+      }
+    }
+
+    // 3. Thanh nhắc sự kiện/sinh nhật Messenger ngay phía trên khung nhập chat (VD: "Còn 3 ngày nữa đến sinh nhật...")
+    if (isDarkChat) {
+      const divY0 = Math.round(H * 0.74);
+      const divY1 = Math.round(H * 0.86);
+      const dx0 = Math.round(W * 0.04);
+      const dx1 = Math.round(W * 0.55);
+      const dSpan = Math.max(1, dx1 - dx0);
+
+      for (let y = divY0; y < divY1; y++) {
+        let rSum = 0;
+        let rSq = 0;
+        const rOff = y * W;
+        for (let x = dx0; x < dx1; x++) {
+          const v = gray[rOff + x];
+          rSum += v;
+          rSq += v * v;
+        }
+        const rMean = rSum / dSpan;
+        const rStd = Math.sqrt(Math.max(0, rSq / dSpan - rMean * rMean));
+        if (rMean >= 24 && rMean <= 95 && rStd < 14) {
+          let abSum = 0;
+          let abCnt = 0;
+          const ax0 = Math.round(W * 0.12);
+          for (let ay = Math.max(0, y - 12); ay < Math.max(0, y - 3); ay++) {
+            const aOff = ay * W;
+            for (let ax = ax0; ax < dx1; ax++) {
+              abSum += gray[aOff + ax];
+              abCnt++;
+            }
+          }
+          if (abCnt > 0 && abSum / abCnt < 13) {
+            const endBannerY = Math.round(H * 0.848);
+            if (endBannerY > y + 8) {
+              rects.push({
+                x: Math.round(W * 0.02),
+                y: y + 2,
+                w: Math.round(W * 0.89),
+                h: endBannerY - (y + 2)
+              });
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    // 4. Nhận diện các thẻ ảnh sáng màu trong đoạn chat (Trái = QR Bank của khách, Phải = Bill chuyển khoản của Shop)
+    const step = 2;
+    const gw = Math.ceil(W / step);
+    const gh = Math.ceil(H / step);
+    const brightGrid = new Uint8Array(gw * gh);
+    for (let gy = 0; gy < gh; gy++) {
+      const py = Math.min(H - 1, gy * step);
+      const rOff = py * W;
+      for (let gx = 0; gx < gw; gx++) {
+        const px = Math.min(W - 1, gx * step);
+        if (gray[rOff + px] > 165) {
+          brightGrid[gy * gw + gx] = 1;
+        }
+      }
+    }
+    const brightBoxes = extractGridComponents(brightGrid, gw, gh, 2, step, W, H);
+    for (const box of brightBoxes) {
+      const { bx, by, bw, bh } = box;
+      if (bw < W * 0.2 || bh < H * 0.08 || by < H * 0.06) continue;
+      // Bỏ qua nếu là toàn bộ nền trắng của giao diện Light Mode
+      if (!isDarkChat && bw > W * 0.88 && bh > H * 0.58) continue;
+
+      const centerX = bx + bw * 0.5;
+      if (centerX < W * 0.54) {
+        // Thẻ bên trái -> Ảnh mã QR Ngân hàng / thông tin TK khách gửi -> Che toàn bộ lòng thẻ
+        rects.push({
+          x: bx + 3,
+          y: by + 3,
+          w: Math.max(10, bw - 6),
+          h: Math.max(10, bh - 6)
+        });
+      } else {
+        // Thẻ bên phải -> Bill ZaloPay/Bank của Shop -> Giữ nguyên con số tiền, che khu vực Người nhận bên dưới
+        rects.push(findReceiptRecipientBlurRect(rgba, W, H, bx, by, bw, bh));
+      }
+    }
+
+    // 5. Bong bóng tin nhắn SĐT / STK có gạch chân ở cột bên trái
+    if (isDarkChat) {
+      const bubbleGrid = new Uint8Array(gw * gh);
+      const gyStart = Math.floor((H * 0.08) / step);
+      const gyEnd = Math.min(gh, Math.ceil((H * 0.9) / step));
+      const gxStart = Math.floor((W * 0.105) / step);
+      const gxEnd = Math.min(gw, Math.ceil((W * 0.64) / step));
+      for (let gy = gyStart; gy < gyEnd; gy++) {
+        const py = Math.min(H - 1, gy * step);
+        const rOff = py * W;
+        for (let gx = gxStart; gx < gxEnd; gx++) {
+          const px = Math.min(W - 1, gx * step);
+          const v = gray[rOff + px];
+          if (v >= 28 && v <= 82) {
+            bubbleGrid[gy * gw + gx] = 1;
+          }
+        }
+      }
+      const bubbleBoxes = extractGridComponents(bubbleGrid, gw, gh, 0, step, W, H);
+      for (const box of bubbleBoxes) {
+        const { bx, by, bw, bh } = box;
+        if (
+          bx < W * 0.105 ||
+          bx > W * 0.21 ||
+          bw < W * 0.17 ||
+          bw > W * 0.48 ||
+          bh < H * 0.025 ||
+          bh > H * 0.066
+        ) {
+          continue;
+        }
+        const uy0 = by + Math.floor(bh * 0.62);
+        const uy1 = Math.min(H, by + Math.ceil(bh * 0.88));
+        const ux0 = bx + Math.floor(bw * 0.08);
+        const ux1 = Math.min(W, bx + Math.ceil(bw * 0.92));
+        const totalCols = Math.max(1, ux1 - ux0);
+        let brightCols = 0;
+        for (let x = ux0; x < ux1; x++) {
+          let cMax = 0;
+          for (let y = uy0; y < uy1; y++) {
+            if (gray[y * W + x] > cMax) cMax = gray[y * W + x];
+          }
+          if (cMax > 148) brightCols++;
+        }
+        if (brightCols / totalCols > 0.55) {
+          rects.push({
+            x: bx + 3,
+            y: by + 3,
+            w: Math.max(8, bw - 6),
+            h: Math.max(8, bh - 6)
+          });
+        }
+      }
+    }
+
+    return rects;
+  }
+
+  function blurSingleRectInPlace(rgba, W, H, rawRect) {
+    const x0 = Math.max(0, Math.floor(rawRect.x));
+    const y0 = Math.max(0, Math.floor(rawRect.y));
+    const x1 = Math.min(W, Math.ceil(rawRect.x + rawRect.w));
+    const y1 = Math.min(H, Math.ceil(rawRect.y + rawRect.h));
+    const rw = x1 - x0;
+    const rh = y1 - y0;
+    if (rw < 3 || rh < 3) return;
+
+    // Bước 1: Pixelate phá hủy hoàn toàn chi tiết chữ & ma trận QR (không thể khôi phục ngược)
+    const tile = Math.max(8, Math.round(Math.min(W, H) * 0.02));
+    for (let ty = y0; ty < y1; ty += tile) {
+      const tyEnd = Math.min(y1, ty + tile);
+      for (let tx = x0; tx < x1; tx += tile) {
+        const txEnd = Math.min(x1, tx + tile);
+        let rSum = 0;
+        let gSum = 0;
+        let bSum = 0;
+        let cnt = 0;
+        for (let y = ty; y < tyEnd; y++) {
+          let p = (y * W + tx) * 4;
+          for (let x = tx; x < txEnd; x++, p += 4) {
+            rSum += rgba[p];
+            gSum += rgba[p + 1];
+            bSum += rgba[p + 2];
+            cnt++;
+          }
+        }
+        const rAvg = (rSum / cnt) | 0;
+        const gAvg = (gSum / cnt) | 0;
+        const bAvg = (bSum / cnt) | 0;
+        for (let y = ty; y < tyEnd; y++) {
+          let p = (y * W + tx) * 4;
+          for (let x = tx; x < txEnd; x++, p += 4) {
+            rgba[p] = rAvg;
+            rgba[p + 1] = gAvg;
+            rgba[p + 2] = bAvg;
+          }
+        }
+      }
+    }
+
+    // Bước 2: 2 lượt Box Blur ngang + dọc tạo hiệu ứng mờ sương mịn tự nhiên như Gaussian
+    const rad = Math.max(5, Math.min(14, Math.round(Math.min(rw, rh, Math.min(W, H) * 0.036) * 0.5)));
+    if (rad < 2) return;
+    const subLen = rw * rh * 3;
+    const bufA = new Uint8Array(subLen);
+    const bufB = new Uint8Array(subLen);
+
+    for (let y = 0; y < rh; y++) {
+      let srcP = ((y0 + y) * W + x0) * 4;
+      let dstP = y * rw * 3;
+      for (let x = 0; x < rw; x++, srcP += 4, dstP += 3) {
+        bufA[dstP] = rgba[srcP];
+        bufA[dstP + 1] = rgba[srcP + 1];
+        bufA[dstP + 2] = rgba[srcP + 2];
+      }
+    }
+
+    const passes = 2;
+    const win = rad * 2 + 1;
+    for (let pass = 0; pass < passes; pass++) {
+      // Ngang O(1) running sum
+      for (let y = 0; y < rh; y++) {
+        const rowOff = y * rw * 3;
+        let rs = bufA[rowOff] * (rad + 1);
+        let gs = bufA[rowOff + 1] * (rad + 1);
+        let bs = bufA[rowOff + 2] * (rad + 1);
+        for (let k = 1; k <= rad; k++) {
+          const cx = k < rw ? k : rw - 1;
+          const idx = rowOff + cx * 3;
+          rs += bufA[idx];
+          gs += bufA[idx + 1];
+          bs += bufA[idx + 2];
+        }
+        for (let x = 0; x < rw; x++) {
+          const outIdx = rowOff + x * 3;
+          bufB[outIdx] = (rs / win) | 0;
+          bufB[outIdx + 1] = (gs / win) | 0;
+          bufB[outIdx + 2] = (bs / win) | 0;
+
+          const leftX = x - rad > 0 ? x - rad : 0;
+          const rightX = x + rad + 1 < rw ? x + rad + 1 : rw - 1;
+          const lIdx = rowOff + leftX * 3;
+          const rIdx = rowOff + rightX * 3;
+          rs += bufA[rIdx] - bufA[lIdx];
+          gs += bufA[rIdx + 1] - bufA[lIdx + 1];
+          bs += bufA[rIdx + 2] - bufA[lIdx + 2];
+        }
+      }
+      // Dọc O(1) running sum
+      const stride = rw * 3;
+      for (let x = 0; x < rw; x++) {
+        const colOff = x * 3;
+        let rs = bufB[colOff] * (rad + 1);
+        let gs = bufB[colOff + 1] * (rad + 1);
+        let bs = bufB[colOff + 2] * (rad + 1);
+        for (let k = 1; k <= rad; k++) {
+          const cy = k < rh ? k : rh - 1;
+          const idx = cy * stride + colOff;
+          rs += bufB[idx];
+          gs += bufB[idx + 1];
+          bs += bufB[idx + 2];
+        }
+        for (let y = 0; y < rh; y++) {
+          const outIdx = y * stride + colOff;
+          bufA[outIdx] = (rs / win) | 0;
+          bufA[outIdx + 1] = (gs / win) | 0;
+          bufA[outIdx + 2] = (bs / win) | 0;
+
+          const topY = y - rad > 0 ? y - rad : 0;
+          const botY = y + rad + 1 < rh ? y + rad + 1 : rh - 1;
+          const tIdx = topY * stride + colOff;
+          const bIdx = botY * stride + colOff;
+          rs += bufB[bIdx] - bufB[tIdx];
+          gs += bufB[bIdx + 1] - bufB[tIdx + 1];
+          bs += bufB[bIdx + 2] - bufB[tIdx + 2];
+        }
+      }
+    }
+
+    for (let y = 0; y < rh; y++) {
+      let dstP = ((y0 + y) * W + x0) * 4;
+      let srcP = y * rw * 3;
+      for (let x = 0; x < rw; x++, dstP += 4, srcP += 3) {
+        rgba[dstP] = bufA[srcP];
+        rgba[dstP + 1] = bufA[srcP + 1];
+        rgba[dstP + 2] = bufA[srcP + 2];
+      }
+    }
+  }
+
+  function applyRedactionRectsToRgba(rgba, W, H, rects) {
+    if (!rgba || !Array.isArray(rects)) return rgba;
+    for (let i = 0; i < rects.length; i++) {
+      const r = rects[i];
+      if (r && r.w > 0 && r.h > 0) {
+        blurSingleRectInPlace(rgba, W, H, r);
+      }
+    }
+    return rgba;
+  }
+
+  window.__adminProofBlurTools = {
+    detectSmartAutoBlurRects,
+    applyRedactionRectsToRgba
+  };
+
+  // DOM Elements cho Kho Ảnh Bằng Chứng Giao Dịch
+  const adminProofsUploadedCount = document.getElementById("admin-proofs-uploaded-count");
+  const adminProofsDisplayPill = document.getElementById("admin-proofs-display-pill");
+  const adminProofsBaseInput = document.getElementById("admin-proofs-base-input");
+  const adminProofsSaveBaseBtn = document.getElementById("admin-proofs-save-base-btn");
+  const proofsAutoBlurToggle = document.getElementById("proofs-autoblur-toggle");
+  const proofsDropzone = document.getElementById("proofs-dropzone");
+  const proofsFileInput = document.getElementById("proofs-file-input");
+  const proofsProgressWrap = document.getElementById("proofs-progress-wrap");
+  const proofsProgressLabel = document.getElementById("proofs-progress-label");
+  const proofsProgressPct = document.getElementById("proofs-progress-pct");
+  const proofsProgressFill = document.getElementById("proofs-progress-fill");
+
+  const proofsStagingWrap = document.getElementById("proofs-staging-wrap");
+  const proofsStagingTitle = document.getElementById("proofs-staging-title");
+  const proofsStagingGrid = document.getElementById("proofs-staging-grid");
+  const proofsClearQueueBtn = document.getElementById("proofs-clear-queue-btn");
+  const proofsUploadAllBtn = document.getElementById("proofs-upload-all-btn");
+  const proofsUploadBtnLabel = document.getElementById("proofs-upload-btn-label");
+
+  const proofsPublishedSub = document.getElementById("proofs-published-sub");
+  const proofsPublishedGrid = document.getElementById("proofs-published-grid");
+  const proofsSelectPageBtn = document.getElementById("proofs-select-page-btn");
+  const proofsDeleteSelectedBtn = document.getElementById("proofs-delete-selected-btn");
+  const proofsAdminLoadMoreBtn = document.getElementById("proofs-admin-load-more-btn");
+
+  const brushModal = document.getElementById("proof-brush-modal");
+  const brushCloseBtn = document.getElementById("brush-close-btn");
+  const brushItemAutoBlur = document.getElementById("brush-item-autoblur");
+  const brushSizeSelect = document.getElementById("brush-size-select");
+  const brushUndoBtn = document.getElementById("brush-undo-btn");
+  const brushResetManualBtn = document.getElementById("brush-reset-manual-btn");
+  const brushCanvas = document.getElementById("proof-brush-canvas");
+  const brushApplyBtn = document.getElementById("brush-apply-btn");
+
+  let stagingQueue = [];
+  let publishedProofs = [];
+  let selectedPublishedIds = new Set();
+  let adminProofsPage = 1;
+  let adminProofsHasMore = false;
+  let adminProofsTotalItems = 0;
+  let adminProofsBaseCount = 0;
+  let isProofsBusy = false;
+
+  // Trạng thái cho Modal Bút Quẹt Thủ Công
+  let editingQueueItem = null;
+  let editingOriginalImageData = null;
+  let editingManualStrokes = [];
+  let activeBrushStroke = null;
+
+  function setProofsProgress(visible, labelText, pct) {
+    if (!proofsProgressWrap) return;
+    proofsProgressWrap.style.display = visible ? "block" : "none";
+    if (visible) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct || 0)));
+      if (proofsProgressLabel) proofsProgressLabel.textContent = labelText || "";
+      if (proofsProgressPct) proofsProgressPct.textContent = `${clamped}%`;
+      if (proofsProgressFill) proofsProgressFill.style.width = `${clamped}%`;
+    }
+  }
+
+  function decodeFileToImage(file) {
+    return new Promise((resolve, reject) => {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        reject(new Error("Không đọc được tệp hình ảnh."));
+      };
+      img.src = objUrl;
+    });
+  }
+
+  function encodeCanvasToWebpOrJpeg(canvas) {
+    let dataUrl = canvas.toDataURL("image/webp", 0.8);
+    if (!dataUrl.startsWith("data:image/webp")) {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+    }
+    const approxBytes = Math.round(((dataUrl.length - dataUrl.indexOf(",") - 1) * 3) / 4);
+    return { dataUrl, approxBytes };
+  }
+
+  async function processSingleProofFile(file, useAutoBlur) {
+    const img = await decodeFileToImage(file);
+    const maxDim = 1280;
+    let w = img.naturalWidth || img.width || 473;
+    let h = img.naturalHeight || img.height || 1024;
+    if (h > maxDim || w > maxDim) {
+      const scale = Math.min(maxDim / w, maxDim / h);
+      w = Math.max(80, Math.round(w * scale));
+      h = Math.max(80, Math.round(h * scale));
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const autoRects = detectSmartAutoBlurRects(imgData.data, w, h);
+    if (useAutoBlur && autoRects.length > 0) {
+      applyRedactionRectsToRgba(imgData.data, w, h, autoRects);
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    const encoded = encodeCanvasToWebpOrJpeg(canvas);
+    return {
+      tempId: `q_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      file,
+      width: w,
+      height: h,
+      autoBlurEnabled: Boolean(useAutoBlur),
+      autoRects,
+      manualStrokes: [],
+      dataUrl: encoded.dataUrl,
+      approxBytes: encoded.approxBytes
+    };
+  }
+
+  function renderStagingQueue() {
+    if (!proofsStagingWrap || !proofsStagingGrid) return;
+    if (stagingQueue.length === 0) {
+      proofsStagingWrap.style.display = "none";
+      proofsStagingGrid.innerHTML = "";
+      return;
+    }
+    proofsStagingWrap.style.display = "block";
+    const totalKb = Math.round(
+      stagingQueue.reduce((acc, it) => acc + (it.approxBytes || 0), 0) / 1024
+    );
+    if (proofsStagingTitle) {
+      proofsStagingTitle.textContent = `Hàng đợi chuẩn bị đăng: ${adminVndFormatter.format(stagingQueue.length)} ảnh (~${adminVndFormatter.format(totalKb)} KB)`;
+    }
+    if (proofsUploadBtnLabel) {
+      proofsUploadBtnLabel.textContent = `Đăng tất cả (${adminVndFormatter.format(stagingQueue.length)} ảnh) lên Web`;
+    }
+
+    proofsStagingGrid.innerHTML = stagingQueue
+      .map((item) => {
+        const kb = Math.max(1, Math.round((item.approxBytes || 0) / 1024));
+        const regionsCount =
+          (item.autoBlurEnabled ? item.autoRects.length : 0) + item.manualStrokes.length;
+        const badgeText = regionsCount > 0 ? `Đã che ${regionsCount} vùng • ${kb}KB` : `Gốc • ${kb}KB`;
+        return `
+          <div class="proof-admin-item" data-queue-id="${escapeAttr(item.tempId)}">
+            <div class="proof-admin-thumb-wrap">
+              <img src="${item.dataUrl}" alt="Xem trước ảnh giao dịch" loading="lazy" decoding="async" />
+              <span class="proof-admin-badge">${escapeAttr(badgeText)}</span>
+              <button type="button" class="proof-admin-remove-x" data-remove-queue="${escapeAttr(item.tempId)}" title="Bỏ ảnh này khỏi hàng đợi">✕</button>
+            </div>
+            <div class="proof-admin-foot">
+              <button type="button" class="proof-mini-btn" data-edit-queue="${escapeAttr(item.tempId)}">Quẹt che thêm / Sửa</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    proofsStagingGrid.querySelectorAll("[data-remove-queue]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isProofsBusy) return;
+        const qId = btn.getAttribute("data-remove-queue");
+        stagingQueue = stagingQueue.filter((it) => it.tempId !== qId);
+        renderStagingQueue();
+      });
+    });
+
+    proofsStagingGrid.querySelectorAll("[data-edit-queue]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isProofsBusy) return;
+        const qId = btn.getAttribute("data-edit-queue");
+        const found = stagingQueue.find((it) => it.tempId === qId);
+        if (found) openBrushModalForQueueItem(found);
+      });
+    });
+  }
+
+  async function enqueueProofFiles(fileList) {
+    if (isProofsBusy) return;
+    const files = Array.from(fileList || []).filter(
+      (f) => f && typeof f.type === "string" && f.type.startsWith("image/")
+    );
+    if (files.length === 0) {
+      showToast("Vui lòng chọn tệp hình ảnh hợp lệ (.jpg, .png, .webp).", true);
+      return;
+    }
+
+    isProofsBusy = true;
+    const useAuto = !proofsAutoBlurToggle || proofsAutoBlurToggle.checked;
+    let done = 0;
+    let skipped = 0;
+    setProofsProgress(true, `Đang tự động che mờ & nén WebP: 0 / ${files.length} ảnh...`, 0);
+
+    try {
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const processed = await processSingleProofFile(files[i], useAuto);
+          stagingQueue.push(processed);
+        } catch (_) {
+          skipped++;
+        }
+        done++;
+        if (done % 3 === 0 || done === files.length) {
+          setProofsProgress(
+            true,
+            `Đang tự động che mờ & nén WebP: ${done} / ${files.length} ảnh...`,
+            (done / files.length) * 100
+          );
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+      renderStagingQueue();
+      showToast(
+        skipped > 0
+          ? `Đã xử lý ${done - skipped} ảnh (bỏ qua ${skipped} tệp lỗi). Kiểm tra rồi bấm Đăng tất cả!`
+          : `Đã tự động che mờ & nén nhẹ ${done} ảnh! Bấm "Đăng tất cả" để đưa lên web.`
+      );
+    } finally {
+      setProofsProgress(false, "", 0);
+      isProofsBusy = false;
+      if (proofsFileInput) proofsFileInput.value = "";
+    }
+  }
+
+  function redrawBrushCanvas() {
+    if (!brushCanvas || !editingOriginalImageData || !editingQueueItem) return;
+    const ctx = brushCanvas.getContext("2d", { willReadFrequently: true });
+    const w = editingQueueItem.width;
+    const h = editingQueueItem.height;
+    const working = new ImageData(
+      new Uint8ClampedArray(editingOriginalImageData.data),
+      w,
+      h
+    );
+
+    const rects = [];
+    if (brushItemAutoBlur && brushItemAutoBlur.checked) {
+      for (const r of editingQueueItem.autoRects) rects.push(r);
+    }
+    for (const stroke of editingManualStrokes) {
+      for (const dab of stroke) rects.push(dab);
+    }
+    if (activeBrushStroke) {
+      for (const dab of activeBrushStroke) rects.push(dab);
+    }
+
+    applyRedactionRectsToRgba(working.data, w, h, rects);
+    ctx.putImageData(working, 0, 0);
+  }
+
+  async function openBrushModalForQueueItem(item) {
+    if (!brushModal || !brushCanvas) return;
+    try {
+      const img = await decodeFileToImage(item.file);
+      brushCanvas.width = item.width;
+      brushCanvas.height = item.height;
+      const ctx = brushCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, item.width, item.height);
+      editingOriginalImageData = ctx.getImageData(0, 0, item.width, item.height);
+      editingQueueItem = item;
+      editingManualStrokes = item.manualStrokes.map((s) => s.slice());
+      activeBrushStroke = null;
+      if (brushItemAutoBlur) brushItemAutoBlur.checked = Boolean(item.autoBlurEnabled);
+      redrawBrushCanvas();
+      brushModal.classList.add("active");
+    } catch (_) {
+      showToast("Không mở được ảnh gốc để chỉnh sửa.", true);
+    }
+  }
+
+  function closeBrushModal() {
+    if (!brushModal) return;
+    brushModal.classList.remove("active");
+    editingQueueItem = null;
+    editingOriginalImageData = null;
+    editingManualStrokes = [];
+    activeBrushStroke = null;
+  }
+
+  function getCanvasCoordsFromPointer(e) {
+    if (!brushCanvas) return { x: 0, y: 0 };
+    const rect = brushCanvas.getBoundingClientRect();
+    const scaleX = brushCanvas.width / Math.max(1, rect.width);
+    const scaleY = brushCanvas.height / Math.max(1, rect.height);
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function addBrushDabAt(pt) {
+    if (!activeBrushStroke) return;
+    const size = Math.max(16, Number(brushSizeSelect && brushSizeSelect.value) || 38);
+    const last = activeBrushStroke[activeBrushStroke.length - 1];
+    if (last) {
+      const lx = last.x + last.w * 0.5;
+      const ly = last.y + last.h * 0.5;
+      const dist = Math.hypot(pt.x - lx, pt.y - ly);
+      if (dist < size * 0.28) return;
+      const steps = Math.min(12, Math.ceil(dist / (size * 0.35)));
+      for (let s = 1; s <= steps; s++) {
+        const ix = lx + ((pt.x - lx) * s) / steps;
+        const iy = ly + ((pt.y - ly) * s) / steps;
+        activeBrushStroke.push({ x: ix - size * 0.5, y: iy - size * 0.5, w: size, h: size });
+      }
+    } else {
+      activeBrushStroke.push({ x: pt.x - size * 0.5, y: pt.y - size * 0.5, w: size, h: size });
+    }
+    redrawBrushCanvas();
+  }
+
+  if (brushCanvas && typeof brushCanvas.addEventListener === "function") {
+    brushCanvas.addEventListener("pointerdown", (e) => {
+      if (!editingQueueItem) return;
+      e.preventDefault();
+      if (typeof brushCanvas.setPointerCapture === "function") {
+        try {
+          brushCanvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      activeBrushStroke = [];
+      addBrushDabAt(getCanvasCoordsFromPointer(e));
+    });
+    brushCanvas.addEventListener("pointermove", (e) => {
+      if (!activeBrushStroke || !editingQueueItem) return;
+      e.preventDefault();
+      addBrushDabAt(getCanvasCoordsFromPointer(e));
+    });
+    const finishStroke = () => {
+      if (!activeBrushStroke) return;
+      if (activeBrushStroke.length > 0) {
+        editingManualStrokes.push(activeBrushStroke);
+      }
+      activeBrushStroke = null;
+      redrawBrushCanvas();
+    };
+    brushCanvas.addEventListener("pointerup", finishStroke);
+    brushCanvas.addEventListener("pointercancel", finishStroke);
+  }
+
+  if (brushItemAutoBlur) {
+    brushItemAutoBlur.addEventListener("change", redrawBrushCanvas);
+  }
+  if (brushUndoBtn) {
+    brushUndoBtn.addEventListener("click", () => {
+      if (editingManualStrokes.length > 0) {
+        editingManualStrokes.pop();
+        redrawBrushCanvas();
+      }
+    });
+  }
+  if (brushResetManualBtn) {
+    brushResetManualBtn.addEventListener("click", () => {
+      editingManualStrokes = [];
+      redrawBrushCanvas();
+    });
+  }
+  if (brushCloseBtn) {
+    brushCloseBtn.addEventListener("click", closeBrushModal);
+  }
+  if (brushApplyBtn) {
+    brushApplyBtn.addEventListener("click", () => {
+      if (!editingQueueItem || !brushCanvas) return;
+      editingQueueItem.autoBlurEnabled = Boolean(brushItemAutoBlur && brushItemAutoBlur.checked);
+      editingQueueItem.manualStrokes = editingManualStrokes.map((s) => s.slice());
+      redrawBrushCanvas();
+      const encoded = encodeCanvasToWebpOrJpeg(brushCanvas);
+      editingQueueItem.dataUrl = encoded.dataUrl;
+      editingQueueItem.approxBytes = encoded.approxBytes;
+      closeBrushModal();
+      renderStagingQueue();
+      showToast("Đã cập nhật vùng làm mờ cho ảnh này!");
+    });
+  }
+
+  function syncAdminProofsStatsUI() {
+    if (adminProofsUploadedCount) {
+      adminProofsUploadedCount.textContent = adminVndFormatter.format(adminProofsTotalItems);
+    }
+    const displayTotal = adminProofsBaseCount + adminProofsTotalItems;
+    if (adminProofsDisplayPill) {
+      adminProofsDisplayPill.textContent =
+        adminProofsBaseCount > 0
+          ? `(Huy hiệu tổng hiển thị: ${adminVndFormatter.format(displayTotal)} giao dịch)`
+          : "";
+    }
+    if (adminProofsBaseInput && document.activeElement !== adminProofsBaseInput) {
+      adminProofsBaseInput.value = String(adminProofsBaseCount);
+    }
+  }
+
+  function syncSelectedPublishedButtons() {
+    if (proofsDeleteSelectedBtn) {
+      const cnt = selectedPublishedIds.size;
+      proofsDeleteSelectedBtn.style.display = cnt > 0 ? "inline-flex" : "none";
+      proofsDeleteSelectedBtn.textContent = `Xóa mục đã chọn (${cnt})`;
+    }
+    if (proofsSelectPageBtn) {
+      proofsSelectPageBtn.style.display = publishedProofs.length > 0 ? "inline-flex" : "none";
+      const allSelected =
+        publishedProofs.length > 0 && publishedProofs.every((p) => selectedPublishedIds.has(p.id));
+      proofsSelectPageBtn.textContent = allSelected ? "Bỏ chọn tất cả" : "Chọn tất cả đang hiện";
+    }
+  }
+
+  function renderAdminPublishedProofs() {
+    if (!proofsPublishedGrid) return;
+    syncAdminProofsStatsUI();
+
+    if (proofsPublishedSub) {
+      proofsPublishedSub.textContent =
+        adminProofsTotalItems > 0
+          ? `Đang hiển thị ${publishedProofs.length} / ${adminVndFormatter.format(adminProofsTotalItems)} ảnh đã lưu trên máy chủ.`
+          : "Chưa có ảnh giao dịch nào được đăng. Kéo thả ảnh vào khung phía trên để bắt đầu!";
+    }
+    if (proofsAdminLoadMoreBtn) {
+      proofsAdminLoadMoreBtn.style.display = adminProofsHasMore ? "inline-flex" : "none";
+    }
+
+    proofsPublishedGrid.innerHTML = publishedProofs
+      .map((item) => {
+        const checked = selectedPublishedIds.has(item.id);
+        return `
+          <div class="proof-admin-item ${checked ? "is-selected" : ""}" data-pub-id="${escapeAttr(item.id)}">
+            <div class="proof-admin-thumb-wrap">
+              <input type="checkbox" class="proof-admin-select-chk" data-chk-proof="${escapeAttr(item.id)}" ${checked ? "checked" : ""} aria-label="Chọn ảnh để xóa" />
+              <img src="${escapeAttr(item.url)}" alt="Ảnh bằng chứng đã đăng" loading="lazy" decoding="async" />
+            </div>
+            <div class="proof-admin-foot">
+              <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="proof-mini-btn" style="text-decoration:none;">Xem rõ ↗</a>
+              <button type="button" class="proof-mini-btn is-del" data-del-proof="${escapeAttr(item.id)}" title="Xóa ảnh này">Xóa</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    proofsPublishedGrid.querySelectorAll("[data-chk-proof]").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        const id = chk.getAttribute("data-chk-proof");
+        if (!id) return;
+        if (chk.checked) selectedPublishedIds.add(id);
+        else selectedPublishedIds.delete(id);
+        const card = chk.closest ? chk.closest(".proof-admin-item") : null;
+        if (card && card.classList) card.classList.toggle("is-selected", chk.checked);
+        syncSelectedPublishedButtons();
+      });
+    });
+
+    proofsPublishedGrid.querySelectorAll("[data-del-proof]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-del-proof");
+        if (!id || isProofsBusy) return;
+        if (!window.confirm("Xóa tấm ảnh giao dịch này khỏi website?")) return;
+        deletePublishedProofIds([id]);
+      });
+    });
+
+    syncSelectedPublishedButtons();
+  }
+
+  async function loadAdminPublishedProofs(reset) {
+    if (!proofsPublishedGrid) return;
+    const nextPage = reset ? 1 : adminProofsPage + 1;
+    try {
+      const resp = await fetch(`/api/proofs?page=${nextPage}&limit=24`, { cache: "no-store" });
+      if (!resp.ok) return;
+      const json = await resp.json();
+      if (!json || !json.ok || !Array.isArray(json.items)) return;
+
+      adminProofsPage = nextPage;
+      adminProofsTotalItems = Number(json.totalItems) || 0;
+      adminProofsBaseCount = Number(json.baseCount) || 0;
+      adminProofsHasMore = Boolean(json.hasMore);
+      if (reset) {
+        publishedProofs = json.items;
+        selectedPublishedIds.clear();
+      } else {
+        publishedProofs = publishedProofs.concat(json.items);
+      }
+      renderAdminPublishedProofs();
+    } catch (_) {}
+  }
+
+  async function deletePublishedProofIds(ids) {
+    if (!ids.length || isProofsBusy) return;
+    isProofsBusy = true;
+    try {
+      const resp = await fetch("/api/proofs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "delete",
+          password: adminPassword,
+          ids
+        })
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) {
+        showToast((json && json.error) || "Không xóa được ảnh.", true);
+        return;
+      }
+      const removedSet = new Set(ids);
+      publishedProofs = publishedProofs.filter((it) => !removedSet.has(it.id));
+      ids.forEach((id) => selectedPublishedIds.delete(id));
+      adminProofsTotalItems = Number(json.totalItems) || 0;
+      adminProofsBaseCount = Number(json.baseCount) || 0;
+      renderAdminPublishedProofs();
+      showToast(`Đã xóa ${json.deletedCount || ids.length} ảnh khỏi website.`);
+    } catch (_) {
+      showToast("Lỗi kết nối khi xóa ảnh.", true);
+    } finally {
+      isProofsBusy = false;
+    }
+  }
+
+  if (proofsDropzone && proofsFileInput) {
+    proofsDropzone.addEventListener("click", () => {
+      if (!isProofsBusy) proofsFileInput.click();
+    });
+    proofsDropzone.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && !isProofsBusy) {
+        e.preventDefault();
+        proofsFileInput.click();
+      }
+    });
+    proofsFileInput.addEventListener("change", () => {
+      if (proofsFileInput.files && proofsFileInput.files.length > 0) {
+        enqueueProofFiles(proofsFileInput.files);
+      }
+    });
+    proofsDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      proofsDropzone.classList.add("is-dragover");
+    });
+    proofsDropzone.addEventListener("dragleave", () => {
+      proofsDropzone.classList.remove("is-dragover");
+    });
+    proofsDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      proofsDropzone.classList.remove("is-dragover");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        enqueueProofFiles(e.dataTransfer.files);
+      }
+    });
+  }
+
+  // Hỗ trợ Ctrl + V dán trực tiếp ảnh vừa chụp vào trang Admin
+  document.addEventListener("paste", (e) => {
+    if (!adminPassword || isProofsBusy) return;
+    const tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+    const pastedFiles = items
+      .filter((it) => it.kind === "file" && String(it.type || "").startsWith("image/"))
+      .map((it) => it.getAsFile())
+      .filter(Boolean);
+    if (pastedFiles.length > 0) {
+      e.preventDefault();
+      enqueueProofFiles(pastedFiles);
+    }
+  });
+
+  if (proofsClearQueueBtn) {
+    proofsClearQueueBtn.addEventListener("click", () => {
+      if (isProofsBusy || stagingQueue.length === 0) return;
+      stagingQueue = [];
+      renderStagingQueue();
+    });
+  }
+
+  if (proofsUploadAllBtn) {
+    proofsUploadAllBtn.addEventListener("click", async () => {
+      if (isProofsBusy || stagingQueue.length === 0) return;
+      isProofsBusy = true;
+      proofsUploadAllBtn.disabled = true;
+      if (proofsClearQueueBtn) proofsClearQueueBtn.disabled = true;
+
+      const totalToUpload = stagingQueue.length;
+      const BATCH_SIZE = 8;
+      let uploadedCount = 0;
+
+      setProofsProgress(true, `Đang đẩy ảnh lên website: 0 / ${totalToUpload}...`, 2);
+
+      try {
+        while (stagingQueue.length > 0) {
+          const chunk = stagingQueue.slice(0, BATCH_SIZE);
+          const resp = await fetch("/api/proofs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "upload",
+              password: adminPassword,
+              items: chunk.map((it) => ({
+                dataUrl: it.dataUrl,
+                width: it.width,
+                height: it.height
+              }))
+            })
+          });
+          const json = await resp.json();
+          if (!resp.ok || !json.ok) {
+            throw new Error((json && json.error) || "Lỗi khi tải lô ảnh lên máy chủ.");
+          }
+          stagingQueue.splice(0, chunk.length);
+          uploadedCount += chunk.length;
+          adminProofsTotalItems = Number(json.totalItems) || adminProofsTotalItems;
+          adminProofsBaseCount = Number(json.baseCount) || adminProofsBaseCount;
+          setProofsProgress(
+            true,
+            `Đang đẩy ảnh lên website: ${uploadedCount} / ${totalToUpload} ảnh...`,
+            (uploadedCount / totalToUpload) * 100
+          );
+        }
+
+        renderStagingQueue();
+        await loadAdminPublishedProofs(true);
+        showToast(`Đã đăng thành công ${adminVndFormatter.format(uploadedCount)} ảnh giao dịch lên website!`);
+      } catch (err) {
+        renderStagingQueue();
+        await loadAdminPublishedProofs(true);
+        showToast(err.message || "Tải ảnh bị gián đoạn — các ảnh chưa đăng vẫn còn nguyên trong hàng đợi.", true);
+      } finally {
+        setProofsProgress(false, "", 0);
+        proofsUploadAllBtn.disabled = false;
+        if (proofsClearQueueBtn) proofsClearQueueBtn.disabled = false;
+        isProofsBusy = false;
+      }
+    });
+  }
+
+  if (proofsAdminLoadMoreBtn) {
+    proofsAdminLoadMoreBtn.addEventListener("click", () => {
+      if (!isProofsBusy && adminProofsHasMore) {
+        loadAdminPublishedProofs(false);
+      }
+    });
+  }
+
+  if (proofsSelectPageBtn) {
+    proofsSelectPageBtn.addEventListener("click", () => {
+      const allSelected =
+        publishedProofs.length > 0 && publishedProofs.every((p) => selectedPublishedIds.has(p.id));
+      if (allSelected) {
+        publishedProofs.forEach((p) => selectedPublishedIds.delete(p.id));
+      } else {
+        publishedProofs.forEach((p) => selectedPublishedIds.add(p.id));
+      }
+      renderAdminPublishedProofs();
+    });
+  }
+
+  if (proofsDeleteSelectedBtn) {
+    proofsDeleteSelectedBtn.addEventListener("click", () => {
+      const ids = Array.from(selectedPublishedIds);
+      if (!ids.length || isProofsBusy) return;
+      if (!window.confirm(`Bạn có chắc muốn xóa ${ids.length} ảnh đã chọn khỏi website không?`)) return;
+      deletePublishedProofIds(ids);
+    });
+  }
+
+  if (adminProofsSaveBaseBtn) {
+    adminProofsSaveBaseBtn.addEventListener("click", async () => {
+      if (isProofsBusy || !adminProofsBaseInput) return;
+      const val = Math.max(0, Math.floor(Number(adminProofsBaseInput.value) || 0));
+      isProofsBusy = true;
+      adminProofsSaveBaseBtn.disabled = true;
+      try {
+        const resp = await fetch("/api/proofs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "settings",
+            password: adminPassword,
+            baseCount: val
+          })
+        });
+        const json = await resp.json();
+        if (!resp.ok || !json.ok) {
+          showToast((json && json.error) || "Không lưu được bộ đếm.", true);
+          return;
+        }
+        adminProofsTotalItems = Number(json.totalItems) || 0;
+        adminProofsBaseCount = Number(json.baseCount) || 0;
+        syncAdminProofsStatsUI();
+        showToast("Đã lưu bộ đếm tổng giao dịch hiển thị!");
+      } catch (_) {
+        showToast("Lỗi kết nối khi lưu bộ đếm.", true);
+      } finally {
+        adminProofsSaveBaseBtn.disabled = false;
+        isProofsBusy = false;
+      }
+    });
+  }
 
   const savedSessionPwd = getSavedSessionPassword();
   if (savedSessionPwd) {

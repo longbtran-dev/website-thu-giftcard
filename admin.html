@@ -482,6 +482,330 @@
     .toast.error { background: #dc2626; }
     .toast.show { opacity: 1; transform: translateY(0); }
 
+    /* PROOFS AUTO-BLUR & BATCH UPLOADER */
+    .proofs-stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+    }
+    .proofs-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .proofs-stat-pill strong {
+      color: #4ade80;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .proofs-base-box {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .proofs-base-input {
+      width: 110px;
+      padding: 6px 10px;
+      font-size: 13px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .proofs-dropzone {
+      position: relative;
+      border: 1.5px dashed rgba(56, 189, 248, 0.42);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.05), rgba(15, 16, 19, 0.6));
+      border-radius: 13px;
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+      margin-bottom: 14px;
+    }
+    .proofs-dropzone:hover,
+    .proofs-dropzone.is-dragover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .proofs-dropzone-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 9px;
+    }
+    .proofs-dropzone h3 {
+      font-size: 15.5px;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+    .proofs-dropzone p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .proofs-progress-box {
+      background: #101522;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+    .proofs-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 7px;
+    }
+    .proofs-progress-track {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .proofs-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #2ebd6b);
+      border-radius: 99px;
+      transition: width 0.15s ease;
+    }
+    .proofs-panel-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .proofs-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 11px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .proofs-panel-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-upload-green {
+      background: #2ebd6b;
+      color: #04130a;
+      border: 1px solid #4ade80;
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .btn-danger-soft {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+    .proofs-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 11px;
+    }
+    .proof-admin-item {
+      position: relative;
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .proof-admin-item.is-selected {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+    }
+    .proof-admin-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 19.2;
+      background: #060709;
+      overflow: hidden;
+    }
+    .proof-admin-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .proof-admin-badge {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      background: rgba(8, 10, 14, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #86efac;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .proof-admin-remove-x {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 25px;
+      height: 25px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 10, 14, 0.85);
+      color: #fca5a5;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .proof-admin-select-chk {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 20px;
+      height: 20px;
+      accent-color: #ef4444;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .proof-admin-foot {
+      padding: 7px;
+      display: flex;
+      gap: 5px;
+      border-top: 1px solid var(--border);
+      background: #111319;
+    }
+    .proof-mini-btn {
+      flex: 1;
+      background: #191d27;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .proof-mini-btn:hover {
+      background: #252b3a;
+      color: #fff;
+    }
+    .proof-mini-btn.is-del {
+      flex: 0 0 auto;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.32);
+      background: rgba(239, 68, 68, 0.1);
+      padding: 5px 8px;
+    }
+
+    /* TOUCH-UP BRUSH MODAL */
+    .brush-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 9, 0.94);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .brush-modal-overlay.active {
+      display: flex;
+    }
+    .brush-modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .brush-modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brush-modal-toolbar {
+      padding: 10px 16px;
+      background: #13161f;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .brush-canvas-stage {
+      flex: 1;
+      overflow: auto;
+      background: #06070a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      min-height: 320px;
+    }
+    #proof-brush-canvas {
+      max-height: 64vh;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+    .brush-modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0c0e14;
+    }
+
     @media (max-width: 800px) {
       .grid-2 { grid-template-columns: 1fr; }
       .sticky-save-inner { flex-direction: column; align-items: stretch; }
@@ -530,7 +854,8 @@
         <div style="display:flex; align-items:center; gap:10px;">
           <strong style="font-size:17px; color:#38bdf8;">QUẢN TRỊ BẢNG GIÁ & THÔNG BÁO</strong>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="#proofs-admin-section" class="btn btn-outline" style="border-color:rgba(56,189,248,0.4); color:#38bdf8;">Đăng Ảnh Giao Dịch ↓</a>
           <a href="/" target="_blank" class="btn btn-outline">Xem Trang Chủ ↗</a>
           <button type="button" id="logout-btn" class="btn btn-outline">Đăng xuất</button>
         </div>
@@ -635,7 +960,125 @@
           </div>
         </div>
       </section>
+
+      <!-- 4. KHO ẢNH BẰNG CHỨNG GIAO DỊCH (SMART AUTO-BLUR + NÉN WEBP HÀNG LOẠT) -->
+      <section id="proofs-admin-section" class="admin-section">
+        <div class="admin-section-title">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>4. Kho Ảnh Bằng Chứng Giao Dịch (Tự Động Che Thông Tin Khách Hàng)</span>
+        </div>
+        <p class="price-helper-tip">
+          Kéo thả 10 – 1.000+ ảnh đoạn chat/bill cùng lúc hoặc bấm <code>Ctrl + V</code> để dán ảnh. Trình duyệt tự động <strong>nhận diện & che mờ Tên, Avatar, SĐT, QR Bank, STK người nhận</strong>, giữ nguyên con số tiền chuyển khoản và nén sang chuẩn <code>WebP</code> siêu nhẹ (~35KB/ảnh).
+        </p>
+
+        <div class="proofs-stats-bar">
+          <div class="proofs-stat-pill">
+            <span>Ảnh đang hiển thị ngoài trang chủ:</span>
+            <strong id="admin-proofs-uploaded-count">0</strong>
+            <span>ảnh</span>
+            <span id="admin-proofs-display-pill" style="color:var(--muted); font-size:12.5px;"></span>
+          </div>
+          <div class="proofs-base-box">
+            <label for="admin-proofs-base-input">Cộng thêm số đơn cũ trước đây (tuỳ chọn):</label>
+            <input type="number" id="admin-proofs-base-input" class="text-input proofs-base-input" min="0" max="1000000" step="1" value="0" />
+            <button type="button" id="admin-proofs-save-base-btn" class="btn btn-outline" style="padding:6px 11px; font-size:12.5px;">Lưu bộ đếm</button>
+          </div>
+        </div>
+
+        <label class="toggle-row" style="margin-bottom:12px;">
+          <input type="checkbox" id="proofs-autoblur-toggle" checked />
+          <span>Tự động nhận diện & làm mờ thông tin nhạy cảm của khách hàng khi thêm ảnh (Khuyên bật)</span>
+        </label>
+
+        <div id="proofs-dropzone" class="proofs-dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả ảnh bằng chứng giao dịch">
+          <input type="file" id="proofs-file-input" accept="image/*" multiple hidden />
+          <div class="proofs-dropzone-icon">
+            <svg class="ui-icon" style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3>Bấm chọn nhiều ảnh hoặc Kéo thả cả thư mục ảnh vào đây</h3>
+          <p>Hỗ trợ chọn hàng trăm / hàng ngàn ảnh (.jpg, .png, .webp) một lượt • Hoặc nhấn <strong>Ctrl + V</strong> để dán trực tiếp ảnh vừa chụp</p>
+        </div>
+
+        <div id="proofs-progress-wrap" class="proofs-progress-box" style="display:none;">
+          <div class="proofs-progress-top">
+            <span id="proofs-progress-label">Đang xử lý ảnh...</span>
+            <span id="proofs-progress-pct">0%</span>
+          </div>
+          <div class="proofs-progress-track">
+            <div id="proofs-progress-fill" class="proofs-progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- HÀNG ĐỢI XEM TRƯỚC TRƯỚC KHI ĐĂNG -->
+        <div id="proofs-staging-wrap" class="proofs-panel-block" style="display:none;">
+          <div class="proofs-panel-head">
+            <div>
+              <strong id="proofs-staging-title" style="font-size:14.5px; color:#f8fafc;">Hàng đợi chuẩn bị đăng (0 ảnh)</strong>
+              <p style="font-size:12px; color:var(--muted);">Lướt kiểm tra nhanh ảnh đã che mờ. Nếu có tấm nào cần che thêm vùng lạ, bấm <strong>Quẹt che thêm</strong> trên tấm đó rồi ấn <strong>Đăng tất cả</strong>.</p>
+            </div>
+            <div class="proofs-panel-actions">
+              <button type="button" id="proofs-clear-queue-btn" class="btn btn-outline">Xóa hàng đợi</button>
+              <button type="button" id="proofs-upload-all-btn" class="btn btn-upload-green">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span id="proofs-upload-btn-label">Đăng tất cả lên Website</span>
+              </button>
+            </div>
+          </div>
+          <div id="proofs-staging-grid" class="proofs-admin-grid"></div>
+        </div>
+
+        <!-- DANH SÁCH ẢNH ĐÃ ĐĂNG TRÊN WEB -->
+        <div id="proofs-published-wrap" class="proofs-panel-block">
+          <div class="proofs-panel-head">
+            <div>
+              <strong style="font-size:14.5px; color:#e2e8f0;">Ảnh đã đăng trên Website</strong>
+              <span id="proofs-published-sub" style="display:block; font-size:12px; color:var(--muted);">Chưa có ảnh nào được đăng.</span>
+            </div>
+            <div class="proofs-panel-actions">
+              <button type="button" id="proofs-select-page-btn" class="btn btn-outline" style="display:none;">Chọn tất cả đang hiện</button>
+              <button type="button" id="proofs-delete-selected-btn" class="btn btn-danger-soft" style="display:none;">Xóa mục đã chọn (0)</button>
+            </div>
+          </div>
+          <div id="proofs-published-grid" class="proofs-admin-grid"></div>
+          <div style="text-align:center; margin-top:14px;">
+            <button type="button" id="proofs-admin-load-more-btn" class="btn btn-outline" style="display:none;">Tải thêm ảnh cũ hơn ↓</button>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <!-- MODAL BÚT QUẸT CHE MỜ THỦ CÔNG BỔ SUNG -->
+    <div id="proof-brush-modal" class="brush-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="brush-modal-title">
+      <div class="brush-modal-card">
+        <div class="brush-modal-head">
+          <strong id="brush-modal-title" style="font-size:15px;">Kiểm tra & Quẹt làm mờ bổ sung</strong>
+          <button type="button" id="brush-close-btn" class="btn btn-outline" style="padding:5px 10px;">Đóng ✕</button>
+        </div>
+        <div class="brush-modal-toolbar">
+          <label style="display:inline-flex; align-items:center; gap:7px; font-weight:700; cursor:pointer;">
+            <input type="checkbox" id="brush-item-autoblur" checked style="width:16px;height:16px;accent-color:#2ebd6b;" />
+            <span>Bật lớp che tự động</span>
+          </label>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <label for="brush-size-select" style="color:var(--muted); font-weight:600;">Cỡ cọ quẹt:</label>
+            <select id="brush-size-select" class="select-input" style="width:auto; padding:4px 8px; font-size:12.5px;">
+              <option value="22">Nhỏ</option>
+              <option value="38" selected>Vừa (Khuyên dùng)</option>
+              <option value="62">Lớn (Che cả cụm)</option>
+            </select>
+            <button type="button" id="brush-undo-btn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Hoàn tác nét quẹt</button>
+            <button type="button" id="brush-reset-manual-btn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Xóa hết nét tay</button>
+          </div>
+        </div>
+        <div class="brush-canvas-stage">
+          <canvas id="proof-brush-canvas" width="473" height="1024"></canvas>
+        </div>
+        <div class="brush-modal-foot">
+          <span style="font-size:12px; color:var(--muted);">Nhấn giữ chuột hoặc ngón tay kéo ngang vùng chữ/STK bất kỳ để làm mờ thêm.</span>
+          <button type="button" id="brush-apply-btn" class="btn btn-upload-green">Áp dụng & Lưu ảnh này</button>
+        </div>
+      </div>
+    </div>
 
     <!-- THANH LƯU CỐ ĐỊNH DƯỚI CÙNG -->
     <div class="sticky-save-bar">

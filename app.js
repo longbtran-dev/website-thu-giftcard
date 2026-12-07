@@ -253,6 +253,38 @@
   const copyToolGithubBtn = document.getElementById("copy-tool-github-btn");
   let shouldAutoScrollToTool = false;
 
+  const proofsSectionEl = document.getElementById("proofs-section");
+  const heroProofsPill = document.getElementById("hero-proofs-pill");
+  const heroProofsCount = document.getElementById("hero-proofs-count");
+  const proofsTotalCountEl = document.getElementById("proofs-total-count");
+  const proofsTrackEl = document.getElementById("proofs-track");
+  const proofsFooterBar = document.getElementById("proofs-footer-bar");
+  const proofsLoadedStatus = document.getElementById("proofs-loaded-status");
+  const proofsLoadMoreBtn = document.getElementById("proofs-load-more-btn");
+  const proofsToggleGridBtn = document.getElementById("proofs-toggle-grid-btn");
+  const proofsToggleGridLabel = document.getElementById("proofs-toggle-grid-label");
+  const proofsPrevBtn = document.getElementById("proofs-prev-btn");
+  const proofsNextBtn = document.getElementById("proofs-next-btn");
+
+  const proofLightboxModal = document.getElementById("proof-lightbox-modal");
+  const proofLightboxCounter = document.getElementById("proof-lightbox-counter");
+  const proofLightboxImg = document.getElementById("proof-lightbox-img");
+  const proofLightboxClose = document.getElementById("proof-lightbox-close");
+  const proofLightboxPrev = document.getElementById("proof-lightbox-prev");
+  const proofLightboxNext = document.getElementById("proof-lightbox-next");
+  const proofLightboxStage = document.getElementById("proof-lightbox-stage");
+
+  let shouldAutoScrollToProofs = false;
+  let isProofLightboxOpen = false;
+  let activeProofLightboxIndex = 0;
+  let publicProofItems = [];
+  let publicProofsPage = 0;
+  let publicProofsHasMore = false;
+  let publicProofsTotalItems = 0;
+  let publicProofsDisplayTotal = 0;
+  let isPublicProofsLoading = false;
+  let isProofsGridMode = false;
+
   function normalizeCardSlug(raw) {
     return String(raw || "")
       .trim()
@@ -262,6 +294,23 @@
 
   function isToolRouteSlug(slug) {
     return slug === "tool" || slug === "bing-auto-search" || slug === "reward-tool-section";
+  }
+
+  function isProofsRouteSlug(slug) {
+    return slug === "proofs" || slug === "bill" || slug === "bills" || slug === "proofs-section";
+  }
+
+  function checkInitialProofsRoute() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      if (params.get("proofs") === "1" || isProofsRouteSlug(normalizeCardSlug(params.get("section")))) {
+        return true;
+      }
+    } catch (_) {}
+    const pathSlug = normalizeCardSlug(decodeURIComponent(window.location.pathname || ""));
+    if (isProofsRouteSlug(pathSlug)) return true;
+    const hashSlug = normalizeCardSlug(String(window.location.hash || "").replace(/^#+/, ""));
+    return isProofsRouteSlug(hashSlug);
   }
 
   function checkInitialToolRoute() {
@@ -291,6 +340,7 @@
       pathSlug !== "admin" &&
       pathSlug !== "admin.html" &&
       !isToolRouteSlug(pathSlug) &&
+      !isProofsRouteSlug(pathSlug) &&
       !pathSlug.includes("/")
     ) {
       return pathSlug;
@@ -306,7 +356,8 @@
       hashSlug !== "send-checklist" &&
       hashSlug !== "player-section" &&
       hashSlug !== "faq-section" &&
-      !isToolRouteSlug(hashSlug)
+      !isToolRouteSlug(hashSlug) &&
+      !isProofsRouteSlug(hashSlug)
     ) {
       return hashSlug;
     }
@@ -3287,7 +3338,7 @@
 
     // Phím tắt PC: ← / → chuyển bước, Space tạm dừng/tiếp tục
     document.addEventListener("keydown", (e) => {
-      if (isModalBlocking || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (isModalBlocking || isProofLightboxOpen || e.altKey || e.ctrlKey || e.metaKey) return;
       const activeEl = document.activeElement;
       if (activeEl) {
         const tag = activeEl.tagName;
@@ -3650,6 +3701,305 @@
     markOnboardingTourSeen();
   }
 
+  function syncDynamicSectionKickers(hasProofs) {
+    const kRules = document.getElementById("kicker-rules");
+    const kTool = document.getElementById("kicker-tool");
+    const kFaq = document.getElementById("kicker-faq");
+    if (hasProofs) {
+      if (kRules) kRules.textContent = "04 / Quy tắc & Cam kết";
+      if (kTool) kTool.textContent = "05 / Công cụ miễn phí cho khách hàng";
+      if (kFaq) kFaq.textContent = "06 / Giải đáp nhanh";
+    } else {
+      if (kRules) kRules.textContent = "03 / Quy tắc & Cam kết";
+      if (kTool) kTool.textContent = "04 / Công cụ miễn phí cho khách hàng";
+      if (kFaq) kFaq.textContent = "05 / Giải đáp nhanh";
+    }
+  }
+
+  function renderProofLightboxView() {
+    if (!proofLightboxModal || !publicProofItems.length) return;
+    const item = publicProofItems[activeProofLightboxIndex];
+    if (!item) return;
+    if (proofLightboxImg) {
+      proofLightboxImg.src = item.url;
+    }
+    const denom = Math.max(publicProofsDisplayTotal, publicProofsTotalItems, publicProofItems.length);
+    if (proofLightboxCounter) {
+      proofLightboxCounter.textContent = `Giao dịch #${vndNumberFormatter.format(activeProofLightboxIndex + 1)} / ${vndNumberFormatter.format(denom)}`;
+    }
+    if (proofLightboxPrev) {
+      proofLightboxPrev.disabled = activeProofLightboxIndex <= 0;
+    }
+    if (proofLightboxNext) {
+      proofLightboxNext.disabled =
+        activeProofLightboxIndex >= publicProofItems.length - 1 && !publicProofsHasMore;
+    }
+    // Tự tải sẵn trang kế tiếp nếu người xem đang bấm gần tới cuối danh sách hiện tại
+    if (
+      activeProofLightboxIndex >= publicProofItems.length - 3 &&
+      publicProofsHasMore &&
+      !isPublicProofsLoading
+    ) {
+      loadPublicProofsPage(publicProofsPage + 1);
+    }
+  }
+
+  function openProofLightbox(idx) {
+    if (!proofLightboxModal || isModalBlocking || !publicProofItems.length) return;
+    activeProofLightboxIndex = Math.max(0, Math.min(publicProofItems.length - 1, idx));
+    isProofLightboxOpen = true;
+    proofLightboxModal.hidden = false;
+    renderProofLightboxView();
+    if (proofLightboxClose && typeof proofLightboxClose.focus === "function") {
+      proofLightboxClose.focus({ preventScroll: true });
+    }
+  }
+
+  function closeProofLightbox() {
+    if (!proofLightboxModal || !isProofLightboxOpen) return;
+    isProofLightboxOpen = false;
+    proofLightboxModal.hidden = true;
+    if (proofLightboxImg) proofLightboxImg.src = "";
+  }
+
+  async function stepProofLightbox(delta) {
+    if (!isProofLightboxOpen) return;
+    const targetIdx = activeProofLightboxIndex + delta;
+    if (targetIdx < 0) return;
+    if (targetIdx >= publicProofItems.length) {
+      if (publicProofsHasMore) {
+        await loadPublicProofsPage(publicProofsPage + 1);
+      }
+      if (targetIdx >= publicProofItems.length) return;
+    }
+    activeProofLightboxIndex = targetIdx;
+    renderProofLightboxView();
+  }
+
+  function appendPublicProofCards(newItems, startIndex) {
+    if (!proofsTrackEl || typeof document.createElement !== "function") return;
+    newItems.forEach((item, offset) => {
+      const globalIdx = startIndex + offset;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "proof-shot-card";
+      btn.setAttribute("role", "listitem");
+      btn.setAttribute("aria-label", `Phóng to bằng chứng giao dịch #${globalIdx + 1}`);
+      btn.innerHTML = `
+        <img src="${escapeHtml(item.url)}" width="${Number(item.width) || 473}" height="${Number(item.height) || 1024}" alt="Bằng chứng giao dịch thanh toán #${globalIdx + 1}" loading="lazy" decoding="async" />
+        <span class="proof-shot-overlay">
+          <span class="proof-shot-tag">
+            <span class="proof-shot-tag-dot"></span>
+            <span>Bill #${vndNumberFormatter.format(globalIdx + 1)}</span>
+          </span>
+          <span class="proof-shot-zoom" aria-hidden="true">
+            <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </span>
+        </span>
+      `;
+      btn.addEventListener("click", () => {
+        openProofLightbox(globalIdx);
+      });
+      if (typeof proofsTrackEl.appendChild === "function") {
+        proofsTrackEl.appendChild(btn);
+      }
+    });
+  }
+
+  function syncProofsCountersAndFooter() {
+    const hasAny = publicProofItems.length > 0;
+    if (proofsSectionEl) {
+      proofsSectionEl.hidden = !hasAny;
+    }
+    syncDynamicSectionKickers(hasAny);
+
+    const badgeTotal = Math.max(publicProofsDisplayTotal, publicProofsTotalItems);
+    if (heroProofsPill) {
+      heroProofsPill.hidden = !hasAny;
+    }
+    if (heroProofsCount && hasAny) {
+      heroProofsCount.textContent = vndNumberFormatter.format(badgeTotal);
+    }
+    if (proofsTotalCountEl && hasAny) {
+      proofsTotalCountEl.textContent = vndNumberFormatter.format(badgeTotal);
+    }
+    if (proofsFooterBar) {
+      proofsFooterBar.hidden = !hasAny || (publicProofsTotalItems <= 12 && !publicProofsHasMore);
+    }
+    if (proofsLoadedStatus) {
+      proofsLoadedStatus.textContent = `Đang hiển thị ${vndNumberFormatter.format(publicProofItems.length)} / ${vndNumberFormatter.format(publicProofsTotalItems)} ảnh trên trang`;
+    }
+    if (proofsLoadMoreBtn) {
+      proofsLoadMoreBtn.hidden = !publicProofsHasMore;
+      const remain = Math.max(0, publicProofsTotalItems - publicProofItems.length);
+      const labelSpan = proofsLoadMoreBtn.querySelector && proofsLoadMoreBtn.querySelector("span");
+      if (labelSpan && remain > 0) {
+        labelSpan.textContent = `Tải thêm giao dịch cũ hơn (+${vndNumberFormatter.format(remain)} ảnh)`;
+      }
+    }
+  }
+
+  async function loadPublicProofsPage(page) {
+    if (isPublicProofsLoading || typeof fetch !== "function") return;
+    isPublicProofsLoading = true;
+    if (proofsLoadMoreBtn) proofsLoadMoreBtn.disabled = true;
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+
+    try {
+      const resp = await fetch(`/api/proofs?page=${page}&limit=12`, {
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      });
+      if (!resp.ok) return;
+      const json = await resp.json();
+      if (!json || !json.ok || !Array.isArray(json.items)) return;
+
+      publicProofsPage = page;
+      publicProofsTotalItems = Number(json.totalItems) || 0;
+      publicProofsDisplayTotal = Number(json.displayTotal) || publicProofsTotalItems;
+      publicProofsHasMore = Boolean(json.hasMore);
+
+      if (page === 1 && proofsTrackEl) {
+        proofsTrackEl.innerHTML = "";
+        publicProofItems = [];
+      }
+
+      const startIdx = publicProofItems.length;
+      publicProofItems = publicProofItems.concat(json.items);
+      appendPublicProofCards(json.items, startIdx);
+      syncProofsCountersAndFooter();
+      if (isProofLightboxOpen) {
+        renderProofLightboxView();
+      }
+    } catch (_) {
+      // Giữ nguyên giao diện nếu chạy file tĩnh không có server
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (proofsLoadMoreBtn) proofsLoadMoreBtn.disabled = false;
+      isPublicProofsLoading = false;
+    }
+  }
+
+  function initProofsShowcaseEvents() {
+    if (heroProofsPill) {
+      heroProofsPill.addEventListener("click", (e) => {
+        if (proofsSectionEl && !proofsSectionEl.hidden) {
+          e.preventDefault();
+          proofsSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
+    if (proofsPrevBtn && proofsTrackEl) {
+      proofsPrevBtn.addEventListener("click", () => {
+        if (typeof proofsTrackEl.scrollBy === "function") {
+          proofsTrackEl.scrollBy({ left: -460, behavior: "smooth" });
+        }
+      });
+    }
+    if (proofsNextBtn && proofsTrackEl) {
+      proofsNextBtn.addEventListener("click", () => {
+        if (typeof proofsTrackEl.scrollBy === "function") {
+          proofsTrackEl.scrollBy({ left: 460, behavior: "smooth" });
+        }
+      });
+    }
+
+    if (proofsTrackEl) {
+      proofsTrackEl.addEventListener(
+        "scroll",
+        () => {
+          if (isProofsGridMode || !publicProofsHasMore || isPublicProofsLoading) return;
+          const remainRight =
+            (proofsTrackEl.scrollWidth || 0) -
+            (proofsTrackEl.scrollLeft || 0) -
+            (proofsTrackEl.clientWidth || 0);
+          if (remainRight < 260) {
+            loadPublicProofsPage(publicProofsPage + 1);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    if (proofsToggleGridBtn && proofsTrackEl) {
+      proofsToggleGridBtn.addEventListener("click", () => {
+        isProofsGridMode = !isProofsGridMode;
+        proofsTrackEl.classList.toggle("is-grid-mode", isProofsGridMode);
+        if (proofsToggleGridLabel) {
+          proofsToggleGridLabel.textContent = isProofsGridMode ? "Thu gọn trượt ngang" : "Mở dạng lưới";
+        }
+        if (proofsPrevBtn) proofsPrevBtn.hidden = isProofsGridMode;
+        if (proofsNextBtn) proofsNextBtn.hidden = isProofsGridMode;
+      });
+    }
+
+    if (proofsLoadMoreBtn) {
+      proofsLoadMoreBtn.addEventListener("click", () => {
+        if (publicProofsHasMore && !isPublicProofsLoading) {
+          loadPublicProofsPage(publicProofsPage + 1);
+        }
+      });
+    }
+
+    if (proofLightboxClose) {
+      proofLightboxClose.addEventListener("click", closeProofLightbox);
+    }
+    if (proofLightboxPrev) {
+      proofLightboxPrev.addEventListener("click", () => stepProofLightbox(-1));
+    }
+    if (proofLightboxNext) {
+      proofLightboxNext.addEventListener("click", () => stepProofLightbox(1));
+    }
+    if (proofLightboxStage) {
+      proofLightboxStage.addEventListener("click", (e) => {
+        if (e.target === proofLightboxStage) {
+          closeProofLightbox();
+        }
+      });
+
+      let lbTouchX = 0;
+      let lbTouchY = 0;
+      proofLightboxStage.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches || !e.touches.length) return;
+          lbTouchX = e.touches[0].clientX;
+          lbTouchY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      proofLightboxStage.addEventListener(
+        "touchend",
+        (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - lbTouchX;
+          const dy = e.changedTouches[0].clientY - lbTouchY;
+          if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            stepProofLightbox(dx < 0 ? 1 : -1);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!isProofLightboxOpen || isModalBlocking) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeProofLightbox();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepProofLightbox(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepProofLightbox(1);
+      }
+    });
+  }
+
   function initFaqAccordionEvents() {
     const faqListEl = document.getElementById("faq-list");
     if (!faqListEl || typeof faqListEl.querySelectorAll !== "function") return;
@@ -3776,6 +4126,9 @@
           rewardToolSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
           const repoBtn = document.getElementById("tool-github-repo-btn");
           if (repoBtn) repoBtn.focus({ preventScroll: true });
+        } else if (shouldAutoScrollToProofs && proofsSectionEl && !proofsSectionEl.hidden) {
+          shouldAutoScrollToProofs = false;
+          proofsSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
         } else if (shouldAutoScrollToGuide && playerSectionEl) {
           shouldAutoScrollToGuide = false;
           playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3847,6 +4200,7 @@
   isGuideRouteActive = initialRoute.matched;
   shouldAutoScrollToGuide = initialRoute.matched;
   shouldAutoScrollToTool = checkInitialToolRoute();
+  shouldAutoScrollToProofs = checkInitialProofsRoute();
   initialRequestedCardId = initialRoute.matched ? initialRoute.cardId : "";
   if (
     initialRoute.hadUnknownSlug &&
@@ -3865,6 +4219,7 @@
   initPayoutCalculatorEvents();
   initFormatCheckerEvents();
   initFaqAccordionEvents();
+  initProofsShowcaseEvents();
   initOnboardingTourEvents();
   renderGuideDetails(config.cards?.[activeCardIndex]);
   syncActiveGuideShareMeta(false);
@@ -3884,6 +4239,11 @@
       requestAnimationFrame(() => {
         rewardToolSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
       });
+    } else if (shouldAutoScrollToProofs && proofsSectionEl && !proofsSectionEl.hidden) {
+      shouldAutoScrollToProofs = false;
+      requestAnimationFrame(() => {
+        proofsSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } else if (shouldAutoScrollToGuide && playerSectionEl) {
       shouldAutoScrollToGuide = false;
       requestAnimationFrame(() => {
@@ -3892,4 +4252,5 @@
     }
   }
   syncLiveConfig();
+  loadPublicProofsPage(1);
 })();

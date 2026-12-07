@@ -1,14 +1,16 @@
-// Production & Local HTTP Server (hỗ trợ /api/config, /admin, /:slug sau Reverse Proxy Caddy/Nginx)
+// Production & Local HTTP Server (hỗ trợ /api/config, /api/proofs, /proofs/*, /admin, /:slug sau Reverse Proxy Caddy/Nginx)
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const apiConfigHandler = require("./api/config");
+const apiProofsHandler = require("./api/proofs");
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "127.0.0.1";
 const ROOT_DIR = path.resolve(__dirname);
 const ASSETS_DIR = path.join(ROOT_DIR, "assets");
 const MAX_BODY_BYTES = 256 * 1024;
+const MAX_PROOFS_BODY_BYTES = 12 * 1024 * 1024;
 
 const PUBLIC_ROOT_FILES = new Set([
   "/index.html",
@@ -28,6 +30,7 @@ const MIME_TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml",
   ".ico": "image/png",
   ".woff": "font/woff",
@@ -84,42 +87,73 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (cleanUrl === "/api/config") {
+  if (cleanUrl === "/api/config" || cleanUrl === "/api/proofs") {
+    const isProofsApi = cleanUrl === "/api/proofs";
+    const apiHandler = isProofsApi ? apiProofsHandler : apiConfigHandler;
+    const maxBytes = isProofsApi ? MAX_PROOFS_BODY_BYTES : MAX_BODY_BYTES;
     enhanceResponse(res);
     if (req.method === "POST") {
-      let rawBody = "";
+      const chunks = [];
       let totalBytes = 0;
       let aborted = false;
       req.on("data", (chunk) => {
         if (aborted) return;
         totalBytes += chunk.length;
-        if (totalBytes > MAX_BODY_BYTES) {
+        if (totalBytes > maxBytes) {
           aborted = true;
           res.status(413).json({ ok: false, error: "Dữ liệu gửi lên vượt quá giới hạn cho phép." });
           req.destroy();
           return;
         }
-        rawBody += chunk;
+        chunks.push(chunk);
       });
       req.on("end", () => {
         if (aborted) return;
         try {
+          const rawBody = chunks.length ? Buffer.concat(chunks).toString("utf8") : "";
           req.body = rawBody ? JSON.parse(rawBody) : {};
         } catch (_) {
           res.status(400).json({ ok: false, error: "JSON không hợp lệ" });
           return;
         }
-        apiConfigHandler(req, res);
+        apiHandler(req, res);
       });
       return;
     }
-    apiConfigHandler(req, res);
+    apiHandler(req, res);
     return;
   }
 
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("405 Method Not Allowed");
+    return;
+  }
+
+  if (cleanUrl.startsWith("/proofs/")) {
+    const proofFilePath = apiProofsHandler.resolveProofImagePath(cleanUrl);
+    if (!proofFilePath) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("404 Not Found");
+      return;
+    }
+    fs.readFile(proofFilePath, (err, data) => {
+      if (err) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("404 Not Found");
+        return;
+      }
+      const ext = path.extname(proofFilePath).toLowerCase();
+      res.writeHead(200, {
+        "Content-Type": MIME_TYPES[ext] || "image/webp",
+        "Cache-Control": "public, max-age=31536000, immutable"
+      });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      res.end(data);
+    });
     return;
   }
 
@@ -170,6 +204,10 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`READY_ON_http://${HOST}:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    console.log(`READY_ON_http://${HOST}:${PORT}`);
+  });
+}
+
+module.exports = { server };

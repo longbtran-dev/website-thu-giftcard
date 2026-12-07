@@ -1,5 +1,15 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-07] — Bổ Sung Kho Ảnh Bằng Chứng Giao Dịch Chịu Tải 1.000+ Ảnh & Tự Động Làm Mờ Thông Tin Khách (`Smart Auto-Blur`)
+- **Công cụ `Smart Auto-Blur` + Nén `WebP` hàng loạt & Bút quẹt bổ sung trong `/admin` (`admin.html`, `admin.js`):**
+  - Cho phép kéo thả hàng trăm / hàng ngàn ảnh đoạn chat cùng lúc hoặc nhấn `Ctrl + V` dán ảnh trực tiếp.
+  - Thuật toán xử lý điểm ảnh `detectSmartAutoBlurRects()` tự động nhận diện và che mờ không thể khôi phục toàn bộ thông tin nhạy cảm của người bán (Tên + Avatar đầu đoạn chat, dải ghim QR, cột Avatar tròn bên trái, tin nhắn SĐT có gạch chân, toàn bộ thẻ ảnh VietQR + STK bên trái, vùng Họ tên/STK người nhận bên dưới con số tiền trên Bill ZaloPay/ngân hàng và thanh nhắc sinh nhật cuối chat), giữ nguyên sắc nét 100% dấu tích thành công và số tiền thanh toán.
+  - Tích hợp cửa sổ **Kiểm tra & Quẹt làm mờ bổ sung** (hỗ trợ chuột/cảm ứng, chọn cỡ cọ, hoàn tác nét quẹt), tự nén sang `WebP` (`~35KB/ảnh`) và đẩy theo từng lô 8 ảnh lên máy chủ kèm thanh tiến trình trực quan + quản lý xóa chọn nhiều ảnh & cài đặt bộ đếm đơn tích lũy.
+- **API `/api/proofs` & Lưu trữ Volume bền vững (`api/proofs.js`, `server.js`, `tests/proofs.test.js`):**
+  - Bổ sung endpoint phân trang `GET /api/proofs?page=&limit=12` (lưu đệm chỉ mục trong RAM), xác thực mật khẩu timing-safe, kiểm tra magic-bytes thực của ảnh `WebP/JPEG/PNG`, chặn path traversal và gắn volume riêng `/opt/thuvoucher-data/proofs` trên VPS `thuvoucher.vn` để bảo toàn ảnh vĩnh viễn khi cập nhật mã nguồn.
+- **Khu vực *Lịch sử chuyển khoản thành công* & Lightbox phóng to trên trang chủ (`index.html`, `styles.css`, `app.js`):**
+  - Bổ sung mục `#proofs-section` (hỗ trợ đường dẫn nhanh `/proofs`, `/bill` và huy hiệu đếm tổng giao dịch ngay trên Hero), cho phép trượt ngang mượt mà hoặc chuyển sang chế độ lưới, tự động tải thêm trang mới khi cuộn và phóng to sắc nét trong `#proof-lightbox-modal` (hỗ trợ phím `←` / `→` / `Esc` và vuốt ngang trên điện thoại).
+
 ## [2026-12-06] — Triển Khai Chính Thức Lên Tên Miền `https://thuvoucher.vn` & Gia Cố Bảo Mật `server.js`
 - **Gia cố `server.js` chuẩn Production:** Chỉ phục vụ danh sách trắng các tệp công khai (`index.html`, `admin.html`, `styles.css`, `app.js`, `admin.js`, `config.js`, `data.json`, `assets/*`), chặn truy cập tệp mã nguồn máy chủ/tệp ẩn (`404`), giới hạn kích thước gói tin `POST /api/config` (`256KB`), tối ưu `Cache-Control` cho font/ảnh tĩnh và bổ sung endpoint kiểm tra sức khỏe `/healthz`.
 - **Triển khai lên tên miền chính thức `https://thuvoucher.vn`:** Gỡ bỏ hoàn toàn ứng dụng `voucher-platform` cũ trên VPS và triển khai cụm Docker `/opt/thuvoucher-web` (`node:22-alpine` + `caddy:2-alpine` tự động SSL/HTTP3, lưu giá `/admin` tức thì trực tiếp trên ổ đĩa máy chủ, đồng thời bảo toàn kết nối webhook của các dịch vụ nội bộ khác).

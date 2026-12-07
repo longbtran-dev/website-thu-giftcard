@@ -11,9 +11,10 @@ e:\Website thu Giftcard\
 ├── config.js               # Bản fallback đồng bộ tức thì cho trình duyệt khi mới tải trang
 ├── app.js                  # Engine trình phát mô phỏng bằng code + Pop-up đầu trang + đồng bộ live /api/config
 ├── api/
-│   └── config.js           # Vercel Serverless Function: GET dữ liệu mới nhất & POST xác thực ADMIN_PASSWORD lưu vào GitHub
+│   ├── config.js           # API: GET dữ liệu mới nhất & POST xác thực ADMIN_PASSWORD lưu bảng giá
+│   └── proofs.js           # API: GET phân trang ảnh giao dịch & POST tải lên hàng loạt (.webp) / xóa / cài bộ đếm
 ├── vercel.json             # Cấu hình rewrite /admin -> /admin.html và đường dẫn chia sẻ /:slug -> /index.html
-├── server.js               # Production & Local HTTP Server (chặn truy cập tệp nội bộ, /healthz, chạy sau Caddy trên thuvoucher.vn)
+├── server.js               # Production & Local HTTP Server (phục vụ allowlist tĩnh, /proofs/*, /healthz sau Caddy)
 ├── assets/                 # Bộ logo thương hiệu (logo-*.png), ảnh thẻ mô phỏng gốc & bộ font Quicksand (.woff2)
 ├── tests/                  # Kiểm thử luồng đọc và lưu cấu hình bằng node --test
 ├── AGENTS.md               # Hướng dẫn bắt buộc cho mọi AI Agent làm việc trên repo
@@ -74,6 +75,10 @@ Thay vì nhúng file video `.mp4` nặng và khó sửa khi quy trình đổi qu
      - Các nút `[data-preset-buying]` điền nhanh câu thông báo chuẩn lên thanh trạng thái toàn shop và bật cờ `isDirty`.
      - `normalizeAdminVndPrice()` tự động chuẩn hóa số gõ nhanh (`72000`, `72k`, `72.5k`) thành định dạng `72.000đ` khi rời ô nhập hoặc khi nhấn Lưu; cụm nút `[data-delta-card]` (`−5k`, `−1k`, `+1k`, `+5k`) tăng/giảm trực tiếp mệnh giá tại chỗ.
      - Mật khẩu quản trị sau khi xác thực qua `/api/config` được lưu tạm trong `sessionStorage` (`giftcard_admin_session_pwd_v1`) để tự khôi phục phiên khi F5 tab và tự xóa sạch khi nhấn **Đăng xuất** hoặc khi mật khẩu hết hiệu lực (`401`).
+   - **Kho Ảnh Bằng Chứng Giao Dịch, Smart Auto-Blur & Phân Trang 1.000+ Ảnh (`api/proofs.js`, `server.js`, `admin.html`, `admin.js`, `index.html`, `app.js`):**
+     - **Lưu trữ bền vững tách rời Git (`PROOFS_DIR`):** Mặc định ghi vào `proofs-data/` (gitignored ở local) và trên VPS `thuvoucher.vn` gắn volume độc lập `/opt/thuvoucher-data/proofs:/app/proofs-data`, đảm bảo cập nhật code `git pull` không bao giờ làm mất kho ảnh đã đăng. `api/proofs.js` kiểm tra magic-bytes thực tế của `webp`/`jpg`/`png`, lưu đệm chỉ mục trong RAM theo `mtimeMs` và phục vụ tệp `/proofs/prf_...` với `Cache-Control: public, max-age=31536000, immutable`.
+     - **Thuật toán `detectSmartAutoBlurRects()` & `applyRedactionRectsToRgba()` (`admin.js`):** Phân tích cấu trúc điểm ảnh trên `Uint8ClampedArray` (pixelate phá hủy chi tiết chữ/QR kết hợp Box Blur trượt `O(1)` hai chiều), tự động nhận diện 5 nhóm dữ liệu nhạy cảm của khách hàng (tiêu đề đoạn chat + thanh ghim media, cột avatar trái, bong bóng SĐT gạch chân, thẻ VietQR bên trái, vùng họ tên/STK người nhận bên dưới dòng tiền xanh trên Bill chuyển khoản bên phải và thanh nhắc sinh nhật cuối chat), kèm cửa sổ `<canvas>` hỗ trợ quẹt cọ làm mờ bổ sung, nén `WebP` (`~35KB/ảnh`) và đẩy theo lô 8 ảnh/lượt.
+     - **Hiển thị phân trang Zero-Lag trên trang chủ (`#proofs-section` & `#proof-lightbox-modal`):** Tự động ẩn khi chưa có ảnh; khi có ảnh sẽ đánh số lại thứ tự các mục bên dưới (`03..06`), tải `12 ảnh / lượt` qua `/api/proofs?page=&limit=12`, tự tải tiếp khi cuộn gần cuối dải ngang hoặc trong chế độ Lightbox, hỗ trợ chuyển đổi dải ngang / lưới và đường dẫn tắt `/proofs` (`/bill`).
    - **Mục Tiện Ích Mã Nguồn Mở `Bing Auto Search` (`#reward-tool-section` trong `index.html`, `styles.css`, `app.js`):** Hiển thị thẻ giới thiệu 2 cột (có hiệu ứng `bindSpotlight`), nút `#top-tool-jump-btn` trên thanh đỉnh trang, nút `#copy-tool-github-btn` sao chép link repo `https://github.com/longbtran-dev/bing-auto-search`, và định tuyến đường dẫn sạch `/tool` (hoặc `/bing-auto-search`, `?tool=1`, `#tool`) tự động cuộn mượt tới `#reward-tool-section` ngay sau khi người dùng xác nhận đóng Pop-up nội quy.
    - **Mục Hỏi – Đáp Thu Gọn (`#faq-section` trong `index.html`, `styles.css`, `app.js`):** `initFaqAccordionEvents()` quản lý đóng/mở độc lập 4 thanh `.faq-item` với thuộc tính `aria-expanded` / `aria-controls` và chuyển động mượt `triggerSmoothEnter`.
 8. **Chặn phím F12, tổ hợp DevTools & chuột phải Inspect (`app.js`, `admin.js`)**

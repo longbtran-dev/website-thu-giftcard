@@ -75,6 +75,11 @@
           <p class="hero-subtitle">
             Tra cứu tỷ giá thu mua và xem mô phỏng thao tác lấy đúng đường dẫn hoặc mã thẻ. Khi hạng mục hiển thị <strong>Đang thu</strong>, đối chiếu mục <strong>Cần gửi gì?</strong> rồi gửi thẳng qua Zalo hoặc Facebook.
           </p>
+          <a href="#proofs-section" id="hero-proofs-pill" class="hero-proofs-pill" hidden>
+            <span class="pulse-dot"></span>
+            <span>Đã lưu trữ <strong id="hero-proofs-count">0</strong> giao dịch thanh toán thực tế</span>
+            <span class="hero-proofs-arrow">Xem bill →</span>
+          </a>
         </div>
 
         <div class="hero-contact-box">
@@ -395,11 +400,55 @@
       </div>
     </section>
 
+    <!-- MỤC BẰNG CHỨNG THANH TOÁN THỰC TẾ (TỰ ĐỘNG HIỂN THỊ KHI CÓ ẢNH TỪ /ADMIN) -->
+    <section id="proofs-section" class="section-block proofs-section" hidden>
+      <div class="section-header proofs-header">
+        <div>
+          <span id="kicker-proofs" class="section-kicker">03 / Bằng chứng thanh toán thực tế</span>
+          <h2>Lịch sử chuyển khoản thành công</h2>
+          <p class="proofs-privacy-sub">
+            Hình ảnh đoạn chat & biên lai thanh toán thực tế tại shop. Tên, ảnh đại diện, SĐT và tài khoản nhận tiền của khách hàng được <strong>làm mờ tự động</strong> để bảo mật tuyệt đối.
+          </p>
+        </div>
+        <div class="proofs-header-controls">
+          <div class="proofs-verified-pill" id="proofs-count-badge">
+            <span class="pulse-dot"></span>
+            <span>Đã cập nhật <strong id="proofs-total-count">0</strong> giao dịch</span>
+          </div>
+          <div class="proofs-nav-group">
+            <button type="button" id="proofs-toggle-grid-btn" class="control-btn proofs-mode-btn" title="Chuyển đổi giữa thanh trượt ngang và lưới nhiều hàng">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <span id="proofs-toggle-grid-label">Mở dạng lưới</span>
+            </button>
+            <button type="button" id="proofs-prev-btn" class="control-btn proofs-arrow-btn" aria-label="Trượt sang trái">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" id="proofs-next-btn" class="control-btn proofs-arrow-btn" aria-label="Trượt sang phải">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="proofs-showcase-shell" id="proofs-showcase-shell">
+        <div id="proofs-track" class="proofs-track" role="list" aria-label="Danh sách ảnh giao dịch thành công">
+          <!-- Render động qua app.js -->
+        </div>
+        <div id="proofs-footer-bar" class="proofs-footer-bar" hidden>
+          <span id="proofs-loaded-status" class="proofs-loaded-status">Đang hiển thị 0 / 0 ảnh</span>
+          <button type="button" id="proofs-load-more-btn" class="control-btn control-btn-primary proofs-load-more-btn">
+            <span>Tải thêm giao dịch cũ hơn</span>
+            <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- MỤC 03: QUY TRÌNH GIAO DỊCH -->
     <section class="section-block">
       <div class="section-header">
         <div>
-          <span class="section-kicker">03 / Quy tắc & Cam kết</span>
+          <span id="kicker-rules" class="section-kicker">03 / Quy tắc & Cam kết</span>
           <h2>Giao dịch minh bạch, tinh gọn trong 3 nguyên tắc</h2>
         </div>
       </div>
@@ -439,7 +488,7 @@
       <div id="reward-tool-section" class="reward-tool-block">
         <div class="section-header">
           <div>
-            <span class="section-kicker">04 / Công cụ miễn phí cho khách hàng</span>
+            <span id="kicker-tool" class="section-kicker">04 / Công cụ miễn phí cho khách hàng</span>
             <h2>Tiện ích & Mã nguồn cày điểm Microsoft Rewards</h2>
           </div>
           <p class="section-hint">Extension Manifest V3 • Hỗ trợ Microsoft Edge & Google Chrome</p>
@@ -560,7 +609,7 @@
       <div id="faq-section" class="faq-block">
         <div class="section-header faq-header">
           <div>
-            <span class="section-kicker">05 / Giải đáp nhanh</span>
+            <span id="kicker-faq" class="section-kicker">05 / Giải đáp nhanh</span>
             <h2>Câu hỏi thường gặp khi giao dịch</h2>
           </div>
           <p class="section-hint">Nhấn vào câu hỏi bất kỳ để xem giải đáp chi tiết</p>
@@ -715,6 +764,33 @@
           <button type="button" id="tour-next-btn" class="control-btn control-btn-primary">Tiếp theo →</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX XEM ẢNH GIAO DỊCH PHÓNG TO SẮC NÉT -->
+  <div id="proof-lightbox-modal" class="proof-lightbox-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="proof-lightbox-counter">
+    <div class="proof-lightbox-topbar">
+      <div class="proof-lightbox-meta">
+        <span class="pulse-dot"></span>
+        <strong id="proof-lightbox-counter">Giao dịch #1</strong>
+        <span class="proof-lightbox-privacy-tag">Đã bảo mật thông tin người bán</span>
+      </div>
+      <button type="button" id="proof-lightbox-close" class="proof-lightbox-close-btn" aria-label="Đóng khung xem ảnh">
+        <span>Đóng</span>
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+
+    <div class="proof-lightbox-stage" id="proof-lightbox-stage">
+      <button type="button" id="proof-lightbox-prev" class="proof-lightbox-nav is-prev" aria-label="Xem ảnh trước">
+        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <figure class="proof-lightbox-figure">
+        <img id="proof-lightbox-img" src="" alt="Chi tiết giao dịch thanh toán thực tế" decoding="async" />
+      </figure>
+      <button type="button" id="proof-lightbox-next" class="proof-lightbox-nav is-next" aria-label="Xem ảnh tiếp theo">
+        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
     </div>
   </div>
 
