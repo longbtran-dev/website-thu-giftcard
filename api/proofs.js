@@ -6,6 +6,34 @@ const INDEX_FILE_NAME = "proofs.json";
 const MAX_BATCH_ITEMS = 15;
 const MAX_SINGLE_IMAGE_BYTES = 1400 * 1024; // 1.4 MB mỗi ảnh nén
 const SAFE_PROOF_FILE_RE = /^prf_[a-z0-9_]+\.(webp|jpg|png)$/;
+const SAFE_CATEGORY_RE = /^[a-z0-9_-]{1,32}$/;
+
+function normalizeProofCategory(raw) {
+  const cleaned = String(raw || "")
+    .trim()
+    .toLowerCase();
+  if (!cleaned || cleaned === "all" || !SAFE_CATEGORY_RE.test(cleaned)) {
+    return "general";
+  }
+  return cleaned;
+}
+
+function computeCategoryCounts(items) {
+  const counts = {
+    all: Array.isArray(items) ? items.length : 0,
+    jollibee: 0,
+    grabmart: 0,
+    overwatch: 0,
+    roblox: 0,
+    general: 0
+  };
+  if (!Array.isArray(items)) return counts;
+  for (const it of items) {
+    const cat = normalizeProofCategory(it && it.category);
+    counts[cat] = (counts[cat] || 0) + 1;
+  }
+  return counts;
+}
 
 let indexCache = {
   filePath: "",
@@ -51,6 +79,7 @@ function normalizeIndexData(rawObj) {
     items.push({
       id: String(item.id || file.replace(/\.[^.]+$/, "")),
       file,
+      category: normalizeProofCategory(item.category),
       width: Math.max(80, Math.min(4096, Number(item.width) || 473)),
       height: Math.max(80, Math.min(4096, Number(item.height) || 1024)),
       caption: String(item.caption || "").trim().slice(0, 120),
@@ -159,6 +188,7 @@ function decoratePublicItem(item) {
   return {
     id: item.id,
     url: `/proofs/${item.file}`,
+    category: normalizeProofCategory(item.category),
     width: item.width,
     height: item.height,
     caption: item.caption || "",
@@ -189,20 +219,33 @@ async function handler(req, res) {
       const parsedUrl = new URL(req.url || "/api/proofs", "http://localhost");
       const rawPage = Number(parsedUrl.searchParams.get("page") || 1);
       const rawLimit = Number(parsedUrl.searchParams.get("limit") || 12);
+      const rawCat = String(parsedUrl.searchParams.get("category") || "all")
+        .trim()
+        .toLowerCase();
+      const category = rawCat && rawCat !== "all" && SAFE_CATEGORY_RE.test(rawCat) ? rawCat : "all";
       const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
       const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(48, Math.floor(rawLimit))) : 12;
 
       const index = readProofsIndex(proofsDir);
       const totalItems = index.items.length;
+      const categoryCounts = computeCategoryCounts(index.items);
+      const filteredList =
+        category === "all"
+          ? index.items
+          : index.items.filter((it) => normalizeProofCategory(it.category) === category);
+      const filteredTotal = filteredList.length;
       const start = (page - 1) * limit;
-      const slice = start < totalItems ? index.items.slice(start, start + limit) : [];
-      const hasMore = start + slice.length < totalItems;
+      const slice = start < filteredTotal ? filteredList.slice(start, start + limit) : [];
+      const hasMore = start + slice.length < filteredTotal;
 
       return res.status(200).json({
         ok: true,
+        category,
         page,
         limit,
+        filteredTotal,
         totalItems,
+        categoryCounts,
         baseCount: index.baseCount,
         displayTotal: index.baseCount + totalItems,
         updatedAt: index.updatedAt,
@@ -278,6 +321,7 @@ async function handler(req, res) {
             createdEntries.push({
               id,
               file: fileName,
+              category: normalizeProofCategory(rawItem.category || body.category),
               width: Math.max(80, Math.min(4096, Math.round(Number(rawItem.width) || 473))),
               height: Math.max(80, Math.min(4096, Math.round(Number(rawItem.height) || 1024))),
               caption: String(rawItem.caption || "").trim().slice(0, 120),
@@ -297,6 +341,7 @@ async function handler(req, res) {
             addedCount: createdEntries.length,
             added: createdEntries.map(decoratePublicItem),
             totalItems: saved.items.length,
+            categoryCounts: computeCategoryCounts(saved.items),
             baseCount: saved.baseCount,
             displayTotal: saved.baseCount + saved.items.length
           });
@@ -348,6 +393,40 @@ async function handler(req, res) {
           ok: true,
           deletedCount: removed.length,
           totalItems: saved.items.length,
+          categoryCounts: computeCategoryCounts(saved.items),
+          baseCount: saved.baseCount,
+          displayTotal: saved.baseCount + saved.items.length
+        });
+      }
+
+      if (body.action === "update_category") {
+        const rawIds = Array.isArray(body.ids)
+          ? body.ids
+          : typeof body.id === "string"
+            ? [body.id]
+            : [];
+        const idSet = new Set(rawIds.map((x) => String(x || "").trim()).filter(Boolean));
+        if (idSet.size === 0) {
+          return res.status(400).json({ ok: false, error: "Chưa chọn ảnh cần đổi khu vực." });
+        }
+        const nextCat = normalizeProofCategory(body.category);
+        const current = readProofsIndex(proofsDir);
+        let updatedCount = 0;
+        const nextItems = current.items.map((item) => {
+          if (!idSet.has(item.id)) return item;
+          updatedCount++;
+          return { ...item, category: nextCat };
+        });
+        const saved = writeProofsIndex(proofsDir, {
+          baseCount: current.baseCount,
+          items: nextItems
+        });
+        return res.status(200).json({
+          ok: true,
+          updatedCount,
+          category: nextCat,
+          totalItems: saved.items.length,
+          categoryCounts: computeCategoryCounts(saved.items),
           baseCount: saved.baseCount,
           displayTotal: saved.baseCount + saved.items.length
         });
@@ -369,6 +448,7 @@ async function handler(req, res) {
         return res.status(200).json({
           ok: true,
           totalItems: saved.items.length,
+          categoryCounts: computeCategoryCounts(saved.items),
           baseCount: saved.baseCount,
           displayTotal: saved.baseCount + saved.items.length,
           message: "Đã cập nhật bộ đếm tổng giao dịch hiển thị."

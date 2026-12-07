@@ -431,6 +431,40 @@
       </div>
 
       <div class="proofs-showcase-shell" id="proofs-showcase-shell">
+        <div class="proofs-category-bar">
+          <div class="proofs-category-tabs" id="proofs-category-tabs" role="tablist" aria-label="Chọn khu vực loại thẻ để xem lịch sử chuyển khoản">
+            <button type="button" class="proof-cat-tab active" role="tab" aria-selected="true" data-proof-cat="all">
+              <span>Tất cả</span>
+              <span class="proof-cat-tab-count" data-proof-cat-count="all">0</span>
+            </button>
+            <button type="button" class="proof-cat-tab" role="tab" aria-selected="false" data-proof-cat="jollibee">
+              <img src="assets/logo-jollibee.png" alt="" width="18" height="18" decoding="async" />
+              <span>Jollibee</span>
+              <span class="proof-cat-tab-count" data-proof-cat-count="jollibee">0</span>
+            </button>
+            <button type="button" class="proof-cat-tab" role="tab" aria-selected="false" data-proof-cat="grabmart">
+              <img src="assets/logo-grabmart.png" alt="" width="18" height="18" decoding="async" />
+              <span>GrabMart</span>
+              <span class="proof-cat-tab-count" data-proof-cat-count="grabmart">0</span>
+            </button>
+            <button type="button" class="proof-cat-tab" role="tab" aria-selected="false" data-proof-cat="overwatch">
+              <img src="assets/logo-overwatch.png" alt="" width="18" height="18" decoding="async" class="is-contain-logo" />
+              <span>Overwatch</span>
+              <span class="proof-cat-tab-count" data-proof-cat-count="overwatch">0</span>
+            </button>
+            <button type="button" class="proof-cat-tab" role="tab" aria-selected="false" data-proof-cat="roblox">
+              <img src="assets/logo-roblox.png" alt="" width="18" height="18" decoding="async" />
+              <span>Roblox</span>
+              <span class="proof-cat-tab-count" data-proof-cat-count="roblox">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="proofs-zone-empty" class="proofs-zone-empty" hidden>
+          <p id="proofs-zone-empty-text">Hiện khu vực này chưa cập nhật ảnh riêng.</p>
+          <button type="button" id="proofs-zone-back-all-btn" class="control-btn">Xem tất cả giao dịch →</button>
+        </div>
+
         <div id="proofs-track" class="proofs-track" role="list" aria-label="Danh sách ảnh giao dịch thành công">
           <!-- Render động qua app.js -->
         </div>

@@ -1,5 +1,9 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-07] — Tách Khu Vực Riêng Theo Từng Loại Thẻ Cho Kho Ảnh Bằng Chứng Giao Dịch
+- **Phân khu theo từng thương hiệu trên trang chủ (`index.html`, `styles.css`, `app.js`):** Bổ sung thanh Tab khu vực riêng (`Tất cả`, `Jollibee`, `GrabMart`, `Overwatch`, `Roblox` kèm bộ đếm số lượng từng khu và huy hiệu logo trên mỗi tấm bill) ngay trong mục **Lịch sử chuyển khoản thành công**, cho phép khách lọc xem riêng bill thanh toán của từng loại thẻ.
+- **Chọn khu trước khi thả ảnh & chuyển khu hàng loạt trong `/admin` (`admin.html`, `admin.js`, `api/proofs.js`):** Bổ sung dải nút chọn khu vực thẻ ngay trên vùng kéo thả, menu đổi khu từng ảnh / cả hàng đợi chờ đăng, bộ lọc theo khu và chức năng chuyển khu hàng loạt (`update_category`) cho các ảnh đã đăng.
+
 ## [2026-12-07] — Bổ Sung Kho Ảnh Bằng Chứng Giao Dịch Chịu Tải 1.000+ Ảnh & Tự Động Làm Mờ Thông Tin Khách (`Smart Auto-Blur`)
 - **Công cụ `Smart Auto-Blur` + Nén `WebP` hàng loạt & Bút quẹt bổ sung trong `/admin` (`admin.html`, `admin.js`):**
   - Cho phép kéo thả hàng trăm / hàng ngàn ảnh đoạn chat cùng lúc hoặc nhấn `Ctrl + V` dán ảnh trực tiếp.

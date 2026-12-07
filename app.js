@@ -257,6 +257,10 @@
   const heroProofsPill = document.getElementById("hero-proofs-pill");
   const heroProofsCount = document.getElementById("hero-proofs-count");
   const proofsTotalCountEl = document.getElementById("proofs-total-count");
+  const proofsCategoryTabsEl = document.getElementById("proofs-category-tabs");
+  const proofsZoneEmptyEl = document.getElementById("proofs-zone-empty");
+  const proofsZoneEmptyText = document.getElementById("proofs-zone-empty-text");
+  const proofsZoneBackAllBtn = document.getElementById("proofs-zone-back-all-btn");
   const proofsTrackEl = document.getElementById("proofs-track");
   const proofsFooterBar = document.getElementById("proofs-footer-bar");
   const proofsLoadedStatus = document.getElementById("proofs-loaded-status");
@@ -274,14 +278,25 @@
   const proofLightboxNext = document.getElementById("proof-lightbox-next");
   const proofLightboxStage = document.getElementById("proof-lightbox-stage");
 
+  const PROOF_BRAND_META = {
+    jollibee: { short: "Jollibee", full: "Voucher Jollibee", logo: "assets/logo-jollibee.png" },
+    grabmart: { short: "GrabMart", full: "Voucher GrabMart", logo: "assets/logo-grabmart.png" },
+    overwatch: { short: "Overwatch", full: "Overwatch Coins", logo: "assets/logo-overwatch.png" },
+    roblox: { short: "Roblox", full: "Giftcard Roblox", logo: "assets/logo-roblox.png" }
+  };
+
   let shouldAutoScrollToProofs = false;
   let isProofLightboxOpen = false;
   let activeProofLightboxIndex = 0;
+  let activeProofCategory = "all";
+  let proofFetchRequestId = 0;
   let publicProofItems = [];
   let publicProofsPage = 0;
   let publicProofsHasMore = false;
+  let publicProofsFilteredTotal = 0;
   let publicProofsTotalItems = 0;
   let publicProofsDisplayTotal = 0;
+  let publicProofCategoryCounts = { all: 0, jollibee: 0, grabmart: 0, overwatch: 0, roblox: 0 };
   let isPublicProofsLoading = false;
   let isProofsGridMode = false;
 
@@ -3723,9 +3738,14 @@
     if (proofLightboxImg) {
       proofLightboxImg.src = item.url;
     }
-    const denom = Math.max(publicProofsDisplayTotal, publicProofsTotalItems, publicProofItems.length);
+    const denom =
+      activeProofCategory === "all"
+        ? Math.max(publicProofsDisplayTotal, publicProofsTotalItems, publicProofItems.length)
+        : Math.max(publicProofsFilteredTotal, publicProofItems.length);
+    const brandInfo = PROOF_BRAND_META[item.category];
+    const prefix = brandInfo ? `${brandInfo.full} • ` : "";
     if (proofLightboxCounter) {
-      proofLightboxCounter.textContent = `Giao dịch #${vndNumberFormatter.format(activeProofLightboxIndex + 1)} / ${vndNumberFormatter.format(denom)}`;
+      proofLightboxCounter.textContent = `${prefix}Giao dịch #${vndNumberFormatter.format(activeProofLightboxIndex + 1)} / ${vndNumberFormatter.format(denom)}`;
     }
     if (proofLightboxPrev) {
       proofLightboxPrev.disabled = activeProofLightboxIndex <= 0;
@@ -3780,6 +3800,10 @@
     if (!proofsTrackEl || typeof document.createElement !== "function") return;
     newItems.forEach((item, offset) => {
       const globalIdx = startIndex + offset;
+      const brand = PROOF_BRAND_META[item.category];
+      const brandPillHtml = brand
+        ? `<span class="proof-shot-brand-pill"><img src="${escapeHtml(brand.logo)}" alt="" width="14" height="14" decoding="async" /><span>${escapeHtml(brand.short)}</span></span>`
+        : "";
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "proof-shot-card";
@@ -3787,6 +3811,7 @@
       btn.setAttribute("aria-label", `Phóng to bằng chứng giao dịch #${globalIdx + 1}`);
       btn.innerHTML = `
         <img src="${escapeHtml(item.url)}" width="${Number(item.width) || 473}" height="${Number(item.height) || 1024}" alt="Bằng chứng giao dịch thanh toán #${globalIdx + 1}" loading="lazy" decoding="async" />
+        ${brandPillHtml}
         <span class="proof-shot-overlay">
           <span class="proof-shot-tag">
             <span class="proof-shot-tag-dot"></span>
@@ -3806,32 +3831,80 @@
     });
   }
 
-  function syncProofsCountersAndFooter() {
-    const hasAny = publicProofItems.length > 0;
-    if (proofsSectionEl) {
-      proofsSectionEl.hidden = !hasAny;
+  function syncProofCategoryTabsUI() {
+    if (!proofsCategoryTabsEl || typeof proofsCategoryTabsEl.querySelectorAll !== "function") return;
+    const countEls = proofsCategoryTabsEl.querySelectorAll("[data-proof-cat-count]");
+    if (countEls && typeof countEls.forEach === "function") {
+      countEls.forEach((el) => {
+        if (!el || typeof el.getAttribute !== "function") return;
+        const key = el.getAttribute("data-proof-cat-count") || "all";
+        const val =
+          key === "all"
+            ? publicProofsTotalItems
+            : Number(publicProofCategoryCounts[key]) || 0;
+        el.textContent = vndNumberFormatter.format(val);
+      });
     }
-    syncDynamicSectionKickers(hasAny);
+    const tabEls = proofsCategoryTabsEl.querySelectorAll("[data-proof-cat]");
+    if (tabEls && typeof tabEls.forEach === "function") {
+      tabEls.forEach((btn) => {
+        if (!btn || typeof btn.getAttribute !== "function") return;
+        const isAct = btn.getAttribute("data-proof-cat") === activeProofCategory;
+        btn.classList.toggle("active", isAct);
+        btn.setAttribute("aria-selected", isAct ? "true" : "false");
+      });
+    }
+  }
+
+  function syncProofsCountersAndFooter() {
+    const hasGlobalAny = publicProofsTotalItems > 0;
+    const hasTabItems = publicProofItems.length > 0;
+
+    if (proofsSectionEl) {
+      proofsSectionEl.hidden = !hasGlobalAny;
+    }
+    syncDynamicSectionKickers(hasGlobalAny);
+    syncProofCategoryTabsUI();
 
     const badgeTotal = Math.max(publicProofsDisplayTotal, publicProofsTotalItems);
     if (heroProofsPill) {
-      heroProofsPill.hidden = !hasAny;
+      heroProofsPill.hidden = !hasGlobalAny;
     }
-    if (heroProofsCount && hasAny) {
+    if (heroProofsCount && hasGlobalAny) {
       heroProofsCount.textContent = vndNumberFormatter.format(badgeTotal);
     }
-    if (proofsTotalCountEl && hasAny) {
+    if (proofsTotalCountEl && hasGlobalAny) {
       proofsTotalCountEl.textContent = vndNumberFormatter.format(badgeTotal);
     }
+
+    if (proofsZoneEmptyEl) {
+      const showZoneEmpty = hasGlobalAny && !hasTabItems && activeProofCategory !== "all";
+      proofsZoneEmptyEl.hidden = !showZoneEmpty;
+      if (showZoneEmpty && proofsZoneEmptyText) {
+        const meta = PROOF_BRAND_META[activeProofCategory];
+        const name = meta ? meta.full : activeProofCategory;
+        proofsZoneEmptyText.textContent = `Hiện mục ${name} chưa tách ảnh riêng — bạn có thể xem đầy đủ tại tab Tất cả.`;
+      }
+    }
+    if (proofsTrackEl) {
+      proofsTrackEl.hidden = !hasTabItems;
+    }
+
+    const activeTotal =
+      activeProofCategory === "all" ? publicProofsTotalItems : publicProofsFilteredTotal;
+
     if (proofsFooterBar) {
-      proofsFooterBar.hidden = !hasAny || (publicProofsTotalItems <= 12 && !publicProofsHasMore);
+      proofsFooterBar.hidden = !hasTabItems || (activeTotal <= 12 && !publicProofsHasMore);
     }
     if (proofsLoadedStatus) {
-      proofsLoadedStatus.textContent = `Đang hiển thị ${vndNumberFormatter.format(publicProofItems.length)} / ${vndNumberFormatter.format(publicProofsTotalItems)} ảnh trên trang`;
+      const zoneTitle = PROOF_BRAND_META[activeProofCategory]
+        ? ` (${PROOF_BRAND_META[activeProofCategory].full})`
+        : "";
+      proofsLoadedStatus.textContent = `Đang hiển thị ${vndNumberFormatter.format(publicProofItems.length)} / ${vndNumberFormatter.format(activeTotal)} ảnh${zoneTitle}`;
     }
     if (proofsLoadMoreBtn) {
       proofsLoadMoreBtn.hidden = !publicProofsHasMore;
-      const remain = Math.max(0, publicProofsTotalItems - publicProofItems.length);
+      const remain = Math.max(0, activeTotal - publicProofItems.length);
       const labelSpan = proofsLoadMoreBtn.querySelector && proofsLoadMoreBtn.querySelector("span");
       if (labelSpan && remain > 0) {
         labelSpan.textContent = `Tải thêm giao dịch cũ hơn (+${vndNumberFormatter.format(remain)} ảnh)`;
@@ -3839,8 +3912,13 @@
     }
   }
 
-  async function loadPublicProofsPage(page) {
-    if (isPublicProofsLoading || typeof fetch !== "function") return;
+  async function loadPublicProofsPage(page, targetCategory) {
+    if (typeof fetch !== "function") return;
+    const cat = targetCategory !== undefined ? targetCategory : activeProofCategory;
+    if (page > 1 && isPublicProofsLoading) return;
+
+    const reqId = ++proofFetchRequestId;
+    activeProofCategory = cat;
     isPublicProofsLoading = true;
     if (proofsLoadMoreBtn) proofsLoadMoreBtn.disabled = true;
 
@@ -3848,21 +3926,36 @@
     const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
 
     try {
-      const resp = await fetch(`/api/proofs?page=${page}&limit=12`, {
-        cache: "no-store",
-        signal: controller ? controller.signal : undefined
-      });
-      if (!resp.ok) return;
+      const resp = await fetch(
+        `/api/proofs?page=${page}&limit=12&category=${encodeURIComponent(cat)}`,
+        {
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        }
+      );
+      if (!resp.ok || reqId !== proofFetchRequestId) return;
       const json = await resp.json();
-      if (!json || !json.ok || !Array.isArray(json.items)) return;
+      if (!json || !json.ok || !Array.isArray(json.items) || reqId !== proofFetchRequestId) return;
 
       publicProofsPage = page;
       publicProofsTotalItems = Number(json.totalItems) || 0;
+      publicProofsFilteredTotal =
+        json.filteredTotal !== undefined
+          ? Number(json.filteredTotal) || 0
+          : publicProofsTotalItems;
       publicProofsDisplayTotal = Number(json.displayTotal) || publicProofsTotalItems;
+      if (json.categoryCounts && typeof json.categoryCounts === "object") {
+        publicProofCategoryCounts = json.categoryCounts;
+      }
       publicProofsHasMore = Boolean(json.hasMore);
 
       if (page === 1 && proofsTrackEl) {
         proofsTrackEl.innerHTML = "";
+        if (typeof proofsTrackEl.scrollTo === "function") {
+          proofsTrackEl.scrollTo({ left: 0 });
+        } else {
+          proofsTrackEl.scrollLeft = 0;
+        }
         publicProofItems = [];
       }
 
@@ -3870,6 +3963,9 @@
       publicProofItems = publicProofItems.concat(json.items);
       appendPublicProofCards(json.items, startIdx);
       syncProofsCountersAndFooter();
+      if (page === 1 && publicProofItems.length > 0 && proofsTrackEl) {
+        triggerSmoothEnter(proofsTrackEl, 3);
+      }
       if (isProofLightboxOpen) {
         renderProofLightboxView();
       }
@@ -3877,12 +3973,38 @@
       // Giữ nguyên giao diện nếu chạy file tĩnh không có server
     } finally {
       if (timer) clearTimeout(timer);
-      if (proofsLoadMoreBtn) proofsLoadMoreBtn.disabled = false;
-      isPublicProofsLoading = false;
+      if (reqId === proofFetchRequestId) {
+        if (proofsLoadMoreBtn) proofsLoadMoreBtn.disabled = false;
+        isPublicProofsLoading = false;
+      }
     }
   }
 
   function initProofsShowcaseEvents() {
+    if (proofsCategoryTabsEl && typeof proofsCategoryTabsEl.querySelectorAll === "function") {
+      const tabs = proofsCategoryTabsEl.querySelectorAll("[data-proof-cat]");
+      if (tabs && typeof tabs.forEach === "function") {
+        tabs.forEach((btn) => {
+          if (!btn || typeof btn.addEventListener !== "function") return;
+          btn.addEventListener("click", () => {
+            const cat = (btn.getAttribute && btn.getAttribute("data-proof-cat")) || "all";
+            if (cat === activeProofCategory) return;
+            activeProofCategory = cat;
+            syncProofCategoryTabsUI();
+            loadPublicProofsPage(1, cat);
+          });
+        });
+      }
+    }
+
+    if (proofsZoneBackAllBtn) {
+      proofsZoneBackAllBtn.addEventListener("click", () => {
+        activeProofCategory = "all";
+        syncProofCategoryTabsUI();
+        loadPublicProofsPage(1, "all");
+      });
+    }
+
     if (heroProofsPill) {
       heroProofsPill.addEventListener("click", (e) => {
         if (proofsSectionEl && !proofsSectionEl.hidden) {

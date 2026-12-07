@@ -1261,6 +1261,8 @@
   const adminProofsBaseInput = document.getElementById("admin-proofs-base-input");
   const adminProofsSaveBaseBtn = document.getElementById("admin-proofs-save-base-btn");
   const proofsAutoBlurToggle = document.getElementById("proofs-autoblur-toggle");
+  const proofsUploadZonePills = document.getElementById("proofs-upload-zone-pills");
+  const proofsDropzoneHeading = document.getElementById("proofs-dropzone-heading");
   const proofsDropzone = document.getElementById("proofs-dropzone");
   const proofsFileInput = document.getElementById("proofs-file-input");
   const proofsProgressWrap = document.getElementById("proofs-progress-wrap");
@@ -1271,13 +1273,16 @@
   const proofsStagingWrap = document.getElementById("proofs-staging-wrap");
   const proofsStagingTitle = document.getElementById("proofs-staging-title");
   const proofsStagingGrid = document.getElementById("proofs-staging-grid");
+  const proofsQueueBulkCat = document.getElementById("proofs-queue-bulk-cat");
   const proofsClearQueueBtn = document.getElementById("proofs-clear-queue-btn");
   const proofsUploadAllBtn = document.getElementById("proofs-upload-all-btn");
   const proofsUploadBtnLabel = document.getElementById("proofs-upload-btn-label");
 
   const proofsPublishedSub = document.getElementById("proofs-published-sub");
+  const proofsPublishedFilterPills = document.getElementById("proofs-published-filter-pills");
   const proofsPublishedGrid = document.getElementById("proofs-published-grid");
   const proofsSelectPageBtn = document.getElementById("proofs-select-page-btn");
+  const proofsMoveSelectedCat = document.getElementById("proofs-move-selected-cat");
   const proofsDeleteSelectedBtn = document.getElementById("proofs-delete-selected-btn");
   const proofsAdminLoadMoreBtn = document.getElementById("proofs-admin-load-more-btn");
 
@@ -1290,11 +1295,30 @@
   const brushCanvas = document.getElementById("proof-brush-canvas");
   const brushApplyBtn = document.getElementById("brush-apply-btn");
 
+  const PROOF_ZONE_LABELS = {
+    jollibee: "Voucher Jollibee",
+    grabmart: "Voucher GrabMart",
+    overwatch: "Overwatch Coins",
+    roblox: "Giftcard Roblox",
+    general: "Chung"
+  };
+  const PROOF_ZONE_SHORT = {
+    jollibee: "Jollibee",
+    grabmart: "GrabMart",
+    overwatch: "Overwatch",
+    roblox: "Roblox",
+    general: "Chung"
+  };
+
+  let currentUploadZone = "jollibee";
+  let activeAdminPubFilter = "all";
+  let adminCategoryCounts = { all: 0, jollibee: 0, grabmart: 0, overwatch: 0, roblox: 0, general: 0 };
   let stagingQueue = [];
   let publishedProofs = [];
   let selectedPublishedIds = new Set();
   let adminProofsPage = 1;
   let adminProofsHasMore = false;
+  let adminProofsFilteredTotal = 0;
   let adminProofsTotalItems = 0;
   let adminProofsBaseCount = 0;
   let isProofsBusy = false;
@@ -1369,6 +1393,7 @@
     return {
       tempId: `q_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       file,
+      category: currentUploadZone,
       width: w,
       height: h,
       autoBlurEnabled: Boolean(useAutoBlur),
@@ -1377,6 +1402,16 @@
       dataUrl: encoded.dataUrl,
       approxBytes: encoded.approxBytes
     };
+  }
+
+  function renderCategorySelectOptions(selectedCat) {
+    const cur = PROOF_ZONE_SHORT[selectedCat] ? selectedCat : "general";
+    return Object.keys(PROOF_ZONE_SHORT)
+      .map(
+        (key) =>
+          `<option value="${key}" ${key === cur ? "selected" : ""}>Khu: ${PROOF_ZONE_SHORT[key]}</option>`
+      )
+      .join("");
   }
 
   function renderStagingQueue() {
@@ -1410,13 +1445,26 @@
               <span class="proof-admin-badge">${escapeAttr(badgeText)}</span>
               <button type="button" class="proof-admin-remove-x" data-remove-queue="${escapeAttr(item.tempId)}" title="Bỏ ảnh này khỏi hàng đợi">✕</button>
             </div>
-            <div class="proof-admin-foot">
+            <div class="proof-admin-foot" style="flex-direction:column; gap:5px;">
+              <select class="proof-item-cat-sel" data-cat-queue="${escapeAttr(item.tempId)}" aria-label="Chọn khu vực cho ảnh này">
+                ${renderCategorySelectOptions(item.category)}
+              </select>
               <button type="button" class="proof-mini-btn" data-edit-queue="${escapeAttr(item.tempId)}">Quẹt che thêm / Sửa</button>
             </div>
           </div>
         `;
       })
       .join("");
+
+    proofsStagingGrid.querySelectorAll("[data-cat-queue]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const qId = sel.getAttribute("data-cat-queue");
+        const found = stagingQueue.find((it) => it.tempId === qId);
+        if (found) {
+          found.category = sel.value;
+        }
+      });
+    });
 
     proofsStagingGrid.querySelectorAll("[data-remove-queue]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1649,13 +1697,27 @@
     if (adminProofsBaseInput && document.activeElement !== adminProofsBaseInput) {
       adminProofsBaseInput.value = String(adminProofsBaseCount);
     }
+    if (proofsPublishedFilterPills && typeof proofsPublishedFilterPills.querySelectorAll === "function") {
+      proofsPublishedFilterPills.querySelectorAll("[data-pub-count]").forEach((badge) => {
+        const key = badge.getAttribute("data-pub-count") || "all";
+        const val = key === "all" ? adminProofsTotalItems : Number(adminCategoryCounts[key]) || 0;
+        badge.textContent = adminVndFormatter.format(val);
+      });
+      proofsPublishedFilterPills.querySelectorAll("[data-pub-filter]").forEach((btn) => {
+        const key = btn.getAttribute("data-pub-filter") || "all";
+        btn.classList.toggle("active", key === activeAdminPubFilter);
+      });
+    }
   }
 
   function syncSelectedPublishedButtons() {
+    const cnt = selectedPublishedIds.size;
     if (proofsDeleteSelectedBtn) {
-      const cnt = selectedPublishedIds.size;
       proofsDeleteSelectedBtn.style.display = cnt > 0 ? "inline-flex" : "none";
       proofsDeleteSelectedBtn.textContent = `Xóa mục đã chọn (${cnt})`;
+    }
+    if (proofsMoveSelectedCat) {
+      proofsMoveSelectedCat.style.display = cnt > 0 ? "inline-flex" : "none";
     }
     if (proofsSelectPageBtn) {
       proofsSelectPageBtn.style.display = publishedProofs.length > 0 ? "inline-flex" : "none";
@@ -1670,10 +1732,15 @@
     syncAdminProofsStatsUI();
 
     if (proofsPublishedSub) {
-      proofsPublishedSub.textContent =
-        adminProofsTotalItems > 0
-          ? `Đang hiển thị ${publishedProofs.length} / ${adminVndFormatter.format(adminProofsTotalItems)} ảnh đã lưu trên máy chủ.`
-          : "Chưa có ảnh giao dịch nào được đăng. Kéo thả ảnh vào khung phía trên để bắt đầu!";
+      if (adminProofsTotalItems === 0) {
+        proofsPublishedSub.textContent =
+          "Chưa có ảnh giao dịch nào được đăng. Chọn khu vực rồi kéo thả ảnh vào khung phía trên để bắt đầu!";
+      } else if (activeAdminPubFilter === "all") {
+        proofsPublishedSub.textContent = `Đang hiển thị ${publishedProofs.length} / ${adminVndFormatter.format(adminProofsTotalItems)} ảnh trên tất cả khu vực.`;
+      } else {
+        const zoneName = PROOF_ZONE_LABELS[activeAdminPubFilter] || activeAdminPubFilter;
+        proofsPublishedSub.textContent = `Khu ${zoneName}: đang hiển thị ${publishedProofs.length} / ${adminVndFormatter.format(adminProofsFilteredTotal)} ảnh.`;
+      }
     }
     if (proofsAdminLoadMoreBtn) {
       proofsAdminLoadMoreBtn.style.display = adminProofsHasMore ? "inline-flex" : "none";
@@ -1682,10 +1749,12 @@
     proofsPublishedGrid.innerHTML = publishedProofs
       .map((item) => {
         const checked = selectedPublishedIds.has(item.id);
+        const catLabel = PROOF_ZONE_SHORT[item.category] || "Chung";
         return `
           <div class="proof-admin-item ${checked ? "is-selected" : ""}" data-pub-id="${escapeAttr(item.id)}">
             <div class="proof-admin-thumb-wrap">
-              <input type="checkbox" class="proof-admin-select-chk" data-chk-proof="${escapeAttr(item.id)}" ${checked ? "checked" : ""} aria-label="Chọn ảnh để xóa" />
+              <input type="checkbox" class="proof-admin-select-chk" data-chk-proof="${escapeAttr(item.id)}" ${checked ? "checked" : ""} aria-label="Chọn ảnh" />
+              <span class="proof-cat-chip">${escapeAttr(catLabel)}</span>
               <img src="${escapeAttr(item.url)}" alt="Ảnh bằng chứng đã đăng" loading="lazy" decoding="async" />
             </div>
             <div class="proof-admin-foot">
@@ -1724,15 +1793,23 @@
   async function loadAdminPublishedProofs(reset) {
     if (!proofsPublishedGrid) return;
     const nextPage = reset ? 1 : adminProofsPage + 1;
+    const catParam = encodeURIComponent(activeAdminPubFilter || "all");
     try {
-      const resp = await fetch(`/api/proofs?page=${nextPage}&limit=24`, { cache: "no-store" });
+      const resp = await fetch(`/api/proofs?page=${nextPage}&limit=24&category=${catParam}`, {
+        cache: "no-store"
+      });
       if (!resp.ok) return;
       const json = await resp.json();
       if (!json || !json.ok || !Array.isArray(json.items)) return;
 
       adminProofsPage = nextPage;
       adminProofsTotalItems = Number(json.totalItems) || 0;
+      adminProofsFilteredTotal =
+        json.filteredTotal !== undefined ? Number(json.filteredTotal) || 0 : adminProofsTotalItems;
       adminProofsBaseCount = Number(json.baseCount) || 0;
+      if (json.categoryCounts && typeof json.categoryCounts === "object") {
+        adminCategoryCounts = json.categoryCounts;
+      }
       adminProofsHasMore = Boolean(json.hasMore);
       if (reset) {
         publishedProofs = json.items;
@@ -1742,6 +1819,39 @@
       }
       renderAdminPublishedProofs();
     } catch (_) {}
+  }
+
+  async function movePublishedProofIdsToCategory(ids, nextCat) {
+    if (!ids.length || !nextCat || isProofsBusy) return;
+    isProofsBusy = true;
+    try {
+      const resp = await fetch("/api/proofs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_category",
+          password: adminPassword,
+          ids,
+          category: nextCat
+        })
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) {
+        showToast((json && json.error) || "Không chuyển được khu vực.", true);
+        return;
+      }
+      if (json.categoryCounts && typeof json.categoryCounts === "object") {
+        adminCategoryCounts = json.categoryCounts;
+      }
+      selectedPublishedIds.clear();
+      await loadAdminPublishedProofs(true);
+      showToast(`Đã chuyển ${json.updatedCount || ids.length} ảnh sang khu ${PROOF_ZONE_LABELS[nextCat] || nextCat}!`);
+    } catch (_) {
+      showToast("Lỗi kết nối khi đổi khu vực ảnh.", true);
+    } finally {
+      isProofsBusy = false;
+      if (proofsMoveSelectedCat) proofsMoveSelectedCat.value = "";
+    }
   }
 
   async function deletePublishedProofIds(ids) {
@@ -1767,6 +1877,10 @@
       ids.forEach((id) => selectedPublishedIds.delete(id));
       adminProofsTotalItems = Number(json.totalItems) || 0;
       adminProofsBaseCount = Number(json.baseCount) || 0;
+      if (json.categoryCounts && typeof json.categoryCounts === "object") {
+        adminCategoryCounts = json.categoryCounts;
+      }
+      adminProofsFilteredTotal = Math.max(0, adminProofsFilteredTotal - (json.deletedCount || ids.length));
       renderAdminPublishedProofs();
       showToast(`Đã xóa ${json.deletedCount || ids.length} ảnh khỏi website.`);
     } catch (_) {
@@ -1774,6 +1888,61 @@
     } finally {
       isProofsBusy = false;
     }
+  }
+
+  if (proofsUploadZonePills && typeof proofsUploadZonePills.querySelectorAll === "function") {
+    proofsUploadZonePills.querySelectorAll("[data-upload-zone]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const z = btn.getAttribute("data-upload-zone") || "general";
+        currentUploadZone = z;
+        proofsUploadZonePills.querySelectorAll("[data-upload-zone]").forEach((el) => {
+          el.classList.toggle("active", el === btn);
+        });
+        if (proofsDropzoneHeading) {
+          proofsDropzoneHeading.textContent = `Thả ảnh vào khu: ${PROOF_ZONE_LABELS[z] || z} (hoặc bấm để chọn tệp)`;
+        }
+      });
+    });
+  }
+
+  if (proofsQueueBulkCat) {
+    proofsQueueBulkCat.addEventListener("change", () => {
+      const targetCat = proofsQueueBulkCat.value;
+      if (!targetCat || stagingQueue.length === 0) {
+        proofsQueueBulkCat.value = "";
+        return;
+      }
+      stagingQueue.forEach((it) => {
+        it.category = targetCat;
+      });
+      proofsQueueBulkCat.value = "";
+      renderStagingQueue();
+      showToast(`Đã đổi toàn bộ hàng đợi sang khu ${PROOF_ZONE_LABELS[targetCat] || targetCat}.`);
+    });
+  }
+
+  if (proofsPublishedFilterPills && typeof proofsPublishedFilterPills.querySelectorAll === "function") {
+    proofsPublishedFilterPills.querySelectorAll("[data-pub-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isProofsBusy) return;
+        const nextFilter = btn.getAttribute("data-pub-filter") || "all";
+        if (nextFilter === activeAdminPubFilter) return;
+        activeAdminPubFilter = nextFilter;
+        loadAdminPublishedProofs(true);
+      });
+    });
+  }
+
+  if (proofsMoveSelectedCat) {
+    proofsMoveSelectedCat.addEventListener("change", () => {
+      const nextCat = proofsMoveSelectedCat.value;
+      const ids = Array.from(selectedPublishedIds);
+      if (!nextCat || !ids.length || isProofsBusy) {
+        proofsMoveSelectedCat.value = "";
+        return;
+      }
+      movePublishedProofIdsToCategory(ids, nextCat);
+    });
   }
 
   if (proofsDropzone && proofsFileInput) {
@@ -1855,6 +2024,7 @@
               password: adminPassword,
               items: chunk.map((it) => ({
                 dataUrl: it.dataUrl,
+                category: it.category || currentUploadZone,
                 width: it.width,
                 height: it.height
               }))

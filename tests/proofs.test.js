@@ -71,7 +71,7 @@ test("/api/proofs supports batch WebP upload, pagination, baseCount settings, de
     assert.equal(res.statusCode, 400);
     assert.equal(res.body.ok, false);
 
-    // 3. Uploads 3 valid WebP proofs
+    // 3. Uploads 3 valid WebP proofs across distinct card zones (jollibee & roblox)
     res = createMockRes();
     await proofsHandler(
       {
@@ -81,9 +81,9 @@ test("/api/proofs supports batch WebP upload, pagination, baseCount settings, de
           action: "upload",
           password: "test-secret-pwd",
           items: [
-            { dataUrl: makeFakeWebpDataUrl(0x11), width: 473, height: 1024 },
-            { dataUrl: makeFakeWebpDataUrl(0x22), width: 473, height: 1024 },
-            { dataUrl: makeFakeWebpDataUrl(0x33), width: 473, height: 1024 }
+            { dataUrl: makeFakeWebpDataUrl(0x11), category: "roblox", width: 473, height: 1024 },
+            { dataUrl: makeFakeWebpDataUrl(0x22), category: "jollibee", width: 473, height: 1024 },
+            { dataUrl: makeFakeWebpDataUrl(0x33), category: "roblox", width: 473, height: 1024 }
           ]
         }
       },
@@ -93,8 +93,10 @@ test("/api/proofs supports batch WebP upload, pagination, baseCount settings, de
     assert.equal(res.body.ok, true);
     assert.equal(res.body.addedCount, 3);
     assert.equal(res.body.totalItems, 3);
+    assert.equal(res.body.categoryCounts.roblox, 2);
+    assert.equal(res.body.categoryCounts.jollibee, 1);
 
-    // 4. Paginates page 1 (limit 2) and page 2 (limit 2)
+    // 4. Paginates page 1 (limit 2) and filters per-card zone (?category=roblox)
     res = createMockRes();
     await proofsHandler({ method: "GET", url: "/api/proofs?page=1&limit=2" }, res);
     assert.equal(res.body.items.length, 2);
@@ -104,6 +106,33 @@ test("/api/proofs supports batch WebP upload, pagination, baseCount settings, de
     const firstUrl = res.body.items[0].url;
     const resolvedImgPath = proofsHandler.resolveProofImagePath(firstUrl);
     assert.ok(resolvedImgPath && fs.existsSync(resolvedImgPath));
+
+    // Filter specifically by category=roblox
+    res = createMockRes();
+    await proofsHandler({ method: "GET", url: "/api/proofs?page=1&limit=12&category=roblox" }, res);
+    assert.equal(res.body.filteredTotal, 2);
+    assert.equal(res.body.items.length, 2);
+    assert.ok(res.body.items.every((it) => it.category === "roblox"));
+
+    // Move 1 item from roblox -> grabmart via update_category
+    res = createMockRes();
+    await proofsHandler(
+      {
+        method: "POST",
+        url: "/api/proofs",
+        body: {
+          action: "update_category",
+          password: "test-secret-pwd",
+          ids: [firstId],
+          category: "grabmart"
+        }
+      },
+      res
+    );
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.updatedCount, 1);
+    assert.equal(res.body.categoryCounts.grabmart, 1);
+    assert.equal(res.body.categoryCounts.roblox, 1);
 
     // Path traversal attempts must return null
     assert.equal(proofsHandler.resolveProofImagePath("/proofs/../data.json"), null);
