@@ -92,10 +92,15 @@ function priceSnapshot(data) {
   const cards = Array.isArray(data.cards) ? data.cards : [];
   return JSON.stringify(cards.filter(Boolean).map((card) => {
     const tiers = Array.isArray(card.tiers) ? card.tiers : [];
-    const prices = tiers.filter(Boolean).map((tier) => JSON.stringify([
-      String(tier.label ?? "").trim(),
-      String(tier.buyPrice ?? "").trim()
-    ])).sort();
+    const prices = tiers.filter(Boolean).map((tier) => {
+      const pts = Number(tier.points);
+      const cleanPts = Number.isFinite(pts) && pts > 0 ? Math.round(pts) : 0;
+      return JSON.stringify([
+        String(tier.label ?? "").trim(),
+        String(tier.buyPrice ?? "").trim(),
+        cleanPts
+      ]);
+    }).sort();
     return JSON.stringify([card.id || card.name, prices]);
   }).sort());
 }
@@ -184,6 +189,12 @@ function validateSiteData(data) {
     for (const tier of card.tiers) {
       if (!tier || !String(tier.label || "").trim() || !String(tier.buyPrice || "").trim()) {
         return `Vui lòng điền đầy đủ Tên mệnh giá và Giá thu cho thẻ "${card.name}".`;
+      }
+      if (tier.points !== undefined && tier.points !== null && tier.points !== "") {
+        const ptsNum = Number(tier.points);
+        if (!Number.isFinite(ptsNum) || ptsNum < 0) {
+          return `Số điểm đổi của mệnh giá "${tier.label}" (${card.name}) không hợp lệ.`;
+        }
       }
     }
   }

@@ -235,3 +235,36 @@ test("reward tool source buttons default to locked and can be toggled on/off fro
   assert.equal(savedPayload.action, "save");
   assert.equal(savedPayload.data.rewardTool.isLocked, false);
 });
+
+test("all 6 card tiers define exact Microsoft Rewards points and compute accurate VNĐ/point rates", () => {
+  const dataJson = JSON.parse(fs.readFileSync(path.join(rootDir, "data.json"), "utf8"));
+  const { sandbox } = loadAdminSandbox();
+  const tools = sandbox.window.__adminPriceTools;
+
+  assert.equal(tools.parseAdminPoints("10000"), 10000);
+  assert.equal(tools.parseAdminPoints("10.000"), 10000);
+  assert.equal(tools.parseAdminPoints("16.75k"), 16750);
+  assert.equal(tools.parseAdminPoints("5,460"), 5460);
+
+  const byId = Object.fromEntries(dataJson.cards.map((c) => [c.id, c]));
+
+  // Jollibee: 100k = 5460 pts (13,19đ/điểm), 200k = 10920 pts (13,19đ/điểm)
+  assert.equal(byId.jollibee.tiers[0].points, 5460);
+  assert.equal(tools.computeAdminRateInfo(byId.jollibee.tiers[0].buyPrice, byId.jollibee.tiers[0].points).text, "Rate: 13,19đ/điểm");
+  assert.equal(byId.jollibee.tiers[1].points, 10920);
+  assert.equal(tools.computeAdminRateInfo(byId.jollibee.tiers[1].buyPrice, byId.jollibee.tiers[1].points).text, "Rate: 13,19đ/điểm");
+
+  // GrabMart: 100k = 5460 pts (12,82đ/điểm)
+  assert.equal(byId.grabmart.tiers[0].points, 5460);
+  assert.equal(tools.computeAdminRateInfo(byId.grabmart.tiers[0].buyPrice, byId.grabmart.tiers[0].points).text, "Rate: 12,82đ/điểm");
+
+  // Overwatch: 1000 Coins = 10000 pts (13,70đ/điểm)
+  assert.equal(byId.overwatch.tiers[0].points, 10000);
+  assert.equal(tools.computeAdminRateInfo(byId.overwatch.tiers[0].buyPrice, byId.overwatch.tiers[0].points).text, "Rate: 13,70đ/điểm");
+
+  // Roblox: 840 = 13400 pts (13,81đ/điểm), 1050 = 16750 pts (13,97đ/điểm)
+  assert.equal(byId.roblox.tiers[0].points, 13400);
+  assert.equal(tools.computeAdminRateInfo(byId.roblox.tiers[0].buyPrice, byId.roblox.tiers[0].points).text, "Rate: 13,81đ/điểm");
+  assert.equal(byId.roblox.tiers[1].points, 16750);
+  assert.equal(tools.computeAdminRateInfo(byId.roblox.tiers[1].buyPrice, byId.roblox.tiers[1].points).text, "Rate: 13,97đ/điểm");
+});

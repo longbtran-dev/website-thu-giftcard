@@ -79,6 +79,8 @@
     send: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
     camera: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>`,
     image: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>`,
+    coinMini: `<svg class="tier-mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="3.2"></circle></svg>`,
+    trendUpMini: `<svg class="tier-mini-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>`,
     msSquaresMini: `<span class="ms-squares" style="width:11px; height:11px;"><span></span><span></span><span></span><span></span></span>`
   };
 
@@ -147,6 +149,7 @@
   const shopPausedNotes = document.querySelectorAll("[data-shop-paused]");
 
   const pricingGrid = document.getElementById("pricing-cards-grid");
+  const bestRateCalloutEl = document.getElementById("best-rate-callout");
   const priceUpdateNote = document.getElementById("price-update-note");
   const priceUpdateTime = document.getElementById("price-update-time");
   const priceDateFormatter = new Intl.DateTimeFormat("vi-VN", {
@@ -211,6 +214,10 @@
   const calcCtaFb = document.getElementById("calc-cta-fb");
   const calcQuantities = new Map();
   const vndNumberFormatter = new Intl.NumberFormat("vi-VN");
+  const ratePerPointFormatter = new Intl.NumberFormat("vi-VN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 
   const startTourBtn = document.getElementById("start-tour-btn");
   const tourRoot = document.getElementById("onboarding-tour");
@@ -786,7 +793,7 @@
             <img src="assets/overwatch.png" alt="Overwatch 2 Coins" width="78" height="46" decoding="async" class="ms-thumb-img" />
             <div class="ms-order-info">
               <strong>Overwatch Digital Code—1000 Coins</strong>
-              <div class="ms-order-meta"><strong>9,800</strong> pts &nbsp;|&nbsp; 11/14/2026</div>
+              <div class="ms-order-meta"><strong>10,000</strong> pts &nbsp;|&nbsp; 11/14/2026</div>
               <div class="ms-order-no">Order no. f8a064e2-d305-4762-8ea8-e7b272ead9b3</div>
             </div>
           </div>
@@ -814,7 +821,7 @@
             <img src="assets/grabmart.jpg" alt="GrabMart eGift Card" width="78" height="46" decoding="async" class="ms-thumb-img" />
             <div class="ms-order-info">
               <strong>₫100000 Grabmart eGift Card</strong>
-              <div class="ms-order-meta"><strong>5,850</strong> pts &nbsp;|&nbsp; 7/18/2026</div>
+              <div class="ms-order-meta"><strong>5,460</strong> pts &nbsp;|&nbsp; 7/18/2026</div>
               <div class="ms-order-no">Order no. 7c8125e9-a436-44f0-9907-294dfa307c5c</div>
             </div>
           </div>
@@ -1746,7 +1753,7 @@
                     <img src="assets/grabmart.jpg" alt="GrabMart eGift Card" class="ms-thumb-img-lg" />
                     <div class="ms-order-info">
                       <strong>₫100000 Grabmart eGift Card</strong>
-                      <div class="ms-order-meta"><strong style="font-size:13px; color:#111827;">5,850</strong> pts</div>
+                      <div class="ms-order-meta"><strong style="font-size:13px; color:#111827;">5,460</strong> pts</div>
                       <div class="ms-order-no">Order no. 7c8125e9-a436-44f0-9907-294dfa307c5c</div>
                     </div>
                   </div>
@@ -2009,7 +2016,7 @@
         {
           shortLabel: "Chọn Overwatch Coins",
           duration: 5300,
-          caption: "Tại trang <strong>Order history</strong> → Nhấn <strong>View details</strong> ở dòng <strong>Overwatch Digital Code—1000 Coins (9,800 pts)</strong>",
+          caption: "Tại trang <strong>Order history</strong> → Nhấn <strong>View details</strong> ở dòng <strong>Overwatch Digital Code—1000 Coins (10,000 pts)</strong>",
           render: () => {
             const bodyHtml = `
               ${renderMsNavbar("redeem")}
@@ -2051,7 +2058,7 @@
                     <img src="assets/overwatch.png" alt="Overwatch 2 Coins" class="ms-thumb-img-lg" />
                     <div class="ms-order-info">
                       <strong>Overwatch Digital Code—1000 Coins</strong>
-                      <div class="ms-order-meta"><strong style="font-size:13px; color:#111827;">9,800</strong> pts</div>
+                      <div class="ms-order-meta"><strong style="font-size:13px; color:#111827;">10,000</strong> pts</div>
                       <div class="ms-order-no">Order no. f8a064e2-d305-4762-8ea8-e7b272ead9b3</div>
                     </div>
                   </div>
@@ -2471,6 +2478,14 @@
           }
         });
       }
+      if (bestRateCalloutEl) {
+        bestRateCalloutEl.addEventListener("click", () => {
+          const targetIdx = Number(bestRateCalloutEl.dataset.targetCardIndex);
+          if (Number.isInteger(targetIdx) && targetIdx >= 0) {
+            selectCard(targetIdx, true);
+          }
+        });
+      }
       document.querySelectorAll(".why-card, .tool-showcase-card").forEach(bindSpotlight);
       let resizeRafId = 0;
       window.addEventListener(
@@ -2529,6 +2544,7 @@
     const cards = Array.isArray(config.cards) ? config.cards : [];
     if (!cards.length) {
       if (shopEmptyState) shopEmptyState.hidden = false;
+      if (bestRateCalloutEl) bestRateCalloutEl.hidden = true;
       return;
     }
     if (activeCardIndex < 0 || activeCardIndex >= cards.length) {
@@ -2536,6 +2552,34 @@
     }
 
     applyActiveBrandTheme(cards[activeCardIndex]);
+
+    let bestRateVal = 0;
+    let bestRateMeta = null;
+    cards.forEach((card, cIdx) => {
+      if (!isCardBuying(card)) return;
+      const safeTiers = Array.isArray(card.tiers) ? card.tiers : [];
+      safeTiers.forEach((tier) => {
+        const rate = computeTierRate(tier && tier.buyPrice, tier && tier.points);
+        if (rate !== null && rate > bestRateVal + 0.0001) {
+          bestRateVal = rate;
+          bestRateMeta = { cardIndex: cIdx, card, tier, rate };
+        }
+      });
+    });
+
+    if (bestRateCalloutEl) {
+      if (bestRateMeta) {
+        bestRateCalloutEl.hidden = false;
+        bestRateCalloutEl.dataset.targetCardIndex = String(bestRateMeta.cardIndex);
+        bestRateCalloutEl.innerHTML = `${UI_ICONS.trendUpMini}<span>Lợi điểm nhất: <strong>${escapeHtml(
+          bestRateMeta.card.shortName || bestRateMeta.card.name
+        )} — ${escapeHtml(bestRateMeta.tier.label)}</strong> <em>(${escapeHtml(
+          formatRatePerPoint(bestRateMeta.rate)
+        )})</em></span>`;
+      } else {
+        bestRateCalloutEl.hidden = true;
+      }
+    }
 
     cards.forEach((card, index) => {
       const isBuying = isCardBuying(card);
@@ -2556,14 +2600,41 @@
 
       const safeTiers = Array.isArray(card.tiers) ? card.tiers : [];
       const tiersHtml = safeTiers
-        .map(
-          (t) => `
-          <div class="tier-row">
-            <span class="tier-label">${escapeHtml(t && t.label)}</span>
-            <span class="tier-price">${escapeHtml(t && t.buyPrice)}</span>
+        .map((t) => {
+          const pts = parseTierPoints(t && t.points);
+          const rateVal = computeTierRate(t && t.buyPrice, pts);
+          const isBestRate =
+            isBuying &&
+            rateVal !== null &&
+            bestRateVal > 0 &&
+            Math.abs(rateVal - bestRateVal) < 0.0005;
+          const pointsHtml =
+            pts > 0
+              ? `<span class="tier-points">${UI_ICONS.coinMini}<span>${escapeHtml(formatTierPoints(pts))}</span></span>`
+              : "";
+          const rateBadgeHtml =
+            rateVal !== null
+              ? `<span class="tier-rate-badge ${isBestRate ? "is-best" : ""}" title="${
+                  isBestRate
+                    ? "Mức quy đổi lợi điểm nhất hiện tại"
+                    : "Số tiền VNĐ nhận được trên mỗi 1 điểm Microsoft Rewards"
+                }">${isBestRate ? UI_ICONS.trendUpMini : ""}<span>${escapeHtml(
+                  formatRatePerPoint(rateVal)
+                )}</span></span>`
+              : "";
+          return `
+          <div class="tier-row ${isBestRate ? "is-best-tier" : ""}">
+            <div class="tier-col-left">
+              <span class="tier-label">${escapeHtml(t && t.label)}</span>
+              ${pointsHtml}
+            </div>
+            <div class="tier-col-right">
+              <span class="tier-price">${escapeHtml(t && t.buyPrice)}</span>
+              ${rateBadgeHtml}
+            </div>
           </div>
-        `
-        )
+        `;
+        })
         .join("");
 
       const statusLabel = isBuying
@@ -2718,6 +2789,51 @@
     return digits ? Number(digits) : 0;
   }
 
+  function parseTierPoints(rawPoints) {
+    if (typeof rawPoints === "number") {
+      return Number.isFinite(rawPoints) && rawPoints > 0 ? Math.round(rawPoints) : 0;
+    }
+    const raw = String(rawPoints ?? "").trim().toLowerCase();
+    if (!raw) return 0;
+    const kMatch = raw.match(/^(\d{1,5})(?:[.,](\d{1,3}))?\s*k$/i);
+    if (kMatch) {
+      const whole = Number(kMatch[1]);
+      const fracStr = kMatch[2] || "";
+      const frac = fracStr ? Number(fracStr) / Math.pow(10, fracStr.length) : 0;
+      const pts = Math.round((whole + frac) * 1000);
+      return pts > 0 ? pts : 0;
+    }
+    const digits = raw.replace(/[^\d]/g, "");
+    if (!digits) return 0;
+    const pts = Number(digits);
+    return Number.isFinite(pts) && pts > 0 ? Math.round(pts) : 0;
+  }
+
+  function formatTierPoints(points) {
+    const pts = parseTierPoints(points);
+    return pts > 0 ? `${vndNumberFormatter.format(pts)} điểm` : "";
+  }
+
+  function computeTierRate(buyPriceStr, rawPoints) {
+    const vnd = parseVndPrice(buyPriceStr);
+    const pts = parseTierPoints(rawPoints);
+    if (!(vnd > 0) || !(pts > 0)) return null;
+    return vnd / pts;
+  }
+
+  function formatRatePerPoint(rateVal) {
+    if (typeof rateVal !== "number" || !Number.isFinite(rateVal) || rateVal <= 0) return "";
+    return `${ratePerPointFormatter.format(rateVal)}đ/điểm`;
+  }
+
+  window.__rateTools = {
+    parseVndPrice,
+    parseTierPoints,
+    formatTierPoints,
+    computeTierRate,
+    formatRatePerPoint
+  };
+
   function formatVndPrice(amount) {
     return `${vndNumberFormatter.format(Math.max(0, Math.round(amount || 0)))}đ`;
   }
@@ -2726,6 +2842,7 @@
     const cards = Array.isArray(config.cards) ? config.cards : [];
     let totalCount = 0;
     let totalVnd = 0;
+    let totalPoints = 0;
 
     cards.forEach((card) => {
       const canBuy = isCardBuying(card);
@@ -2739,6 +2856,7 @@
         if (qty > 0) {
           totalCount += qty;
           totalVnd += qty * parseVndPrice(tier && tier.buyPrice);
+          totalPoints += qty * parseTierPoints(tier && tier.points);
         }
       });
     });
@@ -2747,10 +2865,16 @@
       payoutCalcTotalValue.textContent = formatVndPrice(totalVnd);
     }
     if (payoutCalcCountText) {
-      payoutCalcCountText.textContent =
-        totalCount > 0
-          ? `Đang tính tổng cho ${totalCount} thẻ đã chọn`
-          : "Chọn số lượng từng mệnh giá bên trên để tính tự động";
+      if (totalCount > 0) {
+        payoutCalcCountText.textContent =
+          totalPoints > 0
+            ? `Đang chọn ${totalCount} thẻ • Cần ${formatTierPoints(totalPoints)} (TB ${formatRatePerPoint(
+                totalVnd / totalPoints
+              )})`
+            : `Đang tính tổng cho ${totalCount} thẻ đã chọn`;
+      } else {
+        payoutCalcCountText.textContent = "Chọn số lượng từng mệnh giá bên trên để tính tổng tiền & tổng điểm cần đổi";
+      }
     }
     if (payoutCalcReset) {
       payoutCalcReset.hidden = totalCount === 0;
@@ -2758,7 +2882,10 @@
     if (payoutCalcSummaryPill) {
       payoutCalcSummaryPill.hidden = totalCount === 0;
       if (totalCount > 0) {
-        payoutCalcSummaryPill.textContent = `${totalCount} thẻ • ${formatVndPrice(totalVnd)}`;
+        payoutCalcSummaryPill.textContent =
+          totalPoints > 0
+            ? `${totalCount} thẻ • ${vndNumberFormatter.format(totalPoints)} điểm → ${formatVndPrice(totalVnd)}`
+            : `${totalCount} thẻ • ${formatVndPrice(totalVnd)}`;
       }
     }
   }
@@ -2793,12 +2920,18 @@
         const key = `${card.id}::${tIdx}`;
         const qty = canBuy ? calcQuantities.get(key) || 0 : 0;
         const unitVnd = parseVndPrice(tier && tier.buyPrice);
+        const pts = parseTierPoints(tier && tier.points);
+        const rateVal = computeTierRate(tier && tier.buyPrice, pts);
         const line = document.createElement("div");
         line.className = `calc-tier-line ${qty > 0 ? "has-qty" : ""}`;
         line.innerHTML = `
           <div class="calc-tier-info">
             <div class="calc-tier-name">${escapeHtml(tier && tier.label)}</div>
-            <div class="calc-tier-price">${escapeHtml(tier && tier.buyPrice)}</div>
+            <div class="calc-tier-price-line">
+              <span class="calc-tier-price">${escapeHtml(tier && tier.buyPrice)}</span>
+              ${rateVal !== null ? `<span class="calc-tier-rate">${escapeHtml(formatRatePerPoint(rateVal))}</span>` : ""}
+            </div>
+            ${pts > 0 ? `<div class="calc-tier-points">${escapeHtml(formatTierPoints(pts))}</div>` : ""}
           </div>
           <div class="calc-stepper">
             <button type="button" class="calc-step-btn" data-step="-1" aria-label="Giảm ${escapeHtml(tier && tier.label)}" ${qty <= 0 || !canBuy ? "disabled" : ""}>−</button>

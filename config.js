@@ -1,7 +1,7 @@
 // Cấu hình đồng bộ tự động với data.json (chỉnh sửa trực tiếp tại trang /admin)
 window.SITE_CONFIG = {
   "shopName": "Thu Mua Voucher & Giftcard Microsoft Rewards",
-  "lastUpdatedAt": "2026-12-07T13:33:58.298Z",
+  "lastUpdatedAt": "2026-12-08T04:10:00.000Z",
   "shopStatus": {
     "isBuying": true,
     "onlineText": "HỆ THỐNG ĐANG MỞ THU — TIẾP NHẬN MÃ & THANH TOÁN NHANH QUA ZALO / FACEBOOK",
@@ -48,11 +48,13 @@ window.SITE_CONFIG = {
       "tiers": [
         {
           "label": "Voucher 100.000đ",
+          "points": 5460,
           "buyPrice": "72.000đ",
           "note": "Thu nhanh"
         },
         {
           "label": "Voucher 200.000đ",
+          "points": 10920,
           "buyPrice": "144.000đ",
           "note": "Thu nhanh"
         }
@@ -81,6 +83,7 @@ window.SITE_CONFIG = {
       "tiers": [
         {
           "label": "Voucher 100.000đ",
+          "points": 5460,
           "buyPrice": "70.000đ",
           "note": "Thu nhanh"
         }
@@ -109,6 +112,7 @@ window.SITE_CONFIG = {
       "tiers": [
         {
           "label": "1000 Overwatch Coins",
+          "points": 10000,
           "buyPrice": "137.000đ",
           "note": "Thu nhanh"
         }
@@ -137,11 +141,13 @@ window.SITE_CONFIG = {
       "tiers": [
         {
           "label": "840 Robux",
+          "points": 13400,
           "buyPrice": "185.000đ",
           "note": "Đang thu mạnh"
         },
         {
           "label": "1050 Robux",
+          "points": 16750,
           "buyPrice": "234.000đ",
           "note": "Đang thu mạnh"
         }

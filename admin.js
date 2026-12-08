@@ -39,9 +39,50 @@
   let toastTimerId = null;
   const ADMIN_SESSION_KEY = "giftcard_admin_session_pwd_v1";
   const adminVndFormatter = new Intl.NumberFormat("vi-VN");
+  const adminRateFormatter = new Intl.NumberFormat("vi-VN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 
   function formatAdminVnd(amount) {
     return `${adminVndFormatter.format(Math.max(0, Math.round(amount || 0)))}đ`;
+  }
+
+  function parseAdminPoints(rawVal) {
+    if (typeof rawVal === "number") {
+      return Number.isFinite(rawVal) && rawVal > 0 ? Math.round(rawVal) : null;
+    }
+    const trimmed = String(rawVal ?? "").trim();
+    if (!trimmed) return null;
+    const kMatch = trimmed.match(/^(\d{1,5})(?:[.,](\d{1,3}))?\s*k(?:pts|điểm|diem)?$/i);
+    if (kMatch) {
+      const whole = Number(kMatch[1]);
+      const fracStr = kMatch[2] || "";
+      const frac = fracStr ? Number(fracStr) / Math.pow(10, fracStr.length) : 0;
+      const total = Math.round((whole + frac) * 1000);
+      return total > 0 ? total : null;
+    }
+    const digits = trimmed.replace(/[^\d]/g, "");
+    if (!digits) return null;
+    const num = Number(digits);
+    return Number.isFinite(num) && num > 0 ? Math.round(num) : null;
+  }
+
+  function formatAdminPointsInput(rawVal) {
+    const pts = parseAdminPoints(rawVal);
+    return pts ? adminVndFormatter.format(pts) : "";
+  }
+
+  function computeAdminRateInfo(buyPriceStr, rawPoints) {
+    const vnd = parseAdminPriceToVnd(buyPriceStr);
+    const pts = parseAdminPoints(rawPoints);
+    if (!vnd || !pts) {
+      return { hasRate: false, text: "Rate: —" };
+    }
+    return {
+      hasRate: true,
+      text: `Rate: ${adminRateFormatter.format(vnd / pts)}đ/điểm`
+    };
   }
 
   function parseAdminPriceToVnd(rawStr) {
@@ -92,6 +133,9 @@
     formatAdminVnd,
     parseAdminPriceToVnd,
     normalizeAdminVndPrice,
+    parseAdminPoints,
+    formatAdminPointsInput,
+    computeAdminRateInfo,
     ADMIN_SESSION_KEY
   };
 
@@ -218,12 +262,14 @@
       box.className = "card-editor-box";
 
       const tiersHtml = safeTiers
-        .map(
-          (t, tIdx) => `
+        .map((t, tIdx) => {
+          const rateInfo = computeAdminRateInfo(t && t.buyPrice, t && t.points);
+          return `
           <div class="tier-edit-item">
             <div class="tier-edit-row">
               <input type="text" class="text-input tier-label-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.label)}" placeholder="Tên mệnh giá (VD: 840 Robux)" aria-label="Tên mệnh giá" />
-              <input type="text" class="text-input tier-price-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.buyPrice)}" placeholder="VD: 72000 hoặc 72.000đ" aria-label="Giá thu" />
+              <input type="text" class="text-input tier-price-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(t && t.buyPrice)}" placeholder="Giá thu (VD: 72.000đ)" aria-label="Giá thu" />
+              <input type="text" class="text-input tier-points-in" data-card="${cIdx}" data-tier="${tIdx}" value="${escapeAttr(formatAdminPointsInput(t && t.points))}" placeholder="Điểm đổi (VD: 5.460)" aria-label="Số điểm Microsoft Rewards cần đổi" title="Số điểm Microsoft Rewards để đổi mệnh giá này" />
               ${
                 safeTiers.length > 1
                   ? `<button type="button" class="icon-del-btn" data-del-card="${cIdx}" data-del-tier="${tIdx}" title="Xóa mệnh giá này" aria-label="Xóa mệnh giá này">✕</button>`
@@ -231,6 +277,7 @@
               }
             </div>
             <div class="tier-quick-adjust" role="group" aria-label="Chỉnh nhanh giá">
+              <span class="tier-live-rate ${rateInfo.hasRate ? "has-rate" : ""}" data-rate-card="${cIdx}" data-rate-tier="${tIdx}">${escapeAttr(rateInfo.text)}</span>
               <span class="tier-quick-label">Chỉnh nhanh:</span>
               <button type="button" class="quick-delta-btn is-minus" data-delta-card="${cIdx}" data-delta-tier="${tIdx}" data-delta="-5000">−5k</button>
               <button type="button" class="quick-delta-btn is-minus" data-delta-card="${cIdx}" data-delta-tier="${tIdx}" data-delta="-1000">−1k</button>
@@ -238,8 +285,8 @@
               <button type="button" class="quick-delta-btn is-plus" data-delta-card="${cIdx}" data-delta-tier="${tIdx}" data-delta="5000">+5k</button>
             </div>
           </div>
-        `
-        )
+        `;
+        })
         .join("");
 
       box.innerHTML = `
@@ -261,7 +308,7 @@
         </div>
 
         <div>
-          <label class="field-label">Các mệnh giá & Giá thu hiện tại</label>
+          <label class="field-label">Các mệnh giá, Giá thu & Số điểm đổi (Tự tính Rate đ/điểm)</label>
           <div>${tiersHtml}</div>
           <button type="button" class="add-tier-btn" data-add-card="${cIdx}">+ Thêm dòng mệnh giá</button>
         </div>
@@ -293,6 +340,17 @@
       });
     });
 
+    function refreshAdminRateBadge(cIdx, tIdx) {
+      const tier = siteData.cards[cIdx] && siteData.cards[cIdx].tiers && siteData.cards[cIdx].tiers[tIdx];
+      const badge = cardsEditorGrid.querySelector(`[data-rate-card="${cIdx}"][data-rate-tier="${tIdx}"]`);
+      if (!tier || !badge) return;
+      const info = computeAdminRateInfo(tier.buyPrice, tier.points);
+      badge.textContent = info.text;
+      if (badge.classList) {
+        badge.classList.toggle("has-rate", info.hasRate);
+      }
+    }
+
     cardsEditorGrid.querySelectorAll(".tier-price-in").forEach((el) => {
       const cIdx = Number(el.getAttribute("data-card"));
       const tIdx = Number(el.getAttribute("data-tier"));
@@ -305,11 +363,13 @@
           }
           setDirtyState(true);
         }
+        refreshAdminRateBadge(cIdx, tIdx);
       };
       el.addEventListener("input", () => {
         if (siteData.cards[cIdx] && siteData.cards[cIdx].tiers[tIdx]) {
           siteData.cards[cIdx].tiers[tIdx].buyPrice = el.value;
           setDirtyState(true);
+          refreshAdminRateBadge(cIdx, tIdx);
         }
       });
       el.addEventListener("blur", applyNormalized);
@@ -317,6 +377,40 @@
         if (e.key === "Enter") {
           e.preventDefault();
           applyNormalized();
+          el.blur();
+        }
+      });
+    });
+
+    cardsEditorGrid.querySelectorAll(".tier-points-in").forEach((el) => {
+      const cIdx = Number(el.getAttribute("data-card"));
+      const tIdx = Number(el.getAttribute("data-tier"));
+      const applyPointsNormalized = () => {
+        const parsed = parseAdminPoints(el.value);
+        const formatted = parsed ? adminVndFormatter.format(parsed) : "";
+        if (el.value !== formatted) {
+          el.value = formatted;
+        }
+        if (siteData.cards[cIdx] && siteData.cards[cIdx].tiers[tIdx]) {
+          if (parsed) siteData.cards[cIdx].tiers[tIdx].points = parsed;
+          else delete siteData.cards[cIdx].tiers[tIdx].points;
+        }
+        refreshAdminRateBadge(cIdx, tIdx);
+      };
+      el.addEventListener("input", () => {
+        if (siteData.cards[cIdx] && siteData.cards[cIdx].tiers[tIdx]) {
+          const parsed = parseAdminPoints(el.value);
+          if (parsed) siteData.cards[cIdx].tiers[tIdx].points = parsed;
+          else delete siteData.cards[cIdx].tiers[tIdx].points;
+          setDirtyState(true);
+          refreshAdminRateBadge(cIdx, tIdx);
+        }
+      });
+      el.addEventListener("blur", applyPointsNormalized);
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyPointsNormalized();
           el.blur();
         }
       });
@@ -340,6 +434,7 @@
         if (priceInput) {
           priceInput.value = formatted;
         }
+        refreshAdminRateBadge(cIdx, tIdx);
         setDirtyState(true);
       });
     });
@@ -349,7 +444,7 @@
         const cIdx = Number(btn.getAttribute("data-add-card"));
         if (!siteData.cards[cIdx]) return;
         if (!Array.isArray(siteData.cards[cIdx].tiers)) siteData.cards[cIdx].tiers = [];
-        siteData.cards[cIdx].tiers.push({ label: "Mệnh giá mới", buyPrice: "100.000đ", note: "Thu nhanh" });
+        siteData.cards[cIdx].tiers.push({ label: "Mệnh giá mới", points: 10000, buyPrice: "100.000đ", note: "Thu nhanh" });
         setDirtyState(true);
         renderCardsEditor();
       });
@@ -432,6 +527,12 @@
             cardsEditorGrid.querySelector(`.tier-price-in[data-card="${cIdx}"][data-tier="${tIdx}"]`);
           if (inputEl && inputEl.value !== normalized) {
             inputEl.value = normalized;
+          }
+          const parsedPts = parseAdminPoints(tier.points);
+          if (parsedPts) {
+            tier.points = parsedPts;
+          } else {
+            delete tier.points;
           }
         });
       });

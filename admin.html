@@ -289,10 +289,18 @@
     }
     .tier-edit-row {
       display: grid;
-      grid-template-columns: 1.18fr 1fr auto;
-      gap: 8px;
+      grid-template-columns: 1.18fr 0.88fr 0.82fr auto;
+      gap: 7px;
       align-items: center;
       margin-bottom: 7px;
+    }
+    @media (max-width: 580px) {
+      .tier-edit-row {
+        grid-template-columns: 1fr 1fr auto;
+      }
+      .tier-edit-row .tier-label-in {
+        grid-column: 1 / -1;
+      }
     }
     .tier-quick-adjust {
       display: flex;
@@ -301,11 +309,28 @@
       flex-wrap: wrap;
       gap: 5px;
     }
+    .tier-live-rate {
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px 8px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-right: auto;
+    }
+    .tier-live-rate.has-rate {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+    }
     .tier-quick-label {
       font-size: 11.5px;
       color: var(--muted);
       font-weight: 600;
-      margin-right: auto;
     }
     .quick-delta-btn {
       background: #171b25;
@@ -1096,8 +1121,8 @@
 
       <!-- 2. BẢNG GIÁ 4 LOẠI THẺ -->
       <section class="admin-section">
-        <div class="admin-section-title">2. Chỉnh Giá Thu & Trạng Thái Từng Loại Thẻ</div>
-        <p class="price-helper-tip">Mẹo nhập nhanh: gõ số như <code>72000</code> hoặc <code>72k</code> sẽ tự chuẩn hóa thành <code>72.000đ</code>, hoặc bấm các nút <code>−5k</code> / <code>−1k</code> / <code>+1k</code> / <code>+5k</code> ngay dưới mỗi dòng giá.</p>
+        <div class="admin-section-title">2. Chỉnh Giá Thu, Số Điểm Đổi & Trạng Thái Từng Loại Thẻ</div>
+        <p class="price-helper-tip">Mẹo nhập nhanh: gõ giá như <code>72000</code> hoặc <code>72k</code> sẽ tự chuẩn hóa thành <code>72.000đ</code> (hoặc bấm <code>−5k</code> / <code>−1k</code> / <code>+1k</code> / <code>+5k</code>); nhập số điểm Microsoft Rewards (VD: <code>5460</code>, <code>10000</code>, <code>16.75k</code>) để hệ thống tự động tính <strong>Rate đ/điểm</strong> cho khách so sánh.</p>
         <div id="cards-editor-grid" class="grid-2">
           <!-- Render động từ data.json -->
         </div>
