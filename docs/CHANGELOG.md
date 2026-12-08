@@ -1,5 +1,9 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-08] — Thiết Kế Lại Ảnh Bìa Chia Sẻ Open Graph `1200×630` (`assets/og-banner.png`) Chuẩn Agency High-End
+- **Tái thiết kế toàn diện `assets/og-banner.png` (kết xuất siêu nét `2x Retina` `2400×1260` → `1200×630`):** Thay thế khung phẳng đơn điệu cũ bằng bố cục **Editorial Split + Double-Bezel Machined Console** trên nền lưới kiến trúc Obsidian, dải sáng specular đỉnh khung, font `Quicksand` chuyển sắc kim loại, huy hiệu `THUVOUCHER.VN • TỶ GIÁ THỜI GIAN THỰC`, khay liên hệ chính thức Zalo `0985.194.873` & Facebook `fb.com/trnblng`, cùng khung cửa sổ `https://thuvoucher.vn` trưng bày 4 thẻ thương hiệu có ánh sáng chiều sâu riêng.
+- **Cập nhật URL Open Graph tuyệt đối kèm tham số làm mới bộ đệm (`index.html`):** Chuyển `og:image` và `twitter:image` sang `https://thuvoucher.vn/assets/og-banner.png?v=20261208` (kèm `og:url`) để Zalo và Facebook Messenger nhận diện ngay ảnh bìa mới không bị dính cache cũ.
+
 ## [2026-12-08] — Khóa Các Nút Mã Nguồn Tool `Bing Auto Search` & Bổ Sung Công Tắc Mở/Khóa Trong `/admin`
 - **Khóa mặc định các nút truy cập mã nguồn Tool trên trang chủ (`data.json`, `config.js`, `index.html`, `styles.css`, `app.js`):** Thiết lập `rewardTool.isLocked = true` làm mặc định theo yêu cầu chủ shop; khi ở trạng thái khóa, hệ thống tự động gỡ toàn bộ thuộc tính `href` của nhãn repo, nút **Xem Mã Nguồn**, nút **Tải Bản Mới Nhất `.zip`**, khóa nút **Sao chép link GitHub** và hiển thị dải thông báo tạm khóa.
 - **Công tắc Mở / Khóa 1 chạm trong trang quản trị `/admin` (`admin.html`, `admin.js`, `tests/admin-and-faq.test.js`):** Bổ sung mục **Mở / Khóa Các Nút Mã Nguồn Tool Cày Điểm** ngay dưới mục Trạng thái toàn shop, cho phép chủ shop chuyển đổi tức thì giữa 2 chế độ (**Khóa các nút Mã nguồn Tool** / **Mở công khai các nút Mã nguồn**) và tùy chỉnh dòng thông báo hiển thị khi khóa.
