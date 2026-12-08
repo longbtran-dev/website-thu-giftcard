@@ -183,7 +183,13 @@
   const stageCtaFb = document.getElementById("stage-cta-fb");
   const stageFinalZalo = document.getElementById("stage-final-zalo");
   const stageFinalFb = document.getElementById("stage-final-fb");
+  const guideModalEl = document.getElementById("guide-modal");
+  const guideModalCloseBtn = document.getElementById("guide-modal-close-btn");
+  const guideModalScrollEl = document.getElementById("guide-modal-scroll");
   const playerSectionEl = document.getElementById("player-section");
+  let isGuideModalOpen = false;
+  let wasGuideAutoOpenedByTour = false;
+  let lastGuideTriggerEl = null;
 
   const shopEmptyState = document.getElementById("shop-empty-state");
   const pausedCardBanner = document.getElementById("stage-paused-card-banner");
@@ -288,6 +294,9 @@
     const locked = isRewardToolLocked();
     const msg = getRewardToolLockedMessage();
 
+    if (rewardToolSectionEl && rewardToolSectionEl.classList) {
+      rewardToolSectionEl.classList.toggle("is-compact-locked", locked);
+    }
     if (toolOssBadge && toolOssBadge.classList) {
       toolOssBadge.classList.toggle("is-locked", locked);
     }
@@ -597,19 +606,26 @@
     );
   }
 
-  function syncQuickTabPill(preReadMetrics) {
+  function syncQuickTabPill(preReadMetrics, immediate) {
     if (!playerQuickTabs) return;
     const pill = document.getElementById("quick-tab-pill");
     if (!pill) return;
-    if (preReadMetrics) {
-      pill.style.setProperty("--pill-w", `${preReadMetrics.w}px`);
-      pill.style.setProperty("--pill-x", `${preReadMetrics.x}px`);
-      return;
+    let metrics = preReadMetrics;
+    if (!metrics) {
+      const activeBtn = quickTabEls[activeCardIndex] || playerQuickTabs.querySelector(".quick-tab-btn.active");
+      if (!activeBtn || activeBtn.offsetWidth === 0) return;
+      metrics = { w: activeBtn.offsetWidth, x: activeBtn.offsetLeft };
     }
-    const activeBtn = quickTabEls[activeCardIndex] || playerQuickTabs.querySelector(".quick-tab-btn.active");
-    if (!activeBtn || activeBtn.offsetWidth === 0) return;
-    pill.style.setProperty("--pill-w", `${activeBtn.offsetWidth}px`);
-    pill.style.setProperty("--pill-x", `${activeBtn.offsetLeft}px`);
+    if (immediate) {
+      pill.style.transition = "none";
+    }
+    pill.style.setProperty("--pill-w", `${metrics.w}px`);
+    pill.style.setProperty("--pill-x", `${metrics.x}px`);
+    if (immediate) {
+      requestAnimationFrame(() => {
+        pill.style.transition = "";
+      });
+    }
   }
 
   function syncSceneTabPill(immediate, preReadMetrics) {
@@ -2482,11 +2498,12 @@
         bestRateCalloutEl.addEventListener("click", () => {
           const targetIdx = Number(bestRateCalloutEl.dataset.targetCardIndex);
           if (Number.isInteger(targetIdx) && targetIdx >= 0) {
-            selectCard(targetIdx, true);
+            lastGuideTriggerEl = bestRateCalloutEl;
+            openGuideModal(targetIdx);
           }
         });
       }
-      document.querySelectorAll(".why-card, .tool-showcase-card").forEach(bindSpotlight);
+      document.querySelectorAll(".tool-showcase-card").forEach(bindSpotlight);
       let resizeRafId = 0;
       window.addEventListener(
         "resize",
@@ -2523,8 +2540,6 @@
       entry.btn.classList.toggle("active", isActive);
       entry.btn.setAttribute("aria-selected", isActive ? "true" : "false");
       entry.btn.setAttribute("tabindex", isActive ? "0" : "-1");
-      if (entry.iconEl) entry.iconEl.innerHTML = isActive ? UI_ICONS.play : UI_ICONS.arrowRight;
-      if (entry.labelEl) entry.labelEl.textContent = isActive ? "Đang xem" : "Hướng dẫn";
     });
 
     quickTabEls.forEach((qBtn, idx) => {
@@ -2640,7 +2655,6 @@
       const statusLabel = isBuying
         ? `<span class="status-badge buying">Đang thu</span>`
         : `<span class="status-badge paused">Tạm ngưng</span>`;
-      const watchIcon = isActive ? UI_ICONS.play : UI_ICONS.arrowRight;
 
       btn.innerHTML = `
         <span class="card-border-beam" aria-hidden="true"></span>
@@ -2660,16 +2674,19 @@
           </div>
         </div>
         <div class="card-req-footer">
-          <span>${escapeHtml(card.requirementSummary)}</span>
-          <span class="watch-guide-pill" style="display:inline-flex; align-items:center; gap:4px;">
-            <span class="watch-guide-icon" style="display:inline-flex; align-items:center;">${watchIcon}</span>
-            <span class="watch-guide-text">${isActive ? "Đang xem" : "Hướng dẫn"}</span>
+          <span class="card-req-summary">${escapeHtml(card.requirementSummary)}</span>
+          <span class="watch-guide-btn">
+            <span class="watch-guide-icon">${UI_ICONS.play}</span>
+            <span class="watch-guide-text">Xem hướng dẫn & Kiểm tra mã</span>
           </span>
         </div>
       `;
 
       bindSpotlight(btn);
-      btn.addEventListener("click", () => selectCard(index, true));
+      btn.addEventListener("click", () => {
+        lastGuideTriggerEl = btn;
+        openGuideModal(index);
+      });
       btn.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         e.preventDefault();
@@ -3417,12 +3434,12 @@
 
     if (animatedStageContent) {
       animatedStageContent.innerHTML = scene.render();
-      if (animateEnter) {
+      if (animateEnter && isGuideModalOpen) {
         triggerSmoothEnter(animatedStageContent, 4);
       }
-      if (!isModalBlocking) {
+      if (!isModalBlocking && isGuideModalOpen) {
         requestAnimationFrame(() => {
-          if (currentRunId !== sceneRunId || isModalBlocking) return;
+          if (currentRunId !== sceneRunId || isModalBlocking || !isGuideModalOpen) return;
           if (scene.play) scene.play(currentRunId);
         });
       }
@@ -3442,17 +3459,81 @@
     if (stageGestureHint) stageGestureHint.hidden = isFinalScene;
   }
 
-  function scrollGuideIntoView(forceAlignTop) {
-    if (!playerSectionEl || isModalBlocking || isTourActive) return;
-    const playerBox = document.getElementById("code-player-box") || playerSectionEl;
-    if (forceAlignTop) {
-      const target = window.innerHeight < 860 ? playerBox : playerSectionEl;
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
+  function scrollGuideIntoView() {
+    if (!guideModalScrollEl || !isGuideModalOpen) return;
+    if (guideModalScrollEl.scrollTop > 120) {
+      guideModalScrollEl.scrollTo({ top: 0, behavior: "smooth" });
     }
-    const boxRect = playerBox.getBoundingClientRect();
-    if (boxRect.top > 95 || boxRect.top < -80) {
-      playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function openGuideModal(cardIdx, options) {
+    const cards = Array.isArray(config.cards) ? config.cards : [];
+    if (!cards.length || !guideModalEl) return;
+    const opts = options || {};
+    const targetIdx =
+      typeof cardIdx === "number" && Number.isFinite(cardIdx)
+        ? ((cardIdx % cards.length) + cards.length) % cards.length
+        : activeCardIndex;
+
+    hasUserManuallySwitchedCard = true;
+    activeCardIndex = targetIdx;
+    activeSceneIndex = 0;
+    progressPercent = 0;
+    isPlaying = !opts.paused;
+    syncPlayButtonUI();
+
+    if (priceCardEls.length === cards.length) {
+      updateActiveCardSelectionUI(null);
+    } else {
+      renderPricingCards();
+    }
+
+    renderGuideDetails(cards[activeCardIndex]);
+    syncActiveGuideShareMeta(true);
+
+    isGuideModalOpen = true;
+    guideModalEl.hidden = false;
+    document.body.classList.add("guide-modal-open");
+    if (guideModalScrollEl) {
+      guideModalScrollEl.scrollTop = 0;
+    }
+    preloadSimulationImages();
+
+    requestAnimationFrame(() => {
+      if (!isGuideModalOpen) return;
+      syncQuickTabPill(null, true);
+      syncCustomerModePill();
+      renderPlayerState(true);
+      updateProgressBar();
+      if (!opts.skipFocus && guideModalCloseBtn && typeof guideModalCloseBtn.focus === "function") {
+        guideModalCloseBtn.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function closeGuideModal(options) {
+    if (!isGuideModalOpen || !guideModalEl) return;
+    const opts = options || {};
+    isGuideModalOpen = false;
+    clearSceneTimeouts();
+    guideModalEl.hidden = true;
+    document.body.classList.remove("guide-modal-open");
+
+    if (isGuideRouteActive) {
+      isGuideRouteActive = false;
+      document.title = defaultDocumentTitle;
+      if (
+        typeof window.history?.replaceState === "function" &&
+        (window.location.protocol === "http:" || window.location.protocol === "https:") &&
+        window.location.pathname !== "/"
+      ) {
+        window.history.replaceState(null, "", "/");
+      }
+    }
+
+    if (!opts.skipFocusRestore && lastGuideTriggerEl && typeof lastGuideTriggerEl.focus === "function") {
+      lastGuideTriggerEl.focus({ preventScroll: true });
+      lastGuideTriggerEl = null;
     }
   }
 
@@ -3535,7 +3616,7 @@
   function startAutoLoop() {
     if (timerId) clearInterval(timerId);
     timerId = setInterval(() => {
-      if (!isPlaying || isModalBlocking || isTourActive || document.hidden) return;
+      if (!isGuideModalOpen || !isPlaying || isModalBlocking || isTourActive || document.hidden) return;
       const duration = getCurrentSceneDuration();
       progressPercent += (TICK_MS / duration) * 100;
       if (progressPercent >= 100) {
@@ -3547,13 +3628,33 @@
   }
 
   function isPlayerInViewport() {
-    if (!playerSectionEl) return false;
-    const rect = playerSectionEl.getBoundingClientRect();
-    return rect.bottom > 80 && rect.top < window.innerHeight - 60;
+    return Boolean(isGuideModalOpen && !isModalBlocking);
   }
 
   function initPlayerControls() {
     syncPlayButtonUI();
+
+    if (guideModalCloseBtn) {
+      guideModalCloseBtn.addEventListener("click", () => closeGuideModal());
+    }
+    if (guideModalEl) {
+      guideModalEl.addEventListener("click", (e) => {
+        if (e.target === guideModalEl && !isTourActive) {
+          closeGuideModal();
+        }
+      });
+    }
+    if (stageChecklistJump) {
+      stageChecklistJump.addEventListener("click", (e) => {
+        if (sendChecklistEl) {
+          e.preventDefault();
+          sendChecklistEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if (formatCheckerInput) {
+            formatCheckerInput.focus({ preventScroll: true });
+          }
+        }
+      });
+    }
 
     if (copyGuideLinkBtn) {
       copyGuideLinkBtn.addEventListener("click", () => {
@@ -3571,12 +3672,12 @@
       isGuideRouteActive = resolved.matched;
       if (!resolved.matched) {
         document.title = defaultDocumentTitle;
+        if (isGuideModalOpen) {
+          closeGuideModal({ skipFocusRestore: true });
+        }
+        return;
       }
-      if (resolved.index !== activeCardIndex) {
-        selectCard(resolved.index, false);
-      } else {
-        syncActiveGuideShareMeta(false);
-      }
+      openGuideModal(resolved.index);
     });
 
     if (prevSceneBtn) {
@@ -3606,9 +3707,36 @@
       });
     }
 
-    // Phím tắt PC: ← / → chuyển bước, Space tạm dừng/tiếp tục
+    // Phím tắt PC trong Pop-up hướng dẫn: Esc đóng, Tab giữ tiêu điểm, ← / → chuyển bước, Space tạm dừng/tiếp tục
     document.addEventListener("keydown", (e) => {
-      if (isModalBlocking || isProofLightboxOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (isModalBlocking || isProofLightboxOpen) return;
+      if (e.key === "Tab" && isGuideModalOpen && !isTourActive && guideModalEl) {
+        const focusables = Array.from(
+          guideModalEl.querySelectorAll(
+            'a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+            return;
+          }
+          if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+            return;
+          }
+        }
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Escape" && isGuideModalOpen && !isTourActive) {
+        e.preventDefault();
+        closeGuideModal();
+        return;
+      }
       const activeEl = document.activeElement;
       if (activeEl) {
         const tag = activeEl.tagName;
@@ -3682,7 +3810,7 @@
         return;
       }
       syncLiveConfig();
-      if (isPlaying && !isModalBlocking) {
+      if (isGuideModalOpen && isPlaying && !isModalBlocking) {
         setScene(activeSceneIndex);
       }
     });
@@ -3786,36 +3914,29 @@
   }
 
   // ============================================================================
-  // SPOTLIGHT TUTORIAL 5 BƯỚC CHO NGƯỜI MỚI TRUY CẬP (CÓ MỞ MẪU BẢNG TÍNH)
+  // SPOTLIGHT TUTORIAL 4 BƯỚC CHO NGƯỜI MỚI TRUY CẬP (CÓ MỞ MẪU BẢNG TÍNH & POP-UP HƯỚNG DẪN)
   // ============================================================================
   const TOUR_STEPS = [
     {
       getTarget: () => pricingGrid || document.getElementById("pricing-section"),
-      title: "1. Xem tỷ giá & Chọn loại thẻ",
-      desc: "Kiểm tra trạng thái Đang thu và mức giá thu của từng loại thẻ. Nhấn vào thẻ bạn muốn bán để lướt thẳng xuống xem hướng dẫn lấy mã của thẻ đó."
+      title: "1. Xem tỷ giá, Rate đ/điểm & Mở hướng dẫn",
+      desc: "Kiểm tra trạng thái Đang thu, giá thu và Rate đ/điểm của từng loại thẻ. Nhấn vào nút 'Xem hướng dẫn & Kiểm tra mã' trên thẻ bạn muốn bán để mở cửa sổ hướng dẫn chi tiết."
     },
     {
       getTarget: () => document.getElementById("payout-calc-wrapper"),
-      title: "2. Mở bảng tính nhanh tổng tiền",
-      desc: "Nếu bạn gom bán nhiều thẻ cùng lúc, nhấn vào thanh 'Mở bảng tính' (vừa được bung mở mẫu như trên) rồi bấm dấu [+] ở từng mệnh giá để xem ngay tổng số tiền VNĐ nhận về.",
+      title: "2. Mở bảng tính nhanh tổng tiền & tổng điểm",
+      desc: "Nếu bạn gom bán nhiều thẻ cùng lúc, nhấn vào thanh 'Mở bảng tính' rồi bấm dấu [+] ở từng mệnh giá để tính tự động tổng tiền nhận về và tổng điểm cần đổi.",
       autoExpandCalc: true
     },
     {
-      getTarget: () => document.getElementById("stage-container-box") || playerSectionEl,
-      title: "3. Màn hình mô phỏng từng bước",
-      desc: "Khung trình duyệt này làm mẫu tự động cách lấy đúng Mã thẻ hoặc Đường dẫn nhận quà từ Microsoft Rewards. Bạn có thể bấm từng nút B1, B2... trên thanh ngang để xem kỹ từng thao tác."
+      getTarget: () => sendChecklistEl || playerSectionEl,
+      title: "3. Cửa sổ Mô phỏng từng bước & Kiểm tra mã",
+      desc: "Bên trong cửa sổ hướng dẫn có sẵn màn hình làm mẫu từng thao tác lấy mã, danh sách 'Cần gửi gì?' và ô dán thử Link/Mã để bạn tự kiểm tra đúng định dạng trước khi gửi.",
+      autoOpenGuidePreview: true
     },
     {
-      getTarget: () => sendChecklistEl,
-      title: "4. Đối chiếu Cần gửi gì? & Kiểm tra mã",
-      desc: "Chọn chế độ Lần đầu hoặc Đã từng giao dịch để biết chính xác thông tin cần gửi. Trước khi nhắn cho shop, bạn có thể dán thử Link/Mã vừa chép vào ô kiểm tra để web báo đúng hay sai ngay tại chỗ."
-    },
-    {
-      getTarget: () =>
-        sendContactLinks && !sendContactLinks.hidden
-          ? sendContactLinks
-          : document.querySelector(".hero-contact-box"),
-      title: "5. Mở Zalo / Facebook gửi thẳng ngay",
+      getTarget: () => document.querySelector(".hero-contact-box"),
+      title: "4. Mở Zalo / Facebook gửi thẳng ngay",
       desc: "Khi đã lấy đúng Link/Mã, bấm Mở Zalo hoặc Mở Facebook và gửi thẳng theo thứ tự hướng dẫn — không cần nhắn hỏi trước hay chờ phản hồi mới gửi mã."
     }
   ];
@@ -3899,6 +4020,13 @@
     }
   }
 
+  function cleanupTourGuidePreview() {
+    if (wasGuideAutoOpenedByTour) {
+      wasGuideAutoOpenedByTour = false;
+      closeGuideModal({ skipFocusRestore: true });
+    }
+  }
+
   function renderTourStep(stepIdx) {
     if (!tourRoot || !TOUR_STEPS.length) return;
     const nextIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, stepIdx));
@@ -3909,6 +4037,13 @@
     } else if (tourCalcExpandTimer) {
       clearTimeout(tourCalcExpandTimer);
       tourCalcExpandTimer = null;
+    }
+
+    if (!nextStep.autoOpenGuidePreview) {
+      cleanupTourGuidePreview();
+    } else if (!isGuideModalOpen) {
+      wasGuideAutoOpenedByTour = true;
+      openGuideModal(activeCardIndex, { skipFocus: true, paused: true });
     }
 
     activeTourStepIndex = nextIdx;
@@ -3940,7 +4075,7 @@
     }
 
     const target = nextStep.getTarget ? nextStep.getTarget() : null;
-    if (target) {
+    if (target && !nextStep.autoOpenGuidePreview) {
       const rect = target.getBoundingClientRect();
       const tallTarget = rect.height > window.innerHeight * 0.68;
       if (rect.top < 56 || rect.bottom > window.innerHeight - 24) {
@@ -3954,6 +4089,9 @@
 
   function startOnboardingTour() {
     if (!tourRoot || isModalBlocking) return;
+    if (isGuideModalOpen) {
+      closeGuideModal({ skipFocusRestore: true });
+    }
     markOnboardingTourSeen();
     isTourActive = true;
     tourRoot.hidden = false;
@@ -3966,23 +4104,23 @@
   function closeOnboardingTour() {
     if (!tourRoot || !isTourActive) return;
     cleanupTourCalcPreview();
+    cleanupTourGuidePreview();
     isTourActive = false;
     tourRoot.hidden = true;
     markOnboardingTourSeen();
   }
 
   function syncDynamicSectionKickers(hasProofs) {
-    const kRules = document.getElementById("kicker-rules");
-    const kTool = document.getElementById("kicker-tool");
+    const kProofs = document.getElementById("kicker-proofs");
     const kFaq = document.getElementById("kicker-faq");
+    const kTool = document.getElementById("kicker-tool");
     if (hasProofs) {
-      if (kRules) kRules.textContent = "04 / Quy tắc & Cam kết";
-      if (kTool) kTool.textContent = "05 / Công cụ miễn phí cho khách hàng";
-      if (kFaq) kFaq.textContent = "06 / Giải đáp nhanh";
-    } else {
-      if (kRules) kRules.textContent = "03 / Quy tắc & Cam kết";
+      if (kProofs) kProofs.textContent = "02 / Bằng chứng thanh toán thực tế";
+      if (kFaq) kFaq.textContent = "03 / Giải đáp nhanh";
       if (kTool) kTool.textContent = "04 / Công cụ miễn phí cho khách hàng";
-      if (kFaq) kFaq.textContent = "05 / Giải đáp nhanh";
+    } else {
+      if (kFaq) kFaq.textContent = "02 / Giải đáp nhanh";
+      if (kTool) kTool.textContent = "03 / Công cụ miễn phí cho khách hàng";
     }
   }
 
@@ -4497,7 +4635,6 @@
       document.body.classList.remove("modal-locked");
       preloadSimulationImages();
       requestAnimationFrame(() => {
-        setScene(0);
         if (shouldAutoScrollToTool && rewardToolSectionEl) {
           shouldAutoScrollToTool = false;
           rewardToolSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -4506,12 +4643,9 @@
         } else if (shouldAutoScrollToProofs && proofsSectionEl && !proofsSectionEl.hidden) {
           shouldAutoScrollToProofs = false;
           proofsSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else if (shouldAutoScrollToGuide && playerSectionEl) {
+        } else if (shouldAutoScrollToGuide && guideModalEl) {
           shouldAutoScrollToGuide = false;
-          playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          if (togglePlayBtn) {
-            togglePlayBtn.focus({ preventScroll: true });
-          }
+          openGuideModal(activeCardIndex);
         } else if (!hasSeenOnboardingTour()) {
           setTimeout(() => {
             startOnboardingTour();
@@ -4621,10 +4755,10 @@
       requestAnimationFrame(() => {
         proofsSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
       });
-    } else if (shouldAutoScrollToGuide && playerSectionEl) {
+    } else if (shouldAutoScrollToGuide && guideModalEl) {
       shouldAutoScrollToGuide = false;
       requestAnimationFrame(() => {
-        playerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        openGuideModal(activeCardIndex);
       });
     }
   }

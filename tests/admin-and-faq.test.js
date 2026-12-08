@@ -268,3 +268,20 @@ test("all 6 card tiers define exact Microsoft Rewards points and compute accurat
   assert.equal(byId.roblox.tiers[1].points, 16750);
   assert.equal(tools.computeAdminRateInfo(byId.roblox.tiers[1].buyPrice, byId.roblox.tiers[1].points).text, "Rate: 13,97đ/điểm");
 });
+
+test("simulation guide lives inside dedicated hidden #guide-modal and homepage stays streamlined", () => {
+  const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  const appJs = fs.readFileSync(path.join(rootDir, "app.js"), "utf8");
+  const stylesCss = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+
+  assert.match(indexHtml, /id="guide-modal"[^>]*hidden/);
+  assert.match(indexHtml, /id="guide-modal-close-btn"/);
+  assert.match(indexHtml, /class="compact-trust-strip"/);
+  assert.match(indexHtml, /id="reward-tool-section"\s+class="reward-tool-block is-compact-locked"/);
+  assert.doesNotMatch(indexHtml, /class="why-grid"/);
+
+  assert.match(appJs, /function openGuideModal\(/);
+  assert.match(appJs, /function closeGuideModal\(/);
+  assert.match(appJs, /Xem hướng dẫn & Kiểm tra mã/);
+  assert.match(stylesCss, /\.guide-modal-overlay\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
+});

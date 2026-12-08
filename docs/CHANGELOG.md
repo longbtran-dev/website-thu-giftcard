@@ -1,5 +1,13 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-08] — Chuyển Trình Phát Hướng Dẫn Mô Phỏng & Kiểm Tra Mã Vào Cửa Sổ Pop-up Theo Từng Thẻ (`#guide-modal`) & Tinh Gọn Trang Chủ
+- **Cửa sổ Pop-up Hướng dẫn tập trung theo từng loại thẻ (`index.html`, `styles.css`, `app.js`):**
+  - Chuyển toàn bộ khối Trình phát mô phỏng thao tác (`#player-section`), mục *Cần gửi gì?* (`#send-checklist`), *Ô dán thử kiểm tra định dạng mã* (`#format-checker-box`) và *Lưu ý cần tránh* vào cửa sổ Pop-up chuyên biệt **`#guide-modal`** (2 cột rộng thoáng trên PC, full-screen mượt như App trên điện thoại, hỗ trợ phím `Esc`, giữ tiêu điểm `Tab` và chỉ chạy hiệu ứng khi đang mở).
+  - Nâng cấp nút bấm nổi bật **`Xem hướng dẫn & Kiểm tra mã`** (`.watch-guide-btn`) ở chân mỗi thẻ bảng giá; khi khách vào qua link chia sẻ riêng (`/jollibee`, `/grabmart`, `/overwatch`, `/roblox`), vừa xác nhận xong Pop-up nội quy là cửa sổ hướng dẫn của đúng thẻ đó tự bung mở ngay.
+- **Tối giản ~50% độ dài trang chủ để khách không bị ngợp thông tin:**
+  - Thay khối *3 nguyên tắc* dài dòng trùng lặp bằng dải cam kết ngang 1 dòng gọn gàng (`.compact-trust-strip`) ngay dưới bảng giá, đưa khu vực **Lịch sử chuyển khoản thành công (`#proofs-section`)** và **Câu hỏi thường gặp (`#faq-section`)** lên ngay tầm mắt đầu tiên.
+  - Bổ sung chế độ thu gọn tự động (`.is-compact-locked`) cho khu vực **Tool cày điểm `Bing Auto Search`**: khi đang tạm khóa từ `/admin`, toàn bộ 6 ô tính năng và 3 bước cài đặt tự thu gọn thành 1 dải thông báo mỏng gọn (và tự bung đầy đủ trở lại ngay khi chủ shop bật *Mở công khai* trong `/admin`).
+
 ## [2026-12-08] — Hiển Thị Số Điểm Đổi Microsoft Rewards & Tự Động Tính Tỷ Giá `Rate đ/điểm` Cho Toàn Bộ Mệnh Giá
 - **Bổ sung số điểm đổi chuẩn & tự động tính `VNĐ / điểm` trên Bảng giá và Bảng tính nhanh (`data.json`, `config.js`, `index.html`, `styles.css`, `app.js`):**
   - Cập nhật số điểm Microsoft Rewards cho cả 6 mệnh giá: **Jollibee 100k** (`5.460 điểm` → `13,19đ/điểm`), **Jollibee 200k** (`10.920 điểm` → `13,19đ/điểm`), **GrabMart 100k** (`5.460 điểm` → `12,82đ/điểm`), **Overwatch 1000 Coins** (`10.000 điểm` → `13,70đ/điểm`), **Roblox 840 Robux** (`13.400 điểm` → `13,81đ/điểm`), **Roblox 1050 Robux** (`16.750 điểm` → `13,97đ/điểm`), đồng thời cập nhật đồng bộ số điểm hiển thị trong khung giả lập `Order history` / `Order detail` (`Overwatch: 10,000 pts`, `GrabMart: 5,460 pts`).
