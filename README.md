@@ -1,30 +1,21 @@
-# Website Báo Giá & Mô Phỏng Hướng Dẫn Thu Giftcard / Voucher Microsoft Rewards
+# Website Báo Giá & Mô Phỏng Hướng Dẫn Thu Giftcard / Voucher (`thuvoucher.vn`)
 
-Website hiển thị **Bảng Giá Thu**, **Pop-up Thông Báo Bắt Buộc Đọc Đầu Trang**, **Trạng Thái Đang Thu / Tạm Ngưng**, **Trình Phát Mô Phỏng Thao Tác Bằng Code**, kèm **Trang Quản Trị `/admin`** chỉnh giá trực tiếp trên Vercel.
+Website chính thức hiển thị **Bảng Giá Thu**, **So Sánh Tỷ Giá Điểm Microsoft Rewards (VNĐ/điểm)**, **Pop-up Nội Quy Bắt Buộc Đọc Đầu Trang**, **Trạng Thái Đang Thu / Tạm Ngưng**, **Trình Phát Mô Phỏng Thao Tác Bằng Code**, kèm **Trang Quản Trị `/admin`** cập nhật bảng giá trực tiếp theo thời gian thực.
 
-- **GitHub Repository:** `https://github.com/longbtran-dev/website-thu-giftcard`
-- **Triển khai (Hosting):** Vercel (`main` branch).
+- **Website chính thức:** [https://thuvoucher.vn](https://thuvoucher.vn)
+- **Trang quản trị (`/admin`):** [https://thuvoucher.vn/admin](https://thuvoucher.vn/admin)
+- **GitHub Repository:** [https://github.com/longbtran-dev/website-thu-giftcard](https://github.com/longbtran-dev/website-thu-giftcard)
+- **Triển khai (Production):** Máy chủ VPS riêng chạy HTTPS tự động qua tên miền `thuvoucher.vn` (cùng hệ sinh thái với Hệ thống Tổng Kho [`kho.thuvoucher.vn`](https://kho.thuvoucher.vn)).
 
 ---
 
 ## 1. Cách Chỉnh Giá & Thông Báo Ngay Trên Web (`/admin`)
 
-Khi deploy lên Vercel, để đăng nhập vào `https://<ten-mien-cua-ban>.vercel.app/admin` và bấm **Lưu** cập nhật giá ngay lập tức mà không cần sửa code tay:
+Truy cập trực tiếp **`https://thuvoucher.vn/admin`** trên điện thoại hoặc máy tính để đăng nhập bằng mật khẩu quản trị (`ADMIN_PASSWORD`) và bấm **Lưu**:
 
-1. **Tạo GitHub Token miễn phí (1 phút):**
-   - Vào GitHub → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
-   - Đặt tên bất kỳ, mục **Repository access** chọn **Only select repositories** → chọn `website-thu-giftcard`.
-   - Mục **Repository permissions** → tìm dòng **Contents** → chọn **Read and write** → bấm **Generate token** và copy mã token đó.
-2. **Cài 2 biến môi trường trên Vercel:**
-   - Vào dự án trên Vercel → **Settings** → **Environment Variables** → thêm 2 biến:
-     - `ADMIN_PASSWORD` = *(Mật khẩu đăng nhập Admin do bạn tự đặt)*
-     - `GITHUB_TOKEN` = *(Dán mã GitHub Token vừa copy ở bước 1)*
-   - Bấm **Redeploy** 1 lần để Vercel nhận biến môi trường.
-3. Từ đó về sau, mở `/admin` trên điện thoại hoặc máy tính → nhập mật khẩu → sửa giá / trạng thái thu / nội dung Pop-up → bấm **Lưu** là toàn bộ khách vào web thấy giá mới ngay lập tức!
-
-Nếu nhánh đích được bảo vệ, tài khoản sở hữu `GITHUB_TOKEN` cần được phép cập nhật trực tiếp nhánh theo ruleset GitHub. Nhánh đích mặc định là `main`, có thể cấu hình bằng `GITHUB_BRANCH`. Khi GitHub từ chối lưu hoặc một phiên khác đã sửa cấu hình, `/admin` hiển thị lỗi và giữ bản nháp đang sửa trên trang.
-
-*(Ngoài ra bạn vẫn có thể sửa trực tiếp file [`data.json`](data.json) / [`config.js`](config.js) trong code nếu muốn).*
+- Cập nhật tức thì **giá thu**, **mốc điểm Microsoft Rewards**, **trạng thái Đang thu / Tạm ngưng** và **nội dung Pop-up đầu trang** mà không cần sửa code tay.
+- Dữ liệu cấu hình được lưu trực tiếp trên máy chủ (`data.json`) hoặc đồng bộ về nhánh `main` qua `GITHUB_TOKEN` (tuỳ môi trường cấu hình).
+- Ngoài giao diện `/admin`, vẫn có thể chỉnh trực tiếp file [`data.json`](data.json) / [`config.js`](config.js) trong kho mã nguồn.
 
 ---
 
@@ -42,7 +33,8 @@ node server.js
 ---
 
 ## 3. Tài Liệu Dự Án (Dành cho Developer & AI Agents)
-- [`AGENTS.md`](AGENTS.md) — Quy tắc bắt buộc cho AI Agent khi làm việc tiếp trên dự án ("vừa làm vừa sửa docs").
-- [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) — Ngữ cảnh nghiệp vụ, nội dung Pop-up đầu trang, chi tiết 4 loại thẻ và quy chuẩn gửi tin nhắn.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Cấu trúc mã nguồn, Serverless API `api/config.js`, trang `/admin`, và cơ chế trình phát mô phỏng.
+
+- [`AGENTS.md`](AGENTS.md) — Quy tắc bắt buộc cho AI Agent khi làm việc tiếp trên dự án (*"vừa làm vừa sửa docs"*).
+- [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) — Ngữ cảnh nghiệp vụ, nội dung Pop-up đầu trang, chi tiết các loại thẻ và quy chuẩn gửi tin nhắn.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Cấu trúc mã nguồn, API cấu hình, trang `/admin`, và cơ chế trình phát mô phỏng.
 - [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — Nhật ký thay đổi chi tiết của dự án.
