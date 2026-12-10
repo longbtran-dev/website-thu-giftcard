@@ -285,3 +285,29 @@ test("simulation guide lives inside dedicated hidden #guide-modal and homepage s
   assert.match(appJs, /Xem hướng dẫn & Kiểm tra mã/);
   assert.match(stylesCss, /\.guide-modal-overlay\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
 });
+
+test("admin exposes 1-click zone switcher, bulk move bar, and zoom/re-blur/replace modal for published bills", async () => {
+  const adminHtml = fs.readFileSync(path.join(rootDir, "admin.html"), "utf8");
+  const adminJs = fs.readFileSync(path.join(rootDir, "admin.js"), "utf8");
+
+  assert.match(adminHtml, /id="proofs-bulk-action-bar"/);
+  assert.match(adminHtml, /data-bulk-move-zone="overwatch"/);
+  assert.match(adminHtml, /id="brush-category-select"/);
+  assert.match(adminHtml, /id="brush-replace-file-btn"/);
+  assert.match(adminHtml, /id="brush-replace-file-input"/);
+
+  assert.match(adminJs, /data-pub-cat-sel=/);
+  assert.match(adminJs, /data-edit-pub=/);
+  assert.match(adminJs, /data-open-pub=/);
+  assert.match(adminJs, /function openBrushModalForPublishedItem\(/);
+  assert.match(adminJs, /function loadReplacementFileIntoBrushModal\(/);
+  assert.match(adminJs, /action:\s*"update_item"/);
+
+  // Ensure admin.js initializes cleanly in sandbox with all new published-proof editor bindings
+  const { elements } = loadAdminSandbox({ initialSessionPwd: "admin123", verifyOk: true });
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.equal(elements.get("admin-dashboard").style.display, "block");
+  assert.ok((elements.get("brush-apply-btn")._listeners.get("click") || []).length === 1);
+  assert.ok((elements.get("brush-replace-file-btn")._listeners.get("click") || []).length === 1);
+});

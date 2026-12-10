@@ -432,6 +432,81 @@ async function handler(req, res) {
         });
       }
 
+      if (body.action === "update_item") {
+        const targetId = String(body.id || "").trim();
+        if (!targetId) {
+          return res.status(400).json({ ok: false, error: "Thiếu mã định danh ảnh cần cập nhật." });
+        }
+        const current = readProofsIndex(proofsDir);
+        const idx = current.items.findIndex((it) => it && it.id === targetId);
+        if (idx < 0) {
+          return res.status(404).json({ ok: false, error: "Không tìm thấy ảnh giao dịch cần sửa." });
+        }
+
+        const existing = current.items[idx];
+        const nextItem = { ...existing };
+        if (body.category !== undefined) {
+          nextItem.category = normalizeProofCategory(body.category);
+        }
+        if (body.caption !== undefined) {
+          nextItem.caption = String(body.caption || "").trim().slice(0, 120);
+        }
+
+        let stagedNewPath = "";
+        let oldFileToDelete = "";
+        if (body.dataUrl !== undefined && body.dataUrl !== null && body.dataUrl !== "") {
+          const parsed = parseImageDataUrl(body.dataUrl);
+          if (!parsed) {
+            return res.status(400).json({
+              ok: false,
+              error: "Dữ liệu ảnh cập nhật không hợp lệ hoặc vượt quá dung lượng cho phép."
+            });
+          }
+          ensureProofsDir(proofsDir);
+          const freshFile = `prf_${Date.now()}_${crypto.randomBytes(4).toString("hex")}.${parsed.ext}`;
+          stagedNewPath = path.join(proofsDir, freshFile);
+          fs.writeFileSync(stagedNewPath, parsed.buf);
+          oldFileToDelete = existing.file !== freshFile ? existing.file : "";
+          nextItem.file = freshFile;
+          if (body.width) {
+            nextItem.width = Math.max(80, Math.min(4096, Math.round(Number(body.width) || existing.width)));
+          }
+          if (body.height) {
+            nextItem.height = Math.max(80, Math.min(4096, Math.round(Number(body.height) || existing.height)));
+          }
+        }
+
+        try {
+          const nextItems = current.items.slice();
+          nextItems[idx] = nextItem;
+          const saved = writeProofsIndex(proofsDir, {
+            baseCount: current.baseCount,
+            items: nextItems
+          });
+
+          if (oldFileToDelete && SAFE_PROOF_FILE_RE.test(oldFileToDelete)) {
+            const oldPath = path.resolve(proofsDir, oldFileToDelete);
+            if (oldPath.startsWith(proofsDir + path.sep)) {
+              fs.rmSync(oldPath, { force: true });
+            }
+          }
+
+          return res.status(200).json({
+            ok: true,
+            item: decoratePublicItem(nextItem),
+            totalItems: saved.items.length,
+            categoryCounts: computeCategoryCounts(saved.items),
+            baseCount: saved.baseCount,
+            displayTotal: saved.baseCount + saved.items.length
+          });
+        } catch (err) {
+          if (stagedNewPath) {
+            fs.rmSync(stagedNewPath, { force: true });
+          }
+          throw err;
+        }
+      }
+
       if (body.action === "settings") {
         const rawBase = Number(body.baseCount);
         if (!Number.isFinite(rawBase) || rawBase < 0 || rawBase > 1000000) {

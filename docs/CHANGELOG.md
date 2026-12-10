@@ -1,5 +1,13 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-10] — Bổ Sung Chỉnh Sửa Trực Tiếp Ảnh Bill Đã Đăng Trong `/admin` (Đổi Khu 1 Chạm, Phóng To Kiểm Tra, Quẹt Che Thêm & Đổi Ảnh Khác)
+- **Đổi khu vực 1 chạm ngay dưới từng ảnh bill đã đăng & thanh chuyển khu hàng loạt (`admin.html`, `admin.js`):**
+  - Gắn trực tiếp menu chọn **`Khu: Jollibee / GrabMart / Overwatch / Roblox / Chung`** (`[data-pub-cat-sel]`) ngay dưới chân mỗi tấm bill trong danh sách *Ảnh đã đăng trên Website*, giúp chủ shop chuyển ngay bill bị thả nhầm khu (ví dụ nhầm bill Overwatch sang khu Roblox) chỉ bằng 1 cú click mà không phải xóa ảnh đăng lại.
+  - Bổ sung thanh thao tác nổi bật **`#proofs-bulk-action-bar`** hiện ngay phía trên lưới ảnh khi tích chọn 1 hoặc nhiều bill, cho phép chuyển hàng loạt sang khu đích (`→ Jollibee`, `→ GrabMart`, `→ Overwatch`, `→ Roblox`, `→ Chung`) trong 1 chạm.
+- **Cửa sổ Phóng to Kiểm tra, Đổi khu, Quẹt che mờ bổ sung & Thay tệp ảnh cho bill đã đăng (`admin.html`, `admin.js`, `api/proofs.js`, `tests/proofs.test.js`, `tests/admin-and-faq.test.js`):**
+  - Bấm trực tiếp vào ảnh thu nhỏ của bill đã đăng hoặc nút **`Sửa / Che thêm`** sẽ mở cửa sổ phóng to sắc nét để đọc rõ nội dung đơn trên bill, chọn lại đúng **Khu thẻ**, dùng bút quẹt làm mờ thêm vùng chữ còn sót, hoặc bấm **`Đổi ảnh khác...`** (tự động chạy lại Smart Auto-Blur trên tệp mới).
+  - Bổ sung `POST /api/proofs` `action: "update_item"`: bảo toàn nguyên vẹn `id` và vị trí của bill trong kho ảnh, tự động xoay tên tệp `.webp` mới và dọn tệp cũ trên ổ đĩa khi có sửa điểm ảnh để trình duyệt cập nhật ảnh mới tức thì không bị kẹt bộ đệm `immutable`.
+
 ## [2026-12-08] — Chuyển Trình Phát Hướng Dẫn Mô Phỏng & Kiểm Tra Mã Vào Cửa Sổ Pop-up Theo Từng Thẻ (`#guide-modal`) & Tinh Gọn Trang Chủ
 - **Cửa sổ Pop-up Hướng dẫn tập trung theo từng loại thẻ (`index.html`, `styles.css`, `app.js`):**
   - Chuyển toàn bộ khối Trình phát mô phỏng thao tác (`#player-section`), mục *Cần gửi gì?* (`#send-checklist`), *Ô dán thử kiểm tra định dạng mã* (`#format-checker-box`) và *Lưu ý cần tránh* vào cửa sổ Pop-up chuyên biệt **`#guide-modal`** (2 cột rộng thoáng trên PC, full-screen mượt như App trên điện thoại, hỗ trợ phím `Esc`, giữ tiêu điểm `Tab` và chỉ chạy hiệu ứng khi đang mở).

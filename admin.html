@@ -741,8 +741,8 @@
       flex-direction: column;
     }
     .proof-admin-item.is-selected {
-      border-color: #ef4444;
-      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.45);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
     }
     .proof-admin-thumb-wrap {
       position: relative;
@@ -792,7 +792,7 @@
       left: 6px;
       width: 20px;
       height: 20px;
-      accent-color: #ef4444;
+      accent-color: #38bdf8;
       cursor: pointer;
       z-index: 2;
     }
@@ -906,6 +906,77 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
+      pointer-events: none;
+    }
+    .proof-admin-thumb-wrap.is-clickable-thumb {
+      cursor: zoom-in;
+    }
+    .proof-thumb-zoom-hint {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      background: rgba(8, 10, 15, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: #e0f2fe;
+      font-size: 10.8px;
+      font-weight: 700;
+      text-align: center;
+      padding: 3.5px 6px;
+      border-radius: 6px;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      pointer-events: none;
+    }
+    .proof-admin-thumb-wrap.is-clickable-thumb:hover .proof-thumb-zoom-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .proofs-bulk-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+    .proofs-bulk-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 12.8px;
+      color: #e0f2fe;
+    }
+    .proofs-bulk-left strong {
+      color: #ffffff;
+    }
+    .proofs-bulk-btns {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .proof-bulk-zone-btn {
+      background: #131823;
+      color: #e2e8f0;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .proof-bulk-zone-btn:hover {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+      color: #041019;
     }
 
     /* TOUCH-UP BRUSH MODAL */
@@ -1319,6 +1390,20 @@
               <span class="proof-zone-count" data-pub-count="general">0</span>
             </button>
           </div>
+          <div id="proofs-bulk-action-bar" class="proofs-bulk-action-bar" style="display:none;">
+            <div class="proofs-bulk-left">
+              <strong id="proofs-bulk-count-label">Đang chọn 0 ảnh:</strong>
+              <span>Bấm 1 chạm để chuyển toàn bộ mục đã chọn sang khu:</span>
+            </div>
+            <div class="proofs-bulk-btns">
+              <button type="button" class="proof-bulk-zone-btn" data-bulk-move-zone="jollibee">→ Jollibee</button>
+              <button type="button" class="proof-bulk-zone-btn" data-bulk-move-zone="grabmart">→ GrabMart</button>
+              <button type="button" class="proof-bulk-zone-btn" data-bulk-move-zone="overwatch">→ Overwatch</button>
+              <button type="button" class="proof-bulk-zone-btn" data-bulk-move-zone="roblox">→ Roblox</button>
+              <button type="button" class="proof-bulk-zone-btn" data-bulk-move-zone="general">→ Chung</button>
+              <button type="button" id="proofs-bulk-clear-sel-btn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Bỏ chọn</button>
+            </div>
+          </div>
           <div id="proofs-published-grid" class="proofs-admin-grid"></div>
           <div style="text-align:center; margin-top:14px;">
             <button type="button" id="proofs-admin-load-more-btn" class="btn btn-outline" style="display:none;">Tải thêm ảnh cũ hơn ↓</button>
@@ -1327,35 +1412,51 @@
       </section>
     </main>
 
-    <!-- MODAL BÚT QUẸT CHE MỜ THỦ CÔNG BỔ SUNG -->
+    <!-- MODAL PHÓNG TO KIỂM TRA, ĐỔI KHU, THAY ẢNH & BÚT QUẸT CHE MỜ -->
     <div id="proof-brush-modal" class="brush-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="brush-modal-title">
       <div class="brush-modal-card">
         <div class="brush-modal-head">
-          <strong id="brush-modal-title" style="font-size:15px;">Kiểm tra & Quẹt làm mờ bổ sung</strong>
-          <button type="button" id="brush-close-btn" class="btn btn-outline" style="padding:5px 10px;">Đóng ✕</button>
+          <strong id="brush-modal-title" style="font-size:15px;">Kiểm tra, Đổi khu & Quẹt làm mờ bổ sung</strong>
+          <div style="display:flex; align-items:center; gap:7px;">
+            <input type="file" id="brush-replace-file-input" accept="image/*" hidden />
+            <button type="button" id="brush-replace-file-btn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;" title="Chọn tệp ảnh khác từ máy để thay thế cho tấm này">Đổi ảnh khác...</button>
+            <button type="button" id="brush-close-btn" class="btn btn-outline" style="padding:5px 10px;">Đóng ✕</button>
+          </div>
         </div>
         <div class="brush-modal-toolbar">
-          <label style="display:inline-flex; align-items:center; gap:7px; font-weight:700; cursor:pointer;">
-            <input type="checkbox" id="brush-item-autoblur" checked style="width:16px;height:16px;accent-color:#2ebd6b;" />
-            <span>Bật lớp che tự động</span>
-          </label>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+              <span style="color:var(--muted);">Khu thẻ:</span>
+              <select id="brush-category-select" class="select-input" style="width:auto; padding:4px 9px; font-size:12.5px; font-weight:700;">
+                <option value="jollibee">Voucher Jollibee</option>
+                <option value="grabmart">Voucher GrabMart</option>
+                <option value="overwatch">Overwatch Coins</option>
+                <option value="roblox">Giftcard Roblox</option>
+                <option value="general">Chung (Tất cả)</option>
+              </select>
+            </label>
+            <label id="brush-autoblur-wrap" style="display:inline-flex; align-items:center; gap:7px; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="brush-item-autoblur" checked style="width:16px;height:16px;accent-color:#2ebd6b;" />
+              <span>Lớp che tự động</span>
+            </label>
+          </div>
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-            <label for="brush-size-select" style="color:var(--muted); font-weight:600;">Cỡ cọ quẹt:</label>
+            <label for="brush-size-select" style="color:var(--muted); font-weight:600;">Cỡ cọ:</label>
             <select id="brush-size-select" class="select-input" style="width:auto; padding:4px 8px; font-size:12.5px;">
               <option value="22">Nhỏ</option>
               <option value="38" selected>Vừa (Khuyên dùng)</option>
               <option value="62">Lớn (Che cả cụm)</option>
             </select>
-            <button type="button" id="brush-undo-btn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Hoàn tác nét quẹt</button>
-            <button type="button" id="brush-reset-manual-btn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Xóa hết nét tay</button>
+            <button type="button" id="brush-undo-btn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Hoàn tác nét</button>
+            <button type="button" id="brush-reset-manual-btn" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Xóa nét tay</button>
           </div>
         </div>
         <div class="brush-canvas-stage">
           <canvas id="proof-brush-canvas" width="473" height="1024"></canvas>
         </div>
         <div class="brush-modal-foot">
-          <span style="font-size:12px; color:var(--muted);">Nhấn giữ chuột hoặc ngón tay kéo ngang vùng chữ/STK bất kỳ để làm mờ thêm.</span>
-          <button type="button" id="brush-apply-btn" class="btn btn-upload-green">Áp dụng & Lưu ảnh này</button>
+          <span style="font-size:12px; color:var(--muted);">Xem rõ ảnh phóng to để chọn đúng Khu thẻ, kéo chuột/ngón tay để che mờ thêm hoặc bấm <strong>Đổi ảnh khác</strong> nếu đăng nhầm tệp.</span>
+          <button type="button" id="brush-apply-btn" class="btn btn-upload-green" style="white-space:nowrap; flex-shrink:0;">Áp dụng & Lưu ảnh này</button>
         </div>
       </div>
     </div>

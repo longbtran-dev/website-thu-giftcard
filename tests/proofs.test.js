@@ -156,6 +156,62 @@ test("/api/proofs supports batch WebP upload, pagination, baseCount settings, de
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.displayTotal, 1003);
 
+    // 5b. Updates an existing published proof via update_item (category + new redacted image file with cache-busting filename)
+    const secondId = res.body.displayTotal ? (await (async () => {
+      const r = createMockRes();
+      await proofsHandler({ method: "GET", url: "/api/proofs?page=1&limit=12" }, r);
+      return r.body.items[1];
+    })()) : null;
+    assert.ok(secondId && secondId.id);
+    const oldSecondDiskPath = proofsHandler.resolveProofImagePath(secondId.url);
+    assert.ok(oldSecondDiskPath && fs.existsSync(oldSecondDiskPath));
+
+    res = createMockRes();
+    await proofsHandler(
+      {
+        method: "POST",
+        url: "/api/proofs",
+        body: {
+          action: "update_item",
+          password: "test-secret-pwd",
+          id: secondId.id,
+          category: "overwatch",
+          dataUrl: makeFakeWebpDataUrl(0x77),
+          width: 480,
+          height: 1040
+        }
+      },
+      res
+    );
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.ok, true);
+    assert.equal(res.body.item.id, secondId.id);
+    assert.equal(res.body.item.category, "overwatch");
+    assert.equal(res.body.item.width, 480);
+    assert.notEqual(res.body.item.url, secondId.url, "Updated image must get a fresh immutable filename to bust browser cache");
+    assert.equal(fs.existsSync(oldSecondDiskPath), false, "Old replaced image file must be cleaned up from disk");
+    const newSecondDiskPath = proofsHandler.resolveProofImagePath(res.body.item.url);
+    assert.ok(newSecondDiskPath && fs.existsSync(newSecondDiskPath));
+    assert.equal(res.body.categoryCounts.overwatch, 1);
+
+    // Unknown id returns 404 on update_item
+    res = createMockRes();
+    await proofsHandler(
+      {
+        method: "POST",
+        url: "/api/proofs",
+        body: {
+          action: "update_item",
+          password: "test-secret-pwd",
+          id: "prf_nonexistent_999",
+          category: "roblox"
+        }
+      },
+      res
+    );
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.ok, false);
+
     // 6. Deletes 1 proof and removes file from disk
     res = createMockRes();
     await proofsHandler(

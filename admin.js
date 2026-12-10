@@ -1451,8 +1451,16 @@
   const proofsMoveSelectedCat = document.getElementById("proofs-move-selected-cat");
   const proofsDeleteSelectedBtn = document.getElementById("proofs-delete-selected-btn");
   const proofsAdminLoadMoreBtn = document.getElementById("proofs-admin-load-more-btn");
+  const proofsBulkActionBar = document.getElementById("proofs-bulk-action-bar");
+  const proofsBulkCountLabel = document.getElementById("proofs-bulk-count-label");
+  const proofsBulkClearSelBtn = document.getElementById("proofs-bulk-clear-sel-btn");
 
   const brushModal = document.getElementById("proof-brush-modal");
+  const brushModalTitle = document.getElementById("brush-modal-title");
+  const brushReplaceFileInput = document.getElementById("brush-replace-file-input");
+  const brushReplaceFileBtn = document.getElementById("brush-replace-file-btn");
+  const brushCategorySelect = document.getElementById("brush-category-select");
+  const brushAutoblurWrap = document.getElementById("brush-autoblur-wrap");
   const brushCloseBtn = document.getElementById("brush-close-btn");
   const brushItemAutoBlur = document.getElementById("brush-item-autoblur");
   const brushSizeSelect = document.getElementById("brush-size-select");
@@ -1489,9 +1497,14 @@
   let adminProofsBaseCount = 0;
   let isProofsBusy = false;
 
-  // Trạng thái cho Modal Bút Quẹt Thủ Công
+  // Trạng thái cho Modal Phóng To, Đổi Khu, Thay Ảnh & Bút Quẹt Thủ Công (dùng chung cho Hàng đợi & Ảnh đã đăng)
   let editingQueueItem = null;
+  let editingPublishedItem = null;
   let editingOriginalImageData = null;
+  let editingAutoRects = [];
+  let editingCanToggleAutoBlur = true;
+  let editingReplacedFile = null;
+  let publishedImageDirty = false;
   let editingManualStrokes = [];
   let activeBrushStroke = null;
 
@@ -1519,6 +1532,16 @@
         reject(new Error("Không đọc được tệp hình ảnh."));
       };
       img.src = objUrl;
+    });
+  }
+
+  function decodeUrlToImage(srcUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Không tải được ảnh đã đăng từ máy chủ."));
+      img.src = srcUrl;
     });
   }
 
@@ -1698,11 +1721,15 @@
     }
   }
 
+  function isBrushEditingActive() {
+    return Boolean(editingQueueItem || editingPublishedItem);
+  }
+
   function redrawBrushCanvas() {
-    if (!brushCanvas || !editingOriginalImageData || !editingQueueItem) return;
+    if (!brushCanvas || !editingOriginalImageData || !isBrushEditingActive()) return;
     const ctx = brushCanvas.getContext("2d", { willReadFrequently: true });
-    const w = editingQueueItem.width;
-    const h = editingQueueItem.height;
+    const w = brushCanvas.width;
+    const h = brushCanvas.height;
     const working = new ImageData(
       new Uint8ClampedArray(editingOriginalImageData.data),
       w,
@@ -1710,8 +1737,8 @@
     );
 
     const rects = [];
-    if (brushItemAutoBlur && brushItemAutoBlur.checked) {
-      for (const r of editingQueueItem.autoRects) rects.push(r);
+    if (editingCanToggleAutoBlur && brushItemAutoBlur && brushItemAutoBlur.checked) {
+      for (const r of editingAutoRects) rects.push(r);
     }
     for (const stroke of editingManualStrokes) {
       for (const dab of stroke) rects.push(dab);
@@ -1720,7 +1747,9 @@
       for (const dab of activeBrushStroke) rects.push(dab);
     }
 
-    applyRedactionRectsToRgba(working.data, w, h, rects);
+    if (rects.length > 0) {
+      applyRedactionRectsToRgba(working.data, w, h, rects);
+    }
     ctx.putImageData(working, 0, 0);
   }
 
@@ -1734,9 +1763,22 @@
       ctx.drawImage(img, 0, 0, item.width, item.height);
       editingOriginalImageData = ctx.getImageData(0, 0, item.width, item.height);
       editingQueueItem = item;
+      editingPublishedItem = null;
+      editingAutoRects = Array.isArray(item.autoRects) ? item.autoRects.slice() : [];
+      editingCanToggleAutoBlur = true;
+      editingReplacedFile = null;
+      publishedImageDirty = false;
       editingManualStrokes = item.manualStrokes.map((s) => s.slice());
       activeBrushStroke = null;
+      if (brushModalTitle) {
+        brushModalTitle.textContent = "Kiểm tra, Đổi khu & Quẹt làm mờ bổ sung (Hàng đợi)";
+      }
+      if (brushCategorySelect) {
+        brushCategorySelect.value = PROOF_ZONE_SHORT[item.category] ? item.category : "general";
+      }
+      if (brushAutoblurWrap) brushAutoblurWrap.style.display = "inline-flex";
       if (brushItemAutoBlur) brushItemAutoBlur.checked = Boolean(item.autoBlurEnabled);
+      if (brushApplyBtn) brushApplyBtn.textContent = "Áp dụng cho ảnh này";
       redrawBrushCanvas();
       brushModal.classList.add("active");
     } catch (_) {
@@ -1744,11 +1786,85 @@
     }
   }
 
+  async function openBrushModalForPublishedItem(pubItem) {
+    if (!brushModal || !brushCanvas || !pubItem) return;
+    try {
+      const img = await decodeUrlToImage(pubItem.url);
+      const w = img.naturalWidth || img.width || pubItem.width || 473;
+      const h = img.naturalHeight || img.height || pubItem.height || 1024;
+      brushCanvas.width = w;
+      brushCanvas.height = h;
+      const ctx = brushCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+      editingOriginalImageData = ctx.getImageData(0, 0, w, h);
+      editingPublishedItem = pubItem;
+      editingQueueItem = null;
+      editingAutoRects = [];
+      editingCanToggleAutoBlur = false;
+      editingReplacedFile = null;
+      publishedImageDirty = false;
+      editingManualStrokes = [];
+      activeBrushStroke = null;
+      if (brushModalTitle) {
+        brushModalTitle.textContent = "Phóng to Kiểm tra, Đổi khu & Sửa Bill đã đăng";
+      }
+      if (brushCategorySelect) {
+        brushCategorySelect.value = PROOF_ZONE_SHORT[pubItem.category] ? pubItem.category : "general";
+      }
+      if (brushAutoblurWrap) brushAutoblurWrap.style.display = "none";
+      if (brushApplyBtn) brushApplyBtn.textContent = "Lưu cập nhật lên Website";
+      redrawBrushCanvas();
+      brushModal.classList.add("active");
+    } catch (_) {
+      showToast("Không tải được ảnh giao dịch đã đăng để chỉnh sửa.", true);
+    }
+  }
+
+  async function loadReplacementFileIntoBrushModal(file) {
+    if (!file || !brushCanvas || !isBrushEditingActive()) return;
+    try {
+      const img = await decodeFileToImage(file);
+      const maxDim = 1280;
+      let w = img.naturalWidth || img.width || 473;
+      let h = img.naturalHeight || img.height || 1024;
+      if (h > maxDim || w > maxDim) {
+        const scale = Math.min(maxDim / w, maxDim / h);
+        w = Math.max(80, Math.round(w * scale));
+        h = Math.max(80, Math.round(h * scale));
+      }
+      brushCanvas.width = w;
+      brushCanvas.height = h;
+      const ctx = brushCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+      editingOriginalImageData = ctx.getImageData(0, 0, w, h);
+      editingAutoRects = detectSmartAutoBlurRects(editingOriginalImageData.data, w, h);
+      editingCanToggleAutoBlur = true;
+      editingReplacedFile = file;
+      publishedImageDirty = true;
+      editingManualStrokes = [];
+      activeBrushStroke = null;
+      if (brushAutoblurWrap) brushAutoblurWrap.style.display = "inline-flex";
+      if (brushItemAutoBlur) {
+        brushItemAutoBlur.checked = !proofsAutoBlurToggle || proofsAutoBlurToggle.checked;
+      }
+      redrawBrushCanvas();
+      showToast("Đã nạp ảnh mới & tự động che mờ thông tin khách — kiểm tra rồi bấm Lưu!");
+    } catch (_) {
+      showToast("Không đọc được tệp ảnh thay thế.", true);
+    } finally {
+      if (brushReplaceFileInput) brushReplaceFileInput.value = "";
+    }
+  }
+
   function closeBrushModal() {
     if (!brushModal) return;
     brushModal.classList.remove("active");
     editingQueueItem = null;
+    editingPublishedItem = null;
     editingOriginalImageData = null;
+    editingAutoRects = [];
+    editingReplacedFile = null;
+    publishedImageDirty = false;
     editingManualStrokes = [];
     activeBrushStroke = null;
   }
@@ -1787,7 +1903,7 @@
 
   if (brushCanvas && typeof brushCanvas.addEventListener === "function") {
     brushCanvas.addEventListener("pointerdown", (e) => {
-      if (!editingQueueItem) return;
+      if (!isBrushEditingActive()) return;
       e.preventDefault();
       if (typeof brushCanvas.setPointerCapture === "function") {
         try {
@@ -1798,7 +1914,7 @@
       addBrushDabAt(getCanvasCoordsFromPointer(e));
     });
     brushCanvas.addEventListener("pointermove", (e) => {
-      if (!activeBrushStroke || !editingQueueItem) return;
+      if (!activeBrushStroke || !isBrushEditingActive()) return;
       e.preventDefault();
       addBrushDabAt(getCanvasCoordsFromPointer(e));
     });
@@ -1814,8 +1930,25 @@
     brushCanvas.addEventListener("pointercancel", finishStroke);
   }
 
+  if (brushReplaceFileBtn && brushReplaceFileInput) {
+    brushReplaceFileBtn.addEventListener("click", () => {
+      if (!isProofsBusy && isBrushEditingActive()) {
+        brushReplaceFileInput.click();
+      }
+    });
+    brushReplaceFileInput.addEventListener("change", () => {
+      const f = brushReplaceFileInput.files && brushReplaceFileInput.files[0];
+      if (f) {
+        loadReplacementFileIntoBrushModal(f);
+      }
+    });
+  }
+
   if (brushItemAutoBlur) {
-    brushItemAutoBlur.addEventListener("change", redrawBrushCanvas);
+    brushItemAutoBlur.addEventListener("change", () => {
+      if (editingPublishedItem) publishedImageDirty = true;
+      redrawBrushCanvas();
+    });
   }
   if (brushUndoBtn) {
     brushUndoBtn.addEventListener("click", () => {
@@ -1834,18 +1967,94 @@
   if (brushCloseBtn) {
     brushCloseBtn.addEventListener("click", closeBrushModal);
   }
-  if (brushApplyBtn) {
-    brushApplyBtn.addEventListener("click", () => {
-      if (!editingQueueItem || !brushCanvas) return;
-      editingQueueItem.autoBlurEnabled = Boolean(brushItemAutoBlur && brushItemAutoBlur.checked);
-      editingQueueItem.manualStrokes = editingManualStrokes.map((s) => s.slice());
-      redrawBrushCanvas();
-      const encoded = encodeCanvasToWebpOrJpeg(brushCanvas);
-      editingQueueItem.dataUrl = encoded.dataUrl;
-      editingQueueItem.approxBytes = encoded.approxBytes;
+  if (brushModal && typeof brushModal.addEventListener === "function") {
+    brushModal.addEventListener("click", (e) => {
+      if (e.target === brushModal && !isProofsBusy) {
+        closeBrushModal();
+      }
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isBrushEditingActive() && !isProofsBusy) {
+      e.preventDefault();
       closeBrushModal();
-      renderStagingQueue();
-      showToast("Đã cập nhật vùng làm mờ cho ảnh này!");
+    }
+  });
+  if (brushApplyBtn) {
+    brushApplyBtn.addEventListener("click", async () => {
+      if (!brushCanvas || isProofsBusy) return;
+
+      if (editingQueueItem) {
+        if (editingReplacedFile) {
+          editingQueueItem.file = editingReplacedFile;
+          editingQueueItem.width = brushCanvas.width;
+          editingQueueItem.height = brushCanvas.height;
+          editingQueueItem.autoRects = editingAutoRects.slice();
+        }
+        if (brushCategorySelect && brushCategorySelect.value) {
+          editingQueueItem.category = brushCategorySelect.value;
+        }
+        editingQueueItem.autoBlurEnabled = Boolean(brushItemAutoBlur && brushItemAutoBlur.checked);
+        editingQueueItem.manualStrokes = editingManualStrokes.map((s) => s.slice());
+        redrawBrushCanvas();
+        const encoded = encodeCanvasToWebpOrJpeg(brushCanvas);
+        editingQueueItem.dataUrl = encoded.dataUrl;
+        editingQueueItem.approxBytes = encoded.approxBytes;
+        closeBrushModal();
+        renderStagingQueue();
+        showToast("Đã cập nhật khu vực & vùng làm mờ cho ảnh trong hàng đợi!");
+        return;
+      }
+
+      if (editingPublishedItem) {
+        const targetId = editingPublishedItem.id;
+        const nextCat =
+          (brushCategorySelect && brushCategorySelect.value) || editingPublishedItem.category || "general";
+        const hasPixelChanges = publishedImageDirty || editingManualStrokes.length > 0;
+        const payload = {
+          action: "update_item",
+          password: adminPassword,
+          id: targetId,
+          category: nextCat
+        };
+        if (hasPixelChanges) {
+          redrawBrushCanvas();
+          const encoded = encodeCanvasToWebpOrJpeg(brushCanvas);
+          payload.dataUrl = encoded.dataUrl;
+          payload.width = brushCanvas.width;
+          payload.height = brushCanvas.height;
+        }
+
+        isProofsBusy = true;
+        brushApplyBtn.disabled = true;
+        try {
+          const resp = await fetch("/api/proofs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const json = await resp.json();
+          if (!resp.ok || !json.ok) {
+            showToast((json && json.error) || "Không lưu được chỉnh sửa ảnh giao dịch.", true);
+            return;
+          }
+          if (json.categoryCounts && typeof json.categoryCounts === "object") {
+            adminCategoryCounts = json.categoryCounts;
+          }
+          closeBrushModal();
+          await loadAdminPublishedProofs(true);
+          showToast(
+            hasPixelChanges
+              ? `Đã cập nhật ảnh mới & khu ${PROOF_ZONE_LABELS[nextCat] || nextCat}!`
+              : `Đã chuyển ảnh sang khu ${PROOF_ZONE_LABELS[nextCat] || nextCat}!`
+          );
+        } catch (_) {
+          showToast("Lỗi kết nối khi lưu chỉnh sửa ảnh giao dịch.", true);
+        } finally {
+          isProofsBusy = false;
+          brushApplyBtn.disabled = false;
+        }
+      }
     });
   }
 
@@ -1885,6 +2094,12 @@
     if (proofsMoveSelectedCat) {
       proofsMoveSelectedCat.style.display = cnt > 0 ? "inline-flex" : "none";
     }
+    if (proofsBulkActionBar) {
+      proofsBulkActionBar.style.display = cnt > 0 ? "flex" : "none";
+    }
+    if (proofsBulkCountLabel) {
+      proofsBulkCountLabel.textContent = `Đang chọn ${cnt} ảnh:`;
+    }
     if (proofsSelectPageBtn) {
       proofsSelectPageBtn.style.display = publishedProofs.length > 0 ? "inline-flex" : "none";
       const allSelected =
@@ -1902,10 +2117,10 @@
         proofsPublishedSub.textContent =
           "Chưa có ảnh giao dịch nào được đăng. Chọn khu vực rồi kéo thả ảnh vào khung phía trên để bắt đầu!";
       } else if (activeAdminPubFilter === "all") {
-        proofsPublishedSub.textContent = `Đang hiển thị ${publishedProofs.length} / ${adminVndFormatter.format(adminProofsTotalItems)} ảnh trên tất cả khu vực.`;
+        proofsPublishedSub.textContent = `Đang hiển thị ${publishedProofs.length} / ${adminVndFormatter.format(adminProofsTotalItems)} ảnh trên tất cả khu vực. Lỡ đăng nhầm khu có thể đổi trực tiếp ở ô Khu ngay dưới từng ảnh.`;
       } else {
         const zoneName = PROOF_ZONE_LABELS[activeAdminPubFilter] || activeAdminPubFilter;
-        proofsPublishedSub.textContent = `Khu ${zoneName}: đang hiển thị ${publishedProofs.length} / ${adminVndFormatter.format(adminProofsFilteredTotal)} ảnh.`;
+        proofsPublishedSub.textContent = `Khu ${zoneName}: đang hiển thị ${publishedProofs.length} / ${adminVndFormatter.format(adminProofsFilteredTotal)} ảnh. Đổi khu ngay dưới từng ảnh nếu thả nhầm.`;
       }
     }
     if (proofsAdminLoadMoreBtn) {
@@ -1918,14 +2133,20 @@
         const catLabel = PROOF_ZONE_SHORT[item.category] || "Chung";
         return `
           <div class="proof-admin-item ${checked ? "is-selected" : ""}" data-pub-id="${escapeAttr(item.id)}">
-            <div class="proof-admin-thumb-wrap">
+            <div class="proof-admin-thumb-wrap is-clickable-thumb" data-open-pub="${escapeAttr(item.id)}" title="Bấm vào ảnh để phóng to kiểm tra rõ chữ, đổi khu hoặc quẹt che thêm">
               <input type="checkbox" class="proof-admin-select-chk" data-chk-proof="${escapeAttr(item.id)}" ${checked ? "checked" : ""} aria-label="Chọn ảnh" />
               <span class="proof-cat-chip">${escapeAttr(catLabel)}</span>
               <img src="${escapeAttr(item.url)}" alt="Ảnh bằng chứng đã đăng" loading="lazy" decoding="async" />
+              <span class="proof-thumb-zoom-hint">Phóng to / Sửa</span>
             </div>
-            <div class="proof-admin-foot">
-              <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="proof-mini-btn" style="text-decoration:none;">Xem rõ ↗</a>
-              <button type="button" class="proof-mini-btn is-del" data-del-proof="${escapeAttr(item.id)}" title="Xóa ảnh này">Xóa</button>
+            <div class="proof-admin-foot" style="flex-direction:column; gap:5px;">
+              <select class="proof-item-cat-sel" data-pub-cat-sel="${escapeAttr(item.id)}" aria-label="Đổi khu vực loại thẻ cho ảnh đã đăng này">
+                ${renderCategorySelectOptions(item.category)}
+              </select>
+              <div style="display:flex; gap:5px; width:100%;">
+                <button type="button" class="proof-mini-btn" data-edit-pub="${escapeAttr(item.id)}">Sửa / Che thêm</button>
+                <button type="button" class="proof-mini-btn is-del" data-del-proof="${escapeAttr(item.id)}" title="Xóa ảnh này">Xóa</button>
+              </div>
             </div>
           </div>
         `;
@@ -1933,6 +2154,9 @@
       .join("");
 
     proofsPublishedGrid.querySelectorAll("[data-chk-proof]").forEach((chk) => {
+      chk.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
       chk.addEventListener("change", () => {
         const id = chk.getAttribute("data-chk-proof");
         if (!id) return;
@@ -1941,6 +2165,46 @@
         const card = chk.closest ? chk.closest(".proof-admin-item") : null;
         if (card && card.classList) card.classList.toggle("is-selected", chk.checked);
         syncSelectedPublishedButtons();
+      });
+    });
+
+    proofsPublishedGrid.querySelectorAll("[data-pub-cat-sel]").forEach((sel) => {
+      sel.addEventListener("change", async () => {
+        const id = sel.getAttribute("data-pub-cat-sel");
+        const nextCat = sel.value;
+        const found = publishedProofs.find((it) => it.id === id);
+        if (!id || !nextCat || !found) return;
+        if (isProofsBusy) {
+          sel.value = found.category || "general";
+          return;
+        }
+        const prevCat = found.category || "general";
+        if (nextCat === prevCat) return;
+        sel.disabled = true;
+        const ok = await movePublishedProofIdsToCategory([id], nextCat, { singleInPlace: true });
+        if (!ok) {
+          sel.value = prevCat;
+        }
+        sel.disabled = false;
+      });
+    });
+
+    const handleOpenPublishedEditor = (id) => {
+      if (!id || isProofsBusy) return;
+      const found = publishedProofs.find((it) => it.id === id);
+      if (found) openBrushModalForPublishedItem(found);
+    };
+
+    proofsPublishedGrid.querySelectorAll("[data-open-pub]").forEach((thumb) => {
+      thumb.addEventListener("click", (e) => {
+        if (e.target && e.target.matches && e.target.matches("[data-chk-proof]")) return;
+        handleOpenPublishedEditor(thumb.getAttribute("data-open-pub"));
+      });
+    });
+
+    proofsPublishedGrid.querySelectorAll("[data-edit-pub]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        handleOpenPublishedEditor(btn.getAttribute("data-edit-pub"));
       });
     });
 
@@ -1987,8 +2251,9 @@
     } catch (_) {}
   }
 
-  async function movePublishedProofIdsToCategory(ids, nextCat) {
-    if (!ids.length || !nextCat || isProofsBusy) return;
+  async function movePublishedProofIdsToCategory(ids, nextCat, options) {
+    if (!ids.length || !nextCat || isProofsBusy) return false;
+    const opts = options || {};
     isProofsBusy = true;
     try {
       const resp = await fetch("/api/proofs", {
@@ -2004,16 +2269,35 @@
       const json = await resp.json();
       if (!resp.ok || !json.ok) {
         showToast((json && json.error) || "Không chuyển được khu vực.", true);
-        return;
+        return false;
       }
       if (json.categoryCounts && typeof json.categoryCounts === "object") {
         adminCategoryCounts = json.categoryCounts;
       }
-      selectedPublishedIds.clear();
-      await loadAdminPublishedProofs(true);
-      showToast(`Đã chuyển ${json.updatedCount || ids.length} ảnh sang khu ${PROOF_ZONE_LABELS[nextCat] || nextCat}!`);
+      if (opts.singleInPlace && ids.length === 1 && activeAdminPubFilter === "all") {
+        const item = publishedProofs.find((it) => it.id === ids[0]);
+        if (item) {
+          item.category = nextCat;
+        }
+        const cardEl = proofsPublishedGrid && proofsPublishedGrid.querySelector(`[data-pub-id="${ids[0]}"]`);
+        const chipEl = cardEl && cardEl.querySelector(".proof-cat-chip");
+        if (chipEl) {
+          chipEl.textContent = PROOF_ZONE_SHORT[nextCat] || "Chung";
+        }
+        syncAdminProofsStatsUI();
+      } else {
+        selectedPublishedIds.clear();
+        await loadAdminPublishedProofs(true);
+      }
+      showToast(
+        ids.length === 1
+          ? `Đã chuyển ảnh sang khu ${PROOF_ZONE_LABELS[nextCat] || nextCat}!`
+          : `Đã chuyển ${json.updatedCount || ids.length} ảnh sang khu ${PROOF_ZONE_LABELS[nextCat] || nextCat}!`
+      );
+      return true;
     } catch (_) {
       showToast("Lỗi kết nối khi đổi khu vực ảnh.", true);
+      return false;
     } finally {
       isProofsBusy = false;
       if (proofsMoveSelectedCat) proofsMoveSelectedCat.value = "";
@@ -2108,6 +2392,24 @@
         return;
       }
       movePublishedProofIdsToCategory(ids, nextCat);
+    });
+  }
+
+  if (proofsBulkActionBar && typeof proofsBulkActionBar.querySelectorAll === "function") {
+    proofsBulkActionBar.querySelectorAll("[data-bulk-move-zone]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextCat = btn.getAttribute("data-bulk-move-zone");
+        const ids = Array.from(selectedPublishedIds);
+        if (!nextCat || !ids.length || isProofsBusy) return;
+        movePublishedProofIdsToCategory(ids, nextCat);
+      });
+    });
+  }
+
+  if (proofsBulkClearSelBtn) {
+    proofsBulkClearSelBtn.addEventListener("click", () => {
+      selectedPublishedIds.clear();
+      renderAdminPublishedProofs();
     });
   }
 
