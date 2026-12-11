@@ -31,14 +31,31 @@
   );
 
   let adminPassword = "";
+  let adminSessionToken = "";
+  let adminCurrentSessionId = "";
+  let adminActiveSessions = [];
+  let adminLoginHistory = [];
+  let activeHistoryFilter = "all";
+  let isSecurityBusy = false;
   let siteData = null;
   let configRevision = null;
   let saveDisabledReason = "";
   let isDirty = false;
   let editVersion = 0;
   let toastTimerId = null;
+  const ADMIN_TOKEN_KEY = "giftcard_admin_token_v1";
   const ADMIN_SESSION_KEY = "giftcard_admin_session_pwd_v1";
   const adminVndFormatter = new Intl.NumberFormat("vi-VN");
+  const adminVnTimeFormatter = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour12: false
+  });
   const adminRateFormatter = new Intl.NumberFormat("vi-VN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -113,6 +130,22 @@
     return parsed !== null ? formatAdminVnd(parsed) : trimmed;
   }
 
+  function getSavedPersistentToken() {
+    try {
+      return window.localStorage ? window.localStorage.getItem(ADMIN_TOKEN_KEY) || "" : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function setSavedPersistentToken(token) {
+    try {
+      if (!window.localStorage) return;
+      if (token) window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
+      else window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+    } catch (_) {}
+  }
+
   function getSavedSessionPassword() {
     try {
       return window.sessionStorage ? window.sessionStorage.getItem(ADMIN_SESSION_KEY) || "" : "";
@@ -129,6 +162,65 @@
     } catch (_) {}
   }
 
+  function isAdminAuthenticated() {
+    return Boolean(adminSessionToken || adminPassword);
+  }
+
+  function buildAdminAuthFields() {
+    if (adminSessionToken) {
+      return { sessionToken: adminSessionToken };
+    }
+    return { password: adminPassword };
+  }
+
+  async function collectClientDeviceMeta() {
+    const nav = (typeof navigator !== "undefined" && navigator) || window.navigator || {};
+    const scr = (typeof screen !== "undefined" && screen) || window.screen || {};
+    let tz = "";
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch (_) {}
+
+    const meta = {
+      platform: String((nav.userAgentData && nav.userAgentData.platform) || nav.platform || ""),
+      platformVersion: "",
+      architecture: "",
+      bitness: "",
+      model: "",
+      screen: scr.width && scr.height ? `${scr.width}x${scr.height}` : "",
+      pixelRatio: Number(window.devicePixelRatio) || 1,
+      cpuCores: Number(nav.hardwareConcurrency) || 0,
+      memoryGb: Number(nav.deviceMemory) || 0,
+      touchPoints: Number(nav.maxTouchPoints) || 0,
+      timezone: tz,
+      language: String(nav.language || "")
+    };
+
+    if (nav.userAgentData && typeof nav.userAgentData.getHighEntropyValues === "function") {
+      try {
+        const hi = await Promise.race([
+          nav.userAgentData.getHighEntropyValues([
+            "platform",
+            "platformVersion",
+            "architecture",
+            "bitness",
+            "model"
+          ]),
+          new Promise((resolve) => setTimeout(() => resolve(null), 350))
+        ]);
+        if (hi && typeof hi === "object") {
+          if (hi.platform) meta.platform = String(hi.platform);
+          if (hi.platformVersion) meta.platformVersion = String(hi.platformVersion);
+          if (hi.architecture) meta.architecture = String(hi.architecture);
+          if (hi.bitness) meta.bitness = String(hi.bitness);
+          if (hi.model) meta.model = String(hi.model);
+        }
+      } catch (_) {}
+    }
+
+    return meta;
+  }
+
   window.__adminPriceTools = {
     formatAdminVnd,
     parseAdminPriceToVnd,
@@ -136,6 +228,7 @@
     parseAdminPoints,
     formatAdminPointsInput,
     computeAdminRateInfo,
+    ADMIN_TOKEN_KEY,
     ADMIN_SESSION_KEY
   };
 
@@ -172,6 +265,20 @@
   const toolLockStatusPill = document.getElementById("tool-lock-status-pill");
   const toolLockedMsgInput = document.getElementById("tool-locked-msg-input");
   let adminToolIsLocked = true;
+
+  // Security & Login History DOM
+  const topSecurityBadge = document.getElementById("top-security-badge");
+  const securityFailedAlert = document.getElementById("security-failed-alert");
+  const securityFailedAlertText = document.getElementById("security-failed-alert-text");
+  const securityFilterFailedJumpBtn = document.getElementById("security-filter-failed-jump-btn");
+  const activeSessionsCountPill = document.getElementById("active-sessions-count-pill");
+  const refreshSecurityBtn = document.getElementById("refresh-security-btn");
+  const revokeOtherSessionsBtn = document.getElementById("revoke-other-sessions-btn");
+  const activeSessionsList = document.getElementById("active-sessions-list");
+  const loginHistorySub = document.getElementById("login-history-sub");
+  const loginHistoryFilters = document.getElementById("login-history-filters");
+  const clearLoginHistoryBtn = document.getElementById("clear-login-history-btn");
+  const loginHistoryList = document.getElementById("login-history-list");
 
   function syncAdminToolLockUI() {
     if (toolModeLockBtn && toolModeLockBtn.classList) {
@@ -653,6 +760,461 @@
     e.returnValue = "";
   });
 
+  function formatVnDateTime(isoStr) {
+    if (!isoStr) return "—";
+    const ts = Date.parse(isoStr);
+    if (!Number.isFinite(ts)) return String(isoStr);
+    return adminVnTimeFormatter.format(new Date(ts));
+  }
+
+  function getDeviceSvgIcon(deviceType) {
+    const dt = String(deviceType || "");
+    if (dt === "Điện thoại") {
+      return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>';
+    }
+    if (dt === "Máy tính bảng") {
+      return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><line x1="12" x2="12.01" y1="18" y2="18"/></svg>';
+    }
+    return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>';
+  }
+
+  function applySecuritySnapshot(json) {
+    if (!json || typeof json !== "object") return;
+    if (typeof json.currentSessionId === "string") {
+      adminCurrentSessionId = json.currentSessionId;
+    }
+    if (Array.isArray(json.sessions)) {
+      adminActiveSessions = json.sessions;
+    }
+    if (Array.isArray(json.history)) {
+      adminLoginHistory = json.history;
+    }
+    renderSecuritySection();
+  }
+
+  function renderSecuritySection() {
+    const sessions = Array.isArray(adminActiveSessions) ? adminActiveSessions : [];
+    const history = Array.isArray(adminLoginHistory) ? adminLoginHistory : [];
+    const otherSessions = sessions.filter(
+      (s) => !s.isCurrent && (!adminCurrentSessionId || s.id !== adminCurrentSessionId)
+    );
+    const failedLogs = history.filter((h) => h.status === "failed");
+
+    if (topSecurityBadge) {
+      if (failedLogs.length > 0) {
+        topSecurityBadge.style.display = "inline-flex";
+        topSecurityBadge.style.background = "rgba(239,68,68,0.22)";
+        topSecurityBadge.style.color = "#fca5a5";
+        topSecurityBadge.textContent = `${failedLogs.length} sai MK`;
+      } else if (sessions.length > 0) {
+        topSecurityBadge.style.display = "inline-flex";
+        topSecurityBadge.style.background = "rgba(255,255,255,0.08)";
+        topSecurityBadge.style.color = "#e2e8f0";
+        topSecurityBadge.textContent = `${sessions.length} máy`;
+      } else {
+        topSecurityBadge.style.display = "none";
+      }
+    }
+
+    if (securityFailedAlert && securityFailedAlertText) {
+      if (failedLogs.length > 0) {
+        const latestFail = failedLogs[0];
+        securityFailedAlert.style.display = "flex";
+        securityFailedAlertText.innerHTML = `<strong>Cảnh báo bảo mật:</strong> Có <strong>${failedLogs.length}</strong> lượt nhập sai mật khẩu Admin trong nhật ký (gần nhất từ IP <strong>${escapeAttr(latestFail.ip)}</strong> • ${escapeAttr(latestFail.deviceSummary || latestFail.os)} lúc ${escapeAttr(formatVnDateTime(latestFail.createdAt))}).`;
+      } else {
+        securityFailedAlert.style.display = "none";
+      }
+    }
+
+    if (activeSessionsCountPill) {
+      activeSessionsCountPill.textContent = `${sessions.length} thiết bị`;
+    }
+
+    if (revokeOtherSessionsBtn) {
+      if (otherSessions.length > 0) {
+        revokeOtherSessionsBtn.disabled = isSecurityBusy;
+        revokeOtherSessionsBtn.textContent = `Đăng xuất khỏi ${otherSessions.length} thiết bị khác (trừ máy này)`;
+      } else {
+        revokeOtherSessionsBtn.disabled = true;
+        revokeOtherSessionsBtn.textContent = "Không có thiết bị khác đang đăng nhập";
+      }
+    }
+
+    if (activeSessionsList) {
+      if (sessions.length === 0) {
+        activeSessionsList.innerHTML =
+          '<div style="font-size:13px; color:var(--muted); padding:8px 4px;">Chưa ghi nhận phiên cố định nào.</div>';
+      } else {
+        activeSessionsList.innerHTML = sessions
+          .map((s) => {
+            const isCurrent = Boolean(s.isCurrent || (adminCurrentSessionId && s.id === adminCurrentSessionId));
+            const titleText = s.deviceSummary || `${s.os || "Thiết bị"} • ${s.browser || "Trình duyệt"}`;
+            const specsText = s.specs ? ` • ${escapeAttr(s.specs)}` : "";
+            return `
+              <div class="sec-session-card ${isCurrent ? "is-current-device" : ""}">
+                <div class="sec-device-main">
+                  <div class="sec-device-icon">${getDeviceSvgIcon(s.deviceType)}</div>
+                  <div class="sec-device-body">
+                    <div class="sec-device-title-row">
+                      <span class="sec-device-name">${escapeAttr(titleText)}</span>
+                      <span class="sec-pill">${escapeAttr(s.deviceType || "Thiết bị")}</span>
+                      ${
+                        isCurrent
+                          ? '<span class="sec-pill is-current">● Thiết bị đang sử dụng</span>'
+                          : '<span class="sec-pill is-active">Đang giữ phiên đăng nhập</span>'
+                      }
+                    </div>
+                    <div class="sec-meta-line">
+                      <span class="sec-ip-chip" title="Địa chỉ IP đăng nhập">IP: ${escapeAttr(s.ip || "Không rõ")}</span>
+                      <span>${specsText}</span>
+                    </div>
+                    <div class="sec-time-line">
+                      Đăng nhập lúc: ${escapeAttr(formatVnDateTime(s.createdAt))} • Hoạt động gần nhất: ${escapeAttr(formatVnDateTime(s.lastSeenAt))}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  ${
+                    isCurrent
+                      ? '<span style="font-size:12px; color:#86efac; font-weight:700;">Máy hiện tại</span>'
+                      : `<button type="button" class="btn btn-danger-soft" data-revoke-session="${escapeAttr(s.id)}" style="padding:6px 11px; font-size:12px;">Đá đăng xuất</button>`
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        activeSessionsList.querySelectorAll("[data-revoke-session]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-revoke-session");
+            if (!targetId || isSecurityBusy) return;
+            if (!window.confirm("Đăng xuất thiết bị này từ xa? Thiết bị đó sẽ phải nhập lại mật khẩu nếu muốn vào Admin.")) {
+              return;
+            }
+            revokeSingleSessionById(targetId);
+          });
+        });
+      }
+    }
+
+    if (loginHistoryFilters && typeof loginHistoryFilters.querySelectorAll === "function") {
+      loginHistoryFilters.querySelectorAll("[data-hist-filter]").forEach((btn) => {
+        const key = btn.getAttribute("data-hist-filter") || "all";
+        btn.classList.toggle("active", key === activeHistoryFilter);
+      });
+    }
+
+    const filteredHistory = history.filter((h) => {
+      if (activeHistoryFilter === "success") return h.status === "success";
+      if (activeHistoryFilter === "failed") return h.status === "failed";
+      return true;
+    });
+
+    if (loginHistorySub) {
+      loginHistorySub.textContent =
+        history.length === 0
+          ? "Chưa có bản ghi lịch sử đăng nhập nào."
+          : `Đang hiển thị ${filteredHistory.length} / ${history.length} lượt truy cập gần nhất (${failedLogs.length} lượt nhập sai mật khẩu).`;
+    }
+
+    if (loginHistoryList) {
+      if (filteredHistory.length === 0) {
+        loginHistoryList.innerHTML =
+          '<div style="font-size:13px; color:var(--muted); padding:8px 4px;">Không có bản ghi nào trong bộ lọc này.</div>';
+      } else {
+        loginHistoryList.innerHTML = filteredHistory
+          .map((h) => {
+            const isFailed = h.status === "failed";
+            const titleText = h.deviceSummary || `${h.os || "Thiết bị"} • ${h.browser || "Trình duyệt"}`;
+            let sessionStateBadge = "";
+            if (!isFailed) {
+              if (h.isCurrentSession) {
+                sessionStateBadge = '<span class="sec-pill is-current">Thiết bị này</span>';
+              } else if (h.isActiveSession) {
+                sessionStateBadge = '<span class="sec-pill is-active">Phiên đang mở</span>';
+              } else if (h.revokeReason === "kicked" || h.revokeReason === "kicked_others") {
+                sessionStateBadge = '<span class="sec-pill is-ended">Đã đá đăng xuất</span>';
+              } else if (h.revokeReason === "self_logout") {
+                sessionStateBadge = '<span class="sec-pill is-ended">Đã tự đăng xuất</span>';
+              } else {
+                sessionStateBadge = '<span class="sec-pill is-ended">Phiên đã đóng</span>';
+              }
+            }
+            return `
+              <div class="sec-history-row ${isFailed ? "is-failed" : ""}">
+                <div style="min-width:0; flex:1 1 320px;">
+                  <div class="sec-device-title-row">
+                    ${
+                      isFailed
+                        ? '<span class="sec-pill is-failed">✕ Nhập sai mật khẩu</span>'
+                        : '<span class="sec-pill is-current">✓ Đăng nhập thành công</span>'
+                    }
+                    ${sessionStateBadge}
+                    <span class="sec-ip-chip">IP: ${escapeAttr(h.ip || "Không rõ")}</span>
+                    <span class="sec-pill">${escapeAttr(h.deviceType || "Thiết bị")}</span>
+                  </div>
+                  <div class="sec-meta-line" style="margin-top:4px;">
+                    <strong style="color:#f1f5f9;">${escapeAttr(titleText)}</strong>
+                    ${h.specs ? `<span>• ${escapeAttr(h.specs)}</span>` : ""}
+                  </div>
+                </div>
+                <div class="sec-time-line" style="text-align:right; white-space:nowrap;">
+                  <div>${escapeAttr(formatVnDateTime(h.createdAt))}</div>
+                  ${
+                    h.revokedAt
+                      ? `<div style="margin-top:2px; color:#94a3b8;">Thoát: ${escapeAttr(formatVnDateTime(h.revokedAt))}</div>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+  }
+
+  function handleSessionUnauthorized(errorMsg) {
+    adminSessionToken = "";
+    adminPassword = "";
+    adminCurrentSessionId = "";
+    setSavedPersistentToken("");
+    setSavedSessionPassword("");
+    if (!isDirty) {
+      dashboard.style.display = "none";
+      loginScreen.style.display = "flex";
+      loginError.textContent =
+        errorMsg || "Phiên đăng nhập trên thiết bị này đã hết hiệu lực hoặc được đăng xuất từ thiết bị khác.";
+      loginError.style.display = "block";
+    } else {
+      showToast(
+        errorMsg || "Phiên đăng nhập đã hết hiệu lực. Hãy sao chép nội dung đang sửa rồi đăng nhập lại.",
+        true
+      );
+    }
+  }
+
+  async function refreshSecuritySessions(silent) {
+    if (!isAdminAuthenticated() || isSecurityBusy) return;
+    isSecurityBusy = true;
+    try {
+      const clientMeta = await collectClientDeviceMeta();
+      const resp = await fetch("/api/admin-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "session",
+          ...buildAdminAuthFields(),
+          clientMeta
+        })
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) {
+        if (resp.status === 401) handleSessionUnauthorized(json && json.error);
+        else if (!silent) showToast((json && json.error) || "Không tải được danh sách phiên.", true);
+        return;
+      }
+      applySecuritySnapshot(json);
+      if (!silent) showToast("Đã cập nhật danh sách phiên & lịch sử đăng nhập!");
+    } catch (_) {
+      if (!silent) showToast("Lỗi kết nối khi tải lịch sử đăng nhập.", true);
+    } finally {
+      isSecurityBusy = false;
+      renderSecuritySection();
+    }
+  }
+
+  async function revokeSingleSessionById(targetSessionId) {
+    if (!targetSessionId || isSecurityBusy) return;
+    isSecurityBusy = true;
+    renderSecuritySection();
+    try {
+      const resp = await fetch("/api/admin-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "revoke_session",
+          ...buildAdminAuthFields(),
+          targetSessionId
+        })
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) {
+        if (resp.status === 401) handleSessionUnauthorized(json && json.error);
+        else showToast((json && json.error) || "Không đá được phiên đăng nhập này.", true);
+        return;
+      }
+      applySecuritySnapshot(json);
+      showToast("Đã đá đăng xuất thiết bị đó khỏi trang quản trị!");
+    } catch (_) {
+      showToast("Lỗi kết nối khi thu hồi phiên thiết bị.", true);
+    } finally {
+      isSecurityBusy = false;
+      renderSecuritySection();
+    }
+  }
+
+  async function revokeAllOtherSessions() {
+    if (isSecurityBusy) return;
+    isSecurityBusy = true;
+    if (revokeOtherSessionsBtn) revokeOtherSessionsBtn.disabled = true;
+    try {
+      const resp = await fetch("/api/admin-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "revoke_others",
+          ...buildAdminAuthFields()
+        })
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) {
+        if (resp.status === 401) handleSessionUnauthorized(json && json.error);
+        else showToast((json && json.error) || "Không đăng xuất được các thiết bị khác.", true);
+        return;
+      }
+      applySecuritySnapshot(json);
+      showToast(
+        `Đã đăng xuất ${json.revokedCount || 0} phiên/thiết bị khác — chỉ giữ lại thiết bị đang sử dụng!`
+      );
+    } catch (_) {
+      showToast("Lỗi kết nối khi đăng xuất các thiết bị khác.", true);
+    } finally {
+      isSecurityBusy = false;
+      renderSecuritySection();
+    }
+  }
+
+  async function clearOldLoginHistory() {
+    if (isSecurityBusy) return;
+    if (!window.confirm("Xóa các dòng nhật ký lịch sử cũ & lượt nhập sai mật khẩu (vẫn giữ lại phiên đang đăng nhập)?")) {
+      return;
+    }
+    isSecurityBusy = true;
+    try {
+      const resp = await fetch("/api/admin-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "clear_history",
+          ...buildAdminAuthFields()
+        })
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) {
+        if (resp.status === 401) handleSessionUnauthorized(json && json.error);
+        else showToast((json && json.error) || "Không xóa được nhật ký cũ.", true);
+        return;
+      }
+      applySecuritySnapshot(json);
+      showToast(`Đã dọn ${json.clearedCount || 0} bản ghi lịch sử cũ.`);
+    } catch (_) {
+      showToast("Lỗi kết nối khi dọn lịch sử đăng nhập.", true);
+    } finally {
+      isSecurityBusy = false;
+      renderSecuritySection();
+    }
+  }
+
+  if (refreshSecurityBtn) {
+    refreshSecurityBtn.addEventListener("click", () => refreshSecuritySessions(false));
+  }
+  if (revokeOtherSessionsBtn) {
+    revokeOtherSessionsBtn.addEventListener("click", () => {
+      if (isSecurityBusy) return;
+      if (!window.confirm("Đăng xuất khỏi tất cả các phiên và thiết bị khác (chỉ giữ lại thiết bị đang sử dụng)?")) {
+        return;
+      }
+      revokeAllOtherSessions();
+    });
+  }
+  if (clearLoginHistoryBtn) {
+    clearLoginHistoryBtn.addEventListener("click", clearOldLoginHistory);
+  }
+  if (loginHistoryFilters && typeof loginHistoryFilters.querySelectorAll === "function") {
+    loginHistoryFilters.querySelectorAll("[data-hist-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeHistoryFilter = btn.getAttribute("data-hist-filter") || "all";
+        renderSecuritySection();
+      });
+    });
+  }
+  if (securityFilterFailedJumpBtn) {
+    securityFilterFailedJumpBtn.addEventListener("click", () => {
+      activeHistoryFilter = "failed";
+      renderSecuritySection();
+      if (loginHistoryList && typeof loginHistoryList.scrollIntoView === "function") {
+        loginHistoryList.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  }
+
+  async function enterDashboardAfterAuth(json) {
+    loginScreen.style.display = "none";
+    dashboard.style.display = "block";
+    applySecuritySnapshot(json);
+    cardsEditorGrid.innerHTML = Array.from({ length: 4 })
+      .map(
+        () => `
+          <div class="card-editor-box" aria-hidden="true">
+            <div class="admin-sk-line" style="width:55%; height:18px;"></div>
+            <div class="admin-sk-line" style="width:80%;"></div>
+            <div class="admin-sk-line" style="width:100%; height:38px;"></div>
+          </div>
+        `
+      )
+      .join("");
+
+    await loadLatestConfig();
+    const missingToken = json && json.mode === "missing-github-token";
+    missingTokenWarning.style.display = missingToken ? "block" : "none";
+    saveDisabledReason = missingToken
+      ? "Cần cấu hình GITHUB_TOKEN trên Vercel để lưu."
+      : configRevision
+        ? ""
+        : "Chưa tải được cấu hình mới nhất. Hãy tải lại trang quản trị trước khi sửa.";
+    saveAllBtn.disabled = Boolean(saveDisabledReason);
+    populateFormFromData();
+    loadAdminPublishedProofs(true);
+  }
+
+  async function restorePersistentAdminSession(token) {
+    const submitLabelEl = loginSubmitBtn && loginSubmitBtn.querySelector("span");
+    const defaultBtnLabel = "Đăng nhập Quản trị";
+
+    loginError.style.display = "none";
+    loginSubmitBtn.disabled = true;
+    if (submitLabelEl) {
+      submitLabelEl.textContent = "Đang tự mở phiên quản trị đã lưu...";
+    }
+
+    try {
+      const clientMeta = await collectClientDeviceMeta();
+      const resp = await fetch("/api/admin-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "session", sessionToken: token, clientMeta })
+      });
+      const json = await resp.json();
+      if (!resp.ok || !json.ok) {
+        setSavedPersistentToken("");
+        setSavedSessionPassword("");
+        return false;
+      }
+      adminSessionToken = token;
+      await enterDashboardAfterAuth(json);
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      loginSubmitBtn.disabled = false;
+      if (submitLabelEl) {
+        submitLabelEl.textContent = defaultBtnLabel;
+      }
+    }
+  }
+
   async function authenticateAndOpenDashboard(pwd, options) {
     const silentOnFail = Boolean(options && options.silentOnFail);
     const submitLabelEl = loginSubmitBtn && loginSubmitBtn.querySelector("span");
@@ -665,50 +1227,43 @@
     }
 
     try {
-      const resp = await fetch("/api/config", {
+      const clientMeta = await collectClientDeviceMeta();
+      const resp = await fetch("/api/admin-auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "verify", password: pwd })
+        body: JSON.stringify({ action: "login", password: pwd, clientMeta })
       });
       const json = await resp.json();
       if (!resp.ok || !json.ok) {
+        setSavedPersistentToken("");
         setSavedSessionPassword("");
         if (!silentOnFail) {
-          loginError.textContent = json.error || "Đăng nhập thất bại!";
+          loginError.textContent = (json && json.error) || "Đăng nhập thất bại!";
           loginError.style.display = "block";
         }
         return false;
       }
 
-      adminPassword = pwd;
-      setSavedSessionPassword(pwd);
-      loginScreen.style.display = "none";
-      dashboard.style.display = "block";
-      cardsEditorGrid.innerHTML = Array.from({ length: 4 })
-        .map(
-          () => `
-          <div class="card-editor-box" aria-hidden="true">
-            <div class="admin-sk-line" style="width:55%; height:18px;"></div>
-            <div class="admin-sk-line" style="width:80%;"></div>
-            <div class="admin-sk-line" style="width:100%; height:38px;"></div>
-          </div>
-        `
-        )
-        .join("");
+      if (json.sessionToken) {
+        adminSessionToken = json.sessionToken;
+        setSavedPersistentToken(json.sessionToken);
+        if (window.localStorage) {
+          adminPassword = "";
+          setSavedSessionPassword("");
+        } else {
+          adminPassword = pwd;
+          setSavedSessionPassword(pwd);
+        }
+      } else {
+        adminPassword = pwd;
+        setSavedSessionPassword(pwd);
+      }
 
-      await loadLatestConfig();
-      const missingToken = json.mode === "missing-github-token";
-      missingTokenWarning.style.display = missingToken ? "block" : "none";
-      saveDisabledReason = missingToken
-        ? "Cần cấu hình GITHUB_TOKEN trên Vercel để lưu."
-        : configRevision ? "" : "Chưa tải được cấu hình mới nhất. Hãy tải lại trang quản trị trước khi sửa.";
-      saveAllBtn.disabled = Boolean(saveDisabledReason);
-      populateFormFromData();
-      loadAdminPublishedProofs(true);
+      await enterDashboardAfterAuth(json);
       return true;
     } catch (_) {
       if (!silentOnFail) {
-        loginError.textContent = "Không kết nối được API (/api/config). Hãy chạy qua server hoặc Vercel.";
+        loginError.textContent = "Không kết nối được API (/api/admin-auth). Hãy chạy qua server hoặc Vercel.";
         loginError.style.display = "block";
       }
       return false;
@@ -729,8 +1284,21 @@
     if (isDirty && !window.confirm("Bạn đang có thay đổi chưa lưu. Bạn có chắc muốn đăng xuất không?")) {
       return;
     }
+    const logoutAuthFields = buildAdminAuthFields();
+    if (adminSessionToken) {
+      fetch("/api/admin-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout", ...logoutAuthFields })
+      }).catch(() => {});
+    }
     setDirtyState(false);
     adminPassword = "";
+    adminSessionToken = "";
+    adminCurrentSessionId = "";
+    adminActiveSessions = [];
+    adminLoginHistory = [];
+    setSavedPersistentToken("");
     setSavedSessionPassword("");
     passwordInput.value = "";
     dashboard.style.display = "none";
@@ -758,17 +1326,17 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "save",
-          password: adminPassword,
+          ...buildAdminAuthFields(),
           revision: configRevision,
           data: siteData
         })
       });
       const json = await resp.json();
       if (!resp.ok || !json.ok) {
-        if (resp.status === 401) {
-          setSavedSessionPassword("");
-        }
         const message = json.error || "Lỗi khi lưu cấu hình!";
+        if (resp.status === 401) {
+          handleSessionUnauthorized(message);
+        }
         setSaveHint(message, "#fca5a5");
         showToast(message, true);
       } else {
@@ -2013,7 +2581,7 @@
         const hasPixelChanges = publishedImageDirty || editingManualStrokes.length > 0;
         const payload = {
           action: "update_item",
-          password: adminPassword,
+          ...buildAdminAuthFields(),
           id: targetId,
           category: nextCat
         };
@@ -2035,7 +2603,12 @@
           });
           const json = await resp.json();
           if (!resp.ok || !json.ok) {
-            showToast((json && json.error) || "Không lưu được chỉnh sửa ảnh giao dịch.", true);
+            if (resp.status === 401) {
+              closeBrushModal();
+              handleSessionUnauthorized(json && json.error);
+            } else {
+              showToast((json && json.error) || "Không lưu được chỉnh sửa ảnh giao dịch.", true);
+            }
             return;
           }
           if (json.categoryCounts && typeof json.categoryCounts === "object") {
@@ -2261,14 +2834,15 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "update_category",
-          password: adminPassword,
+          ...buildAdminAuthFields(),
           ids,
           category: nextCat
         })
       });
       const json = await resp.json();
       if (!resp.ok || !json.ok) {
-        showToast((json && json.error) || "Không chuyển được khu vực.", true);
+        if (resp.status === 401) handleSessionUnauthorized(json && json.error);
+        else showToast((json && json.error) || "Không chuyển được khu vực.", true);
         return false;
       }
       if (json.categoryCounts && typeof json.categoryCounts === "object") {
@@ -2313,13 +2887,14 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "delete",
-          password: adminPassword,
+          ...buildAdminAuthFields(),
           ids
         })
       });
       const json = await resp.json();
       if (!resp.ok || !json.ok) {
-        showToast((json && json.error) || "Không xóa được ảnh.", true);
+        if (resp.status === 401) handleSessionUnauthorized(json && json.error);
+        else showToast((json && json.error) || "Không xóa được ảnh.", true);
         return;
       }
       const removedSet = new Set(ids);
@@ -2446,7 +3021,7 @@
 
   // Hỗ trợ Ctrl + V dán trực tiếp ảnh vừa chụp vào trang Admin
   document.addEventListener("paste", (e) => {
-    if (!adminPassword || isProofsBusy) return;
+    if (!isAdminAuthenticated() || isProofsBusy) return;
     const tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : "";
     if (tag === "INPUT" || tag === "TEXTAREA") return;
     const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
@@ -2489,7 +3064,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action: "upload",
-              password: adminPassword,
+              ...buildAdminAuthFields(),
               items: chunk.map((it) => ({
                 dataUrl: it.dataUrl,
                 category: it.category || currentUploadZone,
@@ -2500,6 +3075,9 @@
           });
           const json = await resp.json();
           if (!resp.ok || !json.ok) {
+            if (resp.status === 401) {
+              handleSessionUnauthorized(json && json.error);
+            }
             throw new Error((json && json.error) || "Lỗi khi tải lô ảnh lên máy chủ.");
           }
           stagingQueue.splice(0, chunk.length);
@@ -2571,13 +3149,14 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "settings",
-            password: adminPassword,
+            ...buildAdminAuthFields(),
             baseCount: val
           })
         });
         const json = await resp.json();
         if (!resp.ok || !json.ok) {
-          showToast((json && json.error) || "Không lưu được bộ đếm.", true);
+          if (resp.status === 401) handleSessionUnauthorized(json && json.error);
+          else showToast((json && json.error) || "Không lưu được bộ đếm.", true);
           return;
         }
         adminProofsTotalItems = Number(json.totalItems) || 0;
@@ -2593,8 +3172,11 @@
     });
   }
 
+  const savedPersistentToken = getSavedPersistentToken();
   const savedSessionPwd = getSavedSessionPassword();
-  if (savedSessionPwd) {
+  if (savedPersistentToken) {
+    restorePersistentAdminSession(savedPersistentToken);
+  } else if (savedSessionPwd) {
     authenticateAndOpenDashboard(savedSessionPwd, { silentOnFail: true });
   }
 })();

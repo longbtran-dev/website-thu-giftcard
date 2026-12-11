@@ -1,5 +1,13 @@
 # Nhật Ký Thay Đổi Dự Án (`CHANGELOG.md`)
 
+## [2026-12-11] — Đăng Nhập `/admin` 1 Lần Cố Định, Xem Lịch Sử Truy Cập (IP & Thông Số Máy) & Đăng Xuất Khỏi Các Thiết Bị Khác
+- **Đăng nhập 1 lần cố định trên thiết bị (`api/admin-auth.js`, `api/config.js`, `api/proofs.js`, `server.js`, `admin.js`):**
+  - Cấp khóa phiên ngẫu nhiên 256-bit (`adm_...`) lưu cố định trong `localStorage` kèm `HttpOnly` cookie để các lần mở `/admin` sau tự động vào thẳng bảng quản trị (kể cả khi tắt trình duyệt hay khởi động lại máy), không lưu mật khẩu gốc trên trình duyệt, chỉ lưu bản băm `SHA-256` trong volume bền vững `proofs-data/admin-auth.json` và tự động hủy mọi phiên cũ nếu chủ shop đổi `ADMIN_PASSWORD`.
+- **Quản lý các thiết bị đang giữ phiên & Đăng xuất mọi thiết bị khác trừ máy đang dùng (`admin.html`, `admin.js`, `api/admin-auth.js`, `tests/admin-auth.test.js`):**
+  - Bổ sung mục **5. Bảo Mật Phiên Đăng Nhập & Lịch Sử Truy Cập** (kèm nút nhảy nhanh + huy hiệu cảnh báo trên thanh đỉnh trang): liệt kê toàn bộ thiết bị đang giữ phiên đăng nhập (đánh dấu rõ `● Thiết bị đang sử dụng`), hỗ trợ nút **`Đá đăng xuất`** từng máy lẻ và nút 1 chạm **`Đăng xuất khỏi các thiết bị khác (trừ máy này)`** (`action: "revoke_others"`).
+- **Nhật ký lịch sử đăng nhập chi tiết IP & Thông số phần cứng (cả Thành công lẫn Sai mật khẩu):**
+  - Ghi lại thời gian chuẩn giờ Việt Nam, địa chỉ IP thực chống giả mạo qua Reverse Proxy Caddy, cùng thông số máy đăng nhập (Hệ điều hành `Windows 11` / `iOS` / `Android` model, trình duyệt, loại thiết bị, độ phân giải màn hình, kiến trúc & số luồng CPU, RAM, múi giờ) cho cả lượt vào thành công lẫn các lượt dò sai mật khẩu (kèm dải cảnh báo bảo mật đỏ, bộ lọc `Tất cả / Thành công / Sai mật khẩu` và nút xóa nhật ký cũ).
+
 ## [2026-12-10] — Bổ Sung Chỉnh Sửa Trực Tiếp Ảnh Bill Đã Đăng Trong `/admin` (Đổi Khu 1 Chạm, Phóng To Kiểm Tra, Quẹt Che Thêm & Đổi Ảnh Khác)
 - **Đổi khu vực 1 chạm ngay dưới từng ảnh bill đã đăng & thanh chuyển khu hàng loạt (`admin.html`, `admin.js`):**
   - Gắn trực tiếp menu chọn **`Khu: Jollibee / GrabMart / Overwatch / Roblox / Chung`** (`[data-pub-cat-sel]`) ngay dưới chân mỗi tấm bill trong danh sách *Ảnh đã đăng trên Website*, giúp chủ shop chuyển ngay bill bị thả nhầm khu (ví dụ nhầm bill Overwatch sang khu Roblox) chỉ bằng 1 cú click mà không phải xóa ảnh đăng lại.

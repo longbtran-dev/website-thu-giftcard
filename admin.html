@@ -1055,6 +1055,244 @@
       background: #0c0e14;
     }
 
+    /* SECURITY SESSIONS & LOGIN HISTORY */
+    .sec-alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(239, 68, 68, 0.11);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #fecaca;
+      padding: 11px 14px;
+      border-radius: 11px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .sec-alert-banner strong {
+      color: #fca5a5;
+    }
+    .sec-panel-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
+    }
+    .sec-panel-block:last-child {
+      margin-bottom: 0;
+    }
+    .sec-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-panel-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-revoke-others {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 7px 13px;
+      font-size: 12.8px;
+      font-weight: 700;
+    }
+    .btn-revoke-others:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.24);
+      color: #ffffff;
+    }
+    .btn-revoke-others:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: none;
+    }
+    .sec-sessions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sec-session-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #0d0f14;
+      border: 1px solid var(--border);
+    }
+    .sec-session-card.is-current-device {
+      background: rgba(46, 189, 107, 0.06);
+      border-color: rgba(46, 189, 107, 0.38);
+    }
+    .sec-device-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+    .sec-device-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: #161922;
+      border: 1px solid var(--border-strong);
+      color: #38bdf8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sec-session-card.is-current-device .sec-device-icon {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.35);
+      background: rgba(46, 189, 107, 0.12);
+    }
+    .sec-device-body {
+      min-width: 0;
+      flex: 1;
+    }
+    .sec-device-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+    .sec-device-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .sec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11.2px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .sec-pill.is-current {
+      background: rgba(46, 189, 107, 0.16);
+      border-color: rgba(46, 189, 107, 0.45);
+      color: #86efac;
+    }
+    .sec-pill.is-active {
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(56, 189, 248, 0.36);
+      color: #bae6fd;
+    }
+    .sec-pill.is-failed {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .sec-pill.is-ended {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #94a3b8;
+    }
+    .sec-ip-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #171b24;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      user-select: all;
+    }
+    .sec-meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 12.2px;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+    }
+    .sec-time-line {
+      font-size: 11.8px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .sec-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .sec-history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 9px;
+      background: #0c0e13;
+      border: 1px solid var(--border);
+      border-left: 3px solid #2ebd6b;
+    }
+    .sec-history-row.is-failed {
+      background: rgba(239, 68, 68, 0.055);
+      border-color: rgba(239, 68, 68, 0.26);
+      border-left: 3px solid #ef4444;
+    }
+    .sec-filter-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sec-filter-btn {
+      background: #161922;
+      color: #94a3b8;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sec-filter-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .login-persist-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(46, 189, 107, 0.09);
+      border: 1px solid rgba(46, 189, 107, 0.28);
+      color: #bbf7d0;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
     @media (max-width: 800px) {
       .grid-2 { grid-template-columns: 1fr; }
       .sticky-save-inner { flex-direction: column; align-items: stretch; }
@@ -1084,6 +1322,10 @@
       <label class="field-label" for="admin-password-input">Mật khẩu Admin</label>
       <input type="password" id="admin-password-input" class="text-input" placeholder="Nhập mật khẩu quản trị..." required autocomplete="current-password" />
 
+      <div class="login-persist-note">
+        <strong>Đăng nhập 1 lần:</strong> Sau khi xác thực, thiết bị này sẽ được ghi nhớ cố định cho những lần mở sau cho tới khi bạn bấm <strong>Đăng xuất</strong>.
+      </div>
+
       <div id="login-error" class="error-msg"></div>
 
       <button type="submit" id="login-submit-btn" class="btn btn-primary">
@@ -1105,6 +1347,10 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <a href="#proofs-admin-section" class="btn btn-outline" style="border-color:rgba(56,189,248,0.4); color:#38bdf8;">Đăng Ảnh Giao Dịch ↓</a>
+          <a href="#security-admin-section" id="top-security-jump-btn" class="btn btn-outline" style="border-color:rgba(74,222,128,0.35); color:#86efac;">
+            <span>Bảo Mật & Lịch Sử ↓</span>
+            <span id="top-security-badge" class="proof-zone-count" style="display:none;"></span>
+          </a>
           <a href="/" target="_blank" class="btn btn-outline">Xem Trang Chủ ↗</a>
           <button type="button" id="logout-btn" class="btn btn-outline">Đăng xuất</button>
         </div>
@@ -1408,6 +1654,61 @@
           <div style="text-align:center; margin-top:14px;">
             <button type="button" id="proofs-admin-load-more-btn" class="btn btn-outline" style="display:none;">Tải thêm ảnh cũ hơn ↓</button>
           </div>
+        </div>
+      </section>
+
+      <!-- 5. BẢO MẬT PHIÊN ĐĂNG NHẬP 1 LẦN & LỊCH SỬ TRUY CẬP (IP + THÔNG SỐ MÁY) -->
+      <section class="admin-section" id="security-admin-section">
+        <div class="admin-section-title">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>5. Bảo Mật Phiên Đăng Nhập & Lịch Sử Truy Cập (IP & Thông Số Máy)</span>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:13px; line-height:1.55;">
+          Mỗi thiết bị đã đăng nhập đúng mật khẩu sẽ được cấp khóa phiên riêng để <strong>tự động vào thẳng Admin ở các lần mở sau</strong>. Tại đây bạn kiểm tra được toàn bộ <strong>IP, thông số máy đăng nhập, các lượt nhập sai mật khẩu</strong> và đá đăng xuất mọi thiết bị khác từ xa.
+        </p>
+
+        <div id="security-failed-alert" class="sec-alert-banner" role="alert">
+          <span id="security-failed-alert-text"></span>
+          <button type="button" id="security-filter-failed-jump-btn" class="btn btn-danger-soft" style="padding:5px 10px; font-size:12px;">Xem các lượt sai mật khẩu</button>
+        </div>
+
+        <!-- KHỐI A: CÁC THIẾT BỊ ĐANG GIỮ PHIÊN ĐĂNG NHẬP -->
+        <div class="sec-panel-block">
+          <div class="sec-panel-head">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:14.5px; color:#f8fafc;">Các phiên & thiết bị đang giữ quyền đăng nhập</strong>
+                <span id="active-sessions-count-pill" class="sec-pill is-active">1 thiết bị</span>
+              </div>
+              <span style="display:block; font-size:12px; color:var(--muted); margin-top:3px;">Thiết bị bị đăng xuất khỏi danh sách này sẽ bắt buộc phải nhập lại mật khẩu Admin ở lần mở tiếp theo.</span>
+            </div>
+            <div class="sec-panel-actions">
+              <button type="button" id="refresh-security-btn" class="btn btn-outline" style="padding:7px 11px; font-size:12.5px;">Làm mới</button>
+              <button type="button" id="revoke-other-sessions-btn" class="btn btn-revoke-others" disabled>
+                Đăng xuất khỏi các thiết bị khác (trừ máy này)
+              </button>
+            </div>
+          </div>
+          <div id="active-sessions-list" class="sec-sessions-list"></div>
+        </div>
+
+        <!-- KHỐI B: NHẬT KÝ LỊCH SỬ ĐĂNG NHẬP (THÀNH CÔNG + SAI MẬT KHẨU) -->
+        <div class="sec-panel-block">
+          <div class="sec-panel-head">
+            <div>
+              <strong style="font-size:14.5px; color:#e2e8f0;">Nhật ký lịch sử đăng nhập (IP & Thông số thiết bị)</strong>
+              <span id="login-history-sub" style="display:block; font-size:12px; color:var(--muted); margin-top:3px;">Đang tải lịch sử truy cập...</span>
+            </div>
+            <div class="sec-panel-actions">
+              <div class="sec-filter-pills" id="login-history-filters">
+                <button type="button" class="sec-filter-btn active" data-hist-filter="all">Tất cả</button>
+                <button type="button" class="sec-filter-btn" data-hist-filter="success">Thành công</button>
+                <button type="button" class="sec-filter-btn" data-hist-filter="failed">Sai mật khẩu</button>
+              </div>
+              <button type="button" id="clear-login-history-btn" class="btn btn-outline" style="padding:6px 10px; font-size:12px;">Xóa nhật ký cũ</button>
+            </div>
+          </div>
+          <div id="login-history-list" class="sec-history-list"></div>
         </div>
       </section>
     </main>

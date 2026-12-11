@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const apiConfigHandler = require("./api/config");
 const apiProofsHandler = require("./api/proofs");
+const apiAdminAuthHandler = require("./api/admin-auth");
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "127.0.0.1";
@@ -87,9 +88,14 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (cleanUrl === "/api/config" || cleanUrl === "/api/proofs") {
+  if (cleanUrl === "/api/config" || cleanUrl === "/api/proofs" || cleanUrl === "/api/admin-auth") {
     const isProofsApi = cleanUrl === "/api/proofs";
-    const apiHandler = isProofsApi ? apiProofsHandler : apiConfigHandler;
+    const apiHandler =
+      cleanUrl === "/api/admin-auth"
+        ? apiAdminAuthHandler
+        : isProofsApi
+          ? apiProofsHandler
+          : apiConfigHandler;
     const maxBytes = isProofsApi ? MAX_PROOFS_BODY_BYTES : MAX_BODY_BYTES;
     enhanceResponse(res);
     if (req.method === "POST") {

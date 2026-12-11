@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { verifyAdminRequest } = require("./admin-auth");
 
 const INDEX_FILE_NAME = "proofs.json";
 const MAX_BATCH_ITEMS = 15;
@@ -270,11 +271,13 @@ async function handler(req, res) {
         });
       }
 
-      if (!safeComparePassword(body.password, adminPassword)) {
+      const authCheck = verifyAdminRequest(req, body, adminPassword);
+      if (!authCheck.ok) {
         await sleep(450);
         return res.status(401).json({
           ok: false,
-          error: "Mật khẩu Admin không chính xác!"
+          code: "auth_required",
+          error: "Mật khẩu Admin không chính xác hoặc phiên đăng nhập đã hết hiệu lực!"
         });
       }
 

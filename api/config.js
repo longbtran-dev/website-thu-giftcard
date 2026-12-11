@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { verifyAdminRequest } = require("./admin-auth");
 
 const DEFAULT_REPO = "longbtran-dev/website-thu-giftcard";
 const DEFAULT_BRANCH = "main";
@@ -245,12 +246,14 @@ module.exports = async function handler(req, res) {
         });
       }
 
-      if (!safeComparePassword(body && body.password, adminPassword)) {
+      const authCheck = verifyAdminRequest(req, body, adminPassword);
+      if (!authCheck.ok) {
         // Chống dò mật khẩu tự động (Brute-force throttling)
         await sleep(450);
         return res.status(401).json({
           ok: false,
-          error: "Mật khẩu Admin không chính xác!"
+          code: "auth_required",
+          error: "Mật khẩu Admin không chính xác hoặc phiên đăng nhập đã hết hiệu lực!"
         });
       }
 
